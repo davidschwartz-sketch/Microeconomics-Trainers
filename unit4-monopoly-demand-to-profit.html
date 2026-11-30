@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monopoly: From Demand to Profit — Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table td.row-label{font-weight:700;text-align:left;color:var(--ink-soft);}
+  table.data-table td.blank{color:var(--muted);font-weight:400;}
+  table.data-table td.best{
+    background:var(--correct-soft);color:var(--correct);font-weight:800;
+    box-shadow:inset 0 0 0 1px var(--correct);
+  }
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.3;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  .marker{fill:var(--ink);}
+  .marker.atc{fill:var(--indigo);}
+  .marker.comp{fill:var(--teal);}
+  .dot{stroke:none;}
+  .dot.mr{fill:var(--indigo);}
+  .dot.mc{fill:var(--orange);}
+  .dot.demand{fill:var(--teal);}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--indigo);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.flag.comp{fill:var(--teal);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Monopoly: From Demand to Profit</h1>
+      <p>Ten monopolists, one chain each: find MR from demand, set MR = MC for the quantity, read the price UP to demand, find ATC there, and draw the profit or loss as a rectangle.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">MR from linear demand</span>
+    If demand is <b>P = a &minus; bQ</b>, then <b>MR = a &minus; 2bQ</b> &mdash; the same vertical intercept, twice the slope.
+    <br>
+    <span class="term">The quantity</span> comes from <b>MR = MC</b>.
+    <span class="term">The price</span> is read UP to the <b>demand</b> curve at that quantity &mdash; never off MR or MC.
+    <span class="term">The rectangle</span> is <b>profit = (P &minus; ATC) &times; Q</b>, green above the ATC line and red below it.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 10</span>
+      <span class="step-count" id="stepCount">Step 1 of 6</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title">The firm&rsquo;s own diagram</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legAtc"><i class="swatch dash" style="color:#4A5FB0"></i>ATC at Q</span>
+        <span id="legRect"><i class="swatch" style="background:#2F7D4F"></i>Profit or loss</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 520 380" role="img" aria-label="The monopolist's demand, marginal revenue and cost curves"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+      <div class="table-wrap" id="tableWrap" style="display:none;">
+        <table class="data-table" id="dataTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const PROBLEMS = [
+ {
+  "id": "M1",
+  "title": "The patented cartridge",
+  "scenario": "Clearwell holds the patent on a water-filtration cartridge, so it is the only seller. Demand for the cartridges is P = 20 − Q, each one costs $4 to make, and the patent and the plant cost $16 a day whatever Clearwell produces.",
+  "setup": "P = 20 − Q · MC = $4 · FC = $16",
+  "steps": [
+   {
+    "id": "1.1",
+    "review": "Demand is P = 20 − Q. Marginal revenue has the same vertical intercept and twice the slope. What is Clearwell’s MR curve?",
+    "ap": "Write the marginal revenue curve for P = 20 − Q.",
+    "key": "MR = 20 − 2Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 20 − Q",
+      "trap": "mr-equals-p",
+      "why": "That is the demand curve itself. For a price taker P = MR, but a monopolist has to cut the price on EVERY unit to sell one more, so its MR lies below demand at every quantity past the first."
+     },
+     {
+      "text": "MR = 10 − Q",
+      "trap": "slope-not-doubled",
+      "why": "This halves the intercept and leaves the slope alone — backwards. The intercept stays at 20; it is the SLOPE that doubles, from 1 to 2."
+     },
+     {
+      "text": "MR = 40 − 2Q",
+      "trap": "slope-not-doubled",
+      "why": "The slope is right but the intercept has been doubled too. MR starts at the same place as demand and falls away twice as fast: MR = 20 − 2Q."
+     }
+    ]
+   },
+   {
+    "id": "1.2",
+    "review": "Set MR = MC and solve: 20 − 2Q = 4. At what quantity does Clearwell maximize profit?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 8",
+    "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 16",
+      "trap": "competitive-q",
+      "why": "That is where DEMAND crosses MC — the quantity a competitive industry would reach. A monopolist stops where its own MR crosses MC, which is a smaller quantity."
+     },
+     {
+      "text": "Q = 10",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0, the quantity that brings in the most REVENUE. Clearwell wants the most profit, and the last four of those units each cost $4 to make while adding less than $4 to revenue."
+     },
+     {
+      "text": "Q = 12",
+      "trap": "figure-swap",
+      "why": "Check the algebra: 20 − 2Q = 4 gives 2Q = 16, not 2Q = 24. The 16 is what is left after taking the $4 off the intercept."
+     }
+    ]
+   },
+   {
+    "id": "1.3",
+    "review": "Clearwell makes 8 cartridges. Read the PRICE straight up to the demand curve at that quantity. What is it?",
+    "ap": "State the price Clearwell charges, and say which curve you read it from.",
+    "key": "$12",
+    "keyWhy": "Straight up from Q = 8 to the DEMAND curve: $12. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$4",
+      "trap": "price-off-mr-mc",
+      "why": "That is the height of MR and MC at this quantity, not of demand. MR = MC only locates the QUANTITY; the price is whatever buyers will pay for that quantity, read up to the demand curve."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the quantity, not the price. At Q = 8 the demand curve sits at P = 20 − 8 = $12."
+     },
+     {
+      "text": "$10",
+      "trap": "revenue-max",
+      "why": "That is the price at the revenue-maximizing quantity of 10. Clearwell is selling 8, where demand stands at $12."
+     }
+    ]
+   },
+   {
+    "id": "1.4",
+    "review": "ATC = AVC + AFC. Each cartridge costs $4 to make and the $16 of fixed cost is spread over 8 cartridges. What is ATC at that quantity?",
+    "ap": "Calculate average total cost at the profit-maximizing quantity.",
+    "key": "$6",
+    "keyWhy": "ATC at Q = 8 is $6 — the height the profit rectangle stands on, and the figure the price has to beat for this firm to make anything. The gap above the $4 of marginal cost is the fixed cost, spread over the 8 units.",
+    "reveal": "atc",
+    "wrong": [
+     {
+      "text": "$4",
+      "trap": "wrong-rectangle",
+      "why": "That is average VARIABLE cost. The $16 is owed as well, and spread over 8 cartridges it adds $2 to the cost of each one."
+     },
+     {
+      "text": "$2",
+      "trap": "wrong-rectangle",
+      "why": "That is average FIXED cost alone. ATC is the two averages added together: $4 + $2 = $6."
+     },
+     {
+      "text": "$48",
+      "trap": "figure-swap",
+      "why": "That is TOTAL cost, not cost per unit. Divide by the 8 cartridges."
+     }
+    ]
+   },
+   {
+    "id": "1.5",
+    "review": "Profit = (P − ATC) × Q — the same rectangle as Unit 3. What is Clearwell’s profit?",
+    "ap": "Calculate Clearwell’s profit. Explain using numbers.",
+    "key": "$48",
+    "keyWhy": "(P − ATC) × Q = ($12 − $6) × 8 = $48, and the rectangle is green because the price line sits above ATC.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "profit-minus-mc",
+      "why": "This uses MC where ATC belongs. MC is what the LAST cartridge cost; the rectangle’s height is price minus AVERAGE total cost, which carries the fixed $16 as well."
+     },
+     {
+      "text": "$6",
+      "trap": "wrong-rectangle",
+      "why": "That is the profit on ONE cartridge — the height of the rectangle. Multiply by the 8 cartridges to get its area."
+     },
+     {
+      "text": "$96",
+      "trap": "wrong-rectangle",
+      "why": "That is total revenue, with no cost taken off at all. Profit is revenue minus total cost: $96 − $48."
+     }
+    ]
+   },
+   {
+    "id": "1.6",
+    "review": "Last, the comparison that Module 3 will build on. If this were a competitive industry instead, price would be driven down to MC along the DEMAND curve. What quantity would that be?",
+    "ap": "Calculate the quantity a competitive market would reach, and compare it with the monopoly quantity.",
+    "key": "Q = 16",
+    "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 16 at P = $4, against the monopolist’s 8. The gap between them is what Module 3 will measure.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 8",
+      "trap": "competitive-q",
+      "why": "That is the monopoly quantity. Competition pushes output further, until the price buyers pay has fallen all the way to the $4 the last cartridge costs."
+     },
+     {
+      "text": "Q = 10",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0, which is the monopolist’s revenue peak and no part of the competitive answer — competitive firms have no MR curve of their own below demand."
+     },
+     {
+      "text": "Q = 20",
+      "trap": "figure-swap",
+      "why": "That is where demand reaches a price of zero. Competition stops at marginal cost, not at free."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M2",
+  "title": "The island ferry",
+  "scenario": "One ferry company holds the license for the crossing to Ash Island, so it is the only way across. Demand for crossings is P = 24 − 2Q, and each crossing costs $4 to run. Its accountant reports that average total cost at the quantity it has chosen is $9.",
+  "setup": "P = 24 − 2Q · MC = $4 · ATC at the chosen Q = $9",
+  "steps": [
+   {
+    "id": "2.1",
+    "review": "Demand is P = 24 − 2Q. Same intercept, twice the slope. What is MR?",
+    "ap": "Write the marginal revenue curve for P = 24 − 2Q.",
+    "key": "MR = 24 − 4Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 24 − 2Q",
+      "trap": "mr-equals-p",
+      "why": "That is demand again. Doubling the slope of 2 gives 4: MR = 24 − 4Q, falling twice as steeply as the price does."
+     },
+     {
+      "text": "MR = 12 − 2Q",
+      "trap": "slope-not-doubled",
+      "why": "The intercept has been halved and the slope left alone. It is the other way round: the intercept stays at 24 and the slope doubles."
+     },
+     {
+      "text": "MR = 48 − 4Q",
+      "trap": "slope-not-doubled",
+      "why": "The slope is right, but MR shares demand’s vertical intercept — both start at 24. Only the slope doubles."
+     }
+    ]
+   },
+   {
+    "id": "2.2",
+    "review": "Set 24 − 4Q = 4. How many crossings does the ferry run?",
+    "ap": "Calculate the profit-maximizing number of crossings. Show your work.",
+    "key": "Q = 5",
+    "keyWhy": "MR = MC at Q = 5. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 10",
+      "trap": "competitive-q",
+      "why": "That is where demand itself crosses MC — what competition would deliver. The monopolist runs half as many crossings, which is exactly the restriction Module 3 will measure as deadweight loss."
+     },
+     {
+      "text": "Q = 6",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0 and revenue peaks. Each crossing past 5 adds less than the $4 it costs to run."
+     },
+     {
+      "text": "Q = 4",
+      "trap": "figure-swap",
+      "why": "The $4 is the cost of a crossing, not a number of crossings. Solving 24 − 4Q = 4 gives 4Q = 20."
+     }
+    ]
+   },
+   {
+    "id": "2.3",
+    "review": "Read the price up to demand at Q = 5. What does a crossing sell for?",
+    "ap": "State the price per crossing, and name the curve it is read from.",
+    "key": "$14",
+    "keyWhy": "Straight up from Q = 5 to the DEMAND curve: $14. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$4",
+      "trap": "price-off-mr-mc",
+      "why": "That is marginal cost — and the price a COMPETITIVE ferry market would be driven to. A monopolist charges what demand will bear at its chosen quantity."
+     },
+     {
+      "text": "$5",
+      "trap": "figure-swap",
+      "why": "That is the number of crossings. The price is demand’s height there: 24 − 2(5) = $14."
+     },
+     {
+      "text": "$12",
+      "trap": "revenue-max",
+      "why": "That is the price at the revenue-maximizing quantity of 6 crossings, not at the profit-maximizing 5."
+     }
+    ]
+   },
+   {
+    "id": "2.4",
+    "review": "Now the comparison. If the crossing were competitive instead — price driven down to marginal cost on the DEMAND curve — what quantity and price?",
+    "ap": "Calculate the competitive quantity and price for this market.",
+    "key": "Q = 10 at P = $4",
+    "keyWhy": "Competition pushes the price down ONTO the demand curve at marginal cost: Q = 10 at $4, twice the ferry’s crossings at under a third of its fare.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 5 at P = $14",
+      "trap": "competitive-q",
+      "why": "Those are the monopoly figures. Competition would push the price down ONTO the demand curve at marginal cost, which is a different point entirely."
+     },
+     {
+      "text": "Q = 10 at P = $14",
+      "trap": "price-off-mr-mc",
+      "why": "The quantity is right, but a competitive market cannot hold the monopoly price: at Q = 10 demand stands at $4."
+     },
+     {
+      "text": "Q = 12 at P = $0",
+      "trap": "figure-swap",
+      "why": "That is where demand hits the quantity axis — where the price is zero, not where it equals the $4 marginal cost."
+     }
+    ]
+   },
+   {
+    "id": "2.5",
+    "review": "ATC at 5 crossings is $9. Profit = (P − ATC) × Q. What is it?",
+    "ap": "Calculate the ferry’s profit. Explain using numbers.",
+    "key": "$25",
+    "keyWhy": "(P − ATC) × Q = ($14 − $9) × 5 = $25, and the rectangle is green because the price line sits above ATC.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "profit-minus-mc",
+      "why": "This uses MC in place of ATC. The $4 is what the last crossing cost to run; the rectangle stands on ATC, which also carries the ferry’s fixed costs."
+     },
+     {
+      "text": "$5",
+      "trap": "wrong-rectangle",
+      "why": "That is the profit on a single crossing. The rectangle is that height times the 5 crossings."
+     },
+     {
+      "text": "$70",
+      "trap": "wrong-rectangle",
+      "why": "That is revenue, not profit — nothing has been taken off for cost."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M3",
+  "title": "The only 3-D screen in town",
+  "scenario": "The Palace is the only cinema within fifty miles with a 3-D screen. It can sell 1, 2, 3, 4 or 5 hundred seats a week, and to fill each extra hundred it has to drop the price for EVERYONE: P = 11 − Q. Each hundred seats costs $5 to run, and the projector lease is $6 a week whatever it shows.",
+  "setup": "Table, Q = 1 to 5 · P = 11 − Q · MC = $5 · FC = $6",
+  "steps": [
+   {
+    "id": "3.1",
+    "review": "Marginal revenue is the CHANGE in total revenue from one more unit. Fill the MR column: what are the five figures?",
+    "ap": "Complete the marginal revenue column.",
+    "key": "10, 8, 6, 4, 2",
+    "keyWhy": "Each figure is the step from one total-revenue row to the next — and every one of them sits below the price in the row above it, because selling another unit means cutting the price on all of them.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "10, 9, 8, 7, 6",
+      "trap": "mr-equals-p",
+      "why": "That is the price column. For a monopolist the two come apart immediately: selling the 2nd hundred means dropping the price on the 1st hundred too, so the 2nd adds $8 rather than the $9 it sells for."
+     },
+     {
+      "text": "10, 18, 24, 28, 30",
+      "trap": "figure-swap",
+      "why": "That is total revenue. MR is the DIFFERENCE between one row’s total revenue and the row above it."
+     },
+     {
+      "text": "5, 5, 5, 5, 5",
+      "trap": "figure-swap",
+      "why": "That is the marginal COST column. MR comes from the revenue side."
+     }
+    ]
+   },
+   {
+    "id": "3.2",
+    "review": "Take every hundred seats whose MR is at least the $5 it costs. Where does the Palace stop?",
+    "ap": "Determine the profit-maximizing quantity from the table. Show your work.",
+    "key": "Q = 3",
+    "keyWhy": "MR = MC at Q = 3. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 5",
+      "trap": "mr-always-positive",
+      "why": "The 4th and 5th hundreds add $4 and $2 of revenue while costing $5 each — real revenue, but less than they cost. Each one shrinks profit."
+     },
+     {
+      "text": "Q = 4",
+      "trap": "reads-wrong-row",
+      "why": "The 4th hundred is the first that does NOT pay: MR = $4 against MC = $5. Stop at the last row where MR is still at least MC."
+     },
+     {
+      "text": "Q = 2",
+      "trap": "reads-wrong-row",
+      "why": "This stops one row early. The 3rd hundred still pays its way — MR = $6 against MC = $5 — so it belongs in."
+     }
+    ]
+   },
+   {
+    "id": "3.3",
+    "review": "At 3 hundred seats, what does the Palace charge? Read the price column, not the MR column.",
+    "ap": "State the ticket price at the profit-maximizing quantity.",
+    "key": "$8",
+    "keyWhy": "Straight up from Q = 3 to the DEMAND curve: $8. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$5",
+      "trap": "price-off-mr-mc",
+      "why": "That is marginal cost. The price comes from the demand side of the table, where Q = 3 sells at $8."
+     },
+     {
+      "text": "$6",
+      "trap": "price-off-mr-mc",
+      "why": "That is the MR of the 3rd hundred — what it ADDED to revenue, not what a seat sells for. Price comes from the P column."
+     },
+     {
+      "text": "$10",
+      "trap": "figure-swap",
+      "why": "That is the price for the first hundred only. To sell 3 hundred the Palace has to drop the price to $8 for all of them."
+     }
+    ]
+   },
+   {
+    "id": "3.4",
+    "review": "Total revenue at 3 hundred is $24; total cost is the $6 lease plus $5 a hundred. What is the profit?",
+    "ap": "Calculate the Palace’s weekly profit. Explain using numbers.",
+    "key": "$3",
+    "keyWhy": "(P − ATC) × Q = ($8 − $7) × 3 = $3, and the rectangle is green because the price line sits above ATC.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$9",
+      "trap": "profit-minus-mc",
+      "why": "This is (P − MC) × Q, which quietly drops the $6 lease. Total cost at three hundred is $21, not $15."
+     },
+     {
+      "text": "$24",
+      "trap": "wrong-rectangle",
+      "why": "That is total revenue — what the three hundred seats brought in, with neither the $5-a-hundred running cost nor the $6 lease taken off."
+     },
+     {
+      "text": "$18",
+      "trap": "wrong-rectangle",
+      "why": "This takes off the $6 lease but not the $15 the three hundred seats cost to run. Total cost is both together: $21."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M4",
+  "title": "The only lab in the county",
+  "scenario": "Brightpath runs the only accredited water-testing lab in the county — no one else can legally certify a sample. Demand for tests is P = 16 − Q and each test costs $6 to run. Its accountant reports average total cost of $12 at the quantity it has chosen.",
+  "setup": "P = 16 − Q · MC = $6 · ATC at the chosen Q = $12",
+  "steps": [
+   {
+    "id": "4.1",
+    "review": "Demand is P = 16 − Q. What is MR?",
+    "ap": "Write the marginal revenue curve for P = 16 − Q.",
+    "key": "MR = 16 − 2Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 16 − Q",
+      "trap": "mr-equals-p",
+      "why": "That is demand. Only a price taker has MR sitting on its demand curve; a monopolist’s MR falls away twice as fast."
+     },
+     {
+      "text": "MR = 8 − Q",
+      "trap": "slope-not-doubled",
+      "why": "The intercept has been halved instead of the slope doubled. MR starts where demand starts and falls away twice as fast, so the intercept is untouched."
+     },
+     {
+      "text": "MR = 32 − 2Q",
+      "trap": "slope-not-doubled",
+      "why": "The slope is right, but MR starts where demand starts — at 16 — and only the slope doubles. Both lines leave the price axis from the same point."
+     }
+    ]
+   },
+   {
+    "id": "4.2",
+    "review": "Set 16 − 2Q = 6. How many tests?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 5",
+    "keyWhy": "MR = MC at Q = 5. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 10",
+      "trap": "competitive-q",
+      "why": "That is demand crossing MC — the competitive answer. Brightpath has no competitors to push it there."
+     },
+     {
+      "text": "Q = 8",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0 and revenue is largest. Tests beyond 5 cost $6 each and add less than $6."
+     },
+     {
+      "text": "Q = 11",
+      "trap": "figure-swap",
+      "why": "That is the PRICE this firm will end up charging, not the number of tests."
+     }
+    ]
+   },
+   {
+    "id": "4.3",
+    "review": "Read up to demand at Q = 5. What does Brightpath charge?",
+    "ap": "State the price charged per test.",
+    "key": "$11",
+    "keyWhy": "Straight up from Q = 5 to the DEMAND curve: $11. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$6",
+      "trap": "price-off-mr-mc",
+      "why": "That is marginal cost, where MR met MC. The price is read up to DEMAND."
+     },
+     {
+      "text": "$12",
+      "trap": "price-off-mr-mc",
+      "why": "That is average total cost. A firm does not get to charge its costs — the price is whatever demand will bear, and here demand only reaches $11."
+     },
+     {
+      "text": "$5",
+      "trap": "figure-swap",
+      "why": "That is the number of tests, not a price. The price is demand’s height at that quantity: 16 − 5 = $11."
+     }
+    ]
+   },
+   {
+    "id": "4.4",
+    "review": "ATC is $12 and the price is $11. Profit = (P − ATC) × Q. What is the result?",
+    "ap": "Calculate Brightpath’s profit or loss. Explain using numbers.",
+    "key": "A LOSS of $5",
+    "keyWhy": "($11 − $12) × 5 = −$5. ATC stands above the price, so the rectangle hangs below the price line and it is red. A monopolist is not promised a profit.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "A PROFIT of $5",
+      "trap": "wrong-rectangle",
+      "why": "The size is right and the sign is not. Price $11 minus ATC $12 is NEGATIVE $1 a test: the rectangle sits below the price line, and it is red."
+     },
+     {
+      "text": "A PROFIT of $25",
+      "trap": "profit-minus-mc",
+      "why": "This uses MC instead of ATC. Each test does bring in $5 more than it costs to RUN, but that $5 a test never covers the rest of what the lab costs to keep open."
+     },
+     {
+      "text": "$0 — a monopolist cannot lose money",
+      "trap": "monopoly-always-profits",
+      "why": "Barriers to entry stop rivals from taking the price away; they do not make the firm’s own costs low enough to profit. Here ATC sits above demand at every quantity it could pick, so the best it can do is lose $5."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M5",
+  "title": "The quarry",
+  "scenario": "Hollis Stone is the only quarry with a permit in the valley. Demand for its gravel is P = 24 − Q, and because the easy stone goes first, marginal cost RISES with output: MC = 2Q. At the quantity it chooses, average total cost is $15.",
+  "setup": "P = 24 − Q · MC = 2Q · ATC at the chosen Q = $15",
+  "steps": [
+   {
+    "id": "5.1",
+    "review": "Demand is P = 24 − Q. What is MR?",
+    "ap": "Write the marginal revenue curve for P = 24 − Q.",
+    "key": "MR = 24 − 2Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 24 − Q",
+      "trap": "mr-equals-p",
+      "why": "That is the demand curve itself. Only a price taker has MR sitting on its demand curve; a monopolist’s MR falls away twice as fast."
+     },
+     {
+      "text": "MR = 12 − Q",
+      "trap": "slope-not-doubled",
+      "why": "Halving the intercept is not the same as doubling the slope. MR keeps demand’s intercept of 24 and falls twice as steeply: MR = 24 − 2Q."
+     },
+     {
+      "text": "MR = 24 − 4Q",
+      "trap": "slope-not-doubled",
+      "why": "Demand’s slope is 1, so doubling it gives 2, not 4. MR = 24 − 2Q falls twice as steeply as the price does, not four times."
+     }
+    ]
+   },
+   {
+    "id": "5.2",
+    "review": "MC is not flat here. Set MR = MC: 24 − 2Q = 2Q. What quantity?",
+    "ap": "Calculate the profit-maximizing quantity when MC = 2Q. Show your work.",
+    "key": "Q = 6",
+    "keyWhy": "MR = MC at Q = 6. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 8",
+      "trap": "competitive-q",
+      "why": "That is where DEMAND meets MC (24 − Q = 2Q) — the competitive quantity. The monopolist sets its own MR against MC instead, and stops at 6."
+     },
+     {
+      "text": "Q = 12",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0. With rising MC, those extra loads are the most expensive ones the quarry could cut."
+     },
+     {
+      "text": "Q = 18",
+      "trap": "figure-swap",
+      "why": "That is the price the quarry will charge. Quantity is measured along the bottom axis and comes out of MR = MC: 24 − 2Q = 2Q."
+     }
+    ]
+   },
+   {
+    "id": "5.3",
+    "review": "Read up to demand at Q = 6. What is the price?",
+    "ap": "State the price per load.",
+    "key": "$18",
+    "keyWhy": "Straight up from Q = 6 to the DEMAND curve: $18. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$12",
+      "trap": "price-off-mr-mc",
+      "why": "That is MC at this quantity — the height where MR and MC crossed. The price is read up to demand, which stands at $18."
+     },
+     {
+      "text": "$16",
+      "trap": "competitive-q",
+      "why": "That is the price at the COMPETITIVE quantity of 8. Hollis Stone is not selling 8 loads."
+     },
+     {
+      "text": "$6",
+      "trap": "figure-swap",
+      "why": "That is the quantity, not a price. The price is the height of the demand curve above that quantity."
+     }
+    ]
+   },
+   {
+    "id": "5.4",
+    "review": "For comparison: if the valley’s quarries were competitive, price would be driven to MC along the demand curve. What quantity?",
+    "ap": "Calculate the competitive quantity for this market.",
+    "key": "Q = 8",
+    "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 8 at P = $16, against the monopolist’s 6. The gap between them is what Module 3 will measure.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 6",
+      "trap": "competitive-q",
+      "why": "That is the monopoly quantity. Competition would push output up until the price buyers pay equals the cost of the last load."
+     },
+     {
+      "text": "Q = 12",
+      "trap": "revenue-max",
+      "why": "That is the revenue-maximizing quantity, which belongs to neither market structure’s rule."
+     },
+     {
+      "text": "Q = 24",
+      "trap": "figure-swap",
+      "why": "That is where demand hits zero price, which no one would supply."
+     }
+    ]
+   },
+   {
+    "id": "5.5",
+    "review": "ATC at 6 loads is $15, and the price is $18. What is the profit?",
+    "ap": "Calculate the quarry’s profit. Explain using numbers.",
+    "key": "$18",
+    "keyWhy": "(P − ATC) × Q = ($18 − $15) × 6 = $18, and the rectangle is green because the price line sits above ATC.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$36",
+      "trap": "profit-minus-mc",
+      "why": "This uses MC where ATC belongs. With RISING marginal cost the gap is especially misleading: the last load cost $12, but the average load cost $15."
+     },
+     {
+      "text": "$3",
+      "trap": "wrong-rectangle",
+      "why": "That is the margin on a single load — the HEIGHT of the profit rectangle. Its area is that height times the 6 loads: $18."
+     },
+     {
+      "text": "$108",
+      "trap": "wrong-rectangle",
+      "why": "That is total revenue — price times quantity, with no cost taken off at all."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M6",
+  "title": "The toll bridge",
+  "scenario": "A single company owns the only bridge across the river and sets the toll. Demand for crossings is P = 20 − Q. The company’s manager wants \"the most money coming in\"; the owner wants the most PROFIT, and each crossing costs $4 to handle.",
+  "setup": "P = 20 − Q · MC = $4",
+  "steps": [
+   {
+    "id": "6.1",
+    "review": "Total revenue is largest where MR = 0 — where the next crossing would add nothing. Set 20 − 2Q = 0. What quantity brings in the most revenue?",
+    "ap": "Calculate the revenue-maximizing quantity. Show your work.",
+    "key": "Q = 10",
+    "keyWhy": "Revenue peaks where MR = 0, at Q = 10. Past that point another unit actually lowers total revenue.",
+    "reveal": "qr",
+    "wrong": [
+     {
+      "text": "Q = 8",
+      "trap": "revenue-max",
+      "why": "That is the PROFIT-maximizing quantity, which comes later. Revenue alone peaks where MR hits zero."
+     },
+     {
+      "text": "Q = 20",
+      "trap": "mr-always-positive",
+      "why": "This assumes another crossing always adds revenue. Past Q = 10 marginal revenue is NEGATIVE: the toll has to fall so far to attract one more crossing that total revenue goes down."
+     },
+     {
+      "text": "Q = 16",
+      "trap": "competitive-q",
+      "why": "That is where demand crosses MC. Revenue takes no notice of cost at all."
+     }
+    ]
+   },
+   {
+    "id": "6.2",
+    "review": "Now the owner’s question. With MC = $4, set 20 − 2Q = 4. What is the profit-maximizing quantity?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 8",
+    "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 10",
+      "trap": "revenue-max",
+      "why": "That is the revenue peak. Those last two crossings bring in $4 between them and cost $8 to handle — revenue up, profit down."
+     },
+     {
+      "text": "Q = 16",
+      "trap": "competitive-q",
+      "why": "That is the competitive quantity, where DEMAND crosses MC. The bridge’s owner is not a price taker — it sets its own MR against MC and stops sooner."
+     },
+     {
+      "text": "Q = 12",
+      "trap": "figure-swap",
+      "why": "Check the algebra: 20 − 2Q = 4 gives 2Q = 16, so Q = 8. The 16 is what is left of the intercept after taking the $4 off, not the answer itself."
+     }
+    ]
+   },
+   {
+    "id": "6.3",
+    "review": "Read up to demand at Q = 8. What toll does the owner set?",
+    "ap": "State the profit-maximizing toll.",
+    "key": "$12",
+    "keyWhy": "Straight up from Q = 8 to the DEMAND curve: $12. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$10",
+      "trap": "revenue-max",
+      "why": "That is the toll at the revenue-maximizing quantity. Fewer crossings means a HIGHER toll, not a lower one: $12."
+     },
+     {
+      "text": "$4",
+      "trap": "price-off-mr-mc",
+      "why": "That is marginal cost — the height where MR met MC, which is what fixed the QUANTITY. The price is read straight up from that quantity to the DEMAND curve."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the quantity, not a price. The price is the height of the demand curve above that quantity."
+     }
+    ]
+   },
+   {
+    "id": "6.4",
+    "review": "At Q = 8 elasticity is 1.5; at Q = 10 it is exactly 1. Why does a monopolist never settle in the inelastic range?",
+    "ap": "Explain why a monopolist never produces on the inelastic portion of demand.",
+    "key": "Past the unit-elastic point MR is negative, so another unit lowers revenue while adding cost",
+    "keyWhy": "Selling one more means cutting the toll for everyone, which past that point loses more than the extra crossings bring in — so RAISING the price there would raise revenue AND cut cost. Marginal revenue is the same fact as elasticity, told on the firm’s own curves. Where demand is elastic MR is positive, at unit elasticity it is zero, and where demand is inelastic it is negative — so in that range cutting the price to sell one more LOSES revenue, and raising the price would gain it. Here: 12 crossings at $8 brings in $96, while 10 at $10 brings in $100.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "In the inelastic range revenue rises with output, but costs rise faster",
+      "trap": "mr-always-positive",
+      "why": "Revenue does not rise with output there — it falls. Inelastic means buyers barely respond to price, so a price CUT loses more from the lower toll than it gains from the extra crossings. Turn it round and it is the sentence from Unit 2: where demand is inelastic, RAISING the price raises revenue. Same fact, read from the other end — and MR < 0 is how it shows up on the firm’s own curves. Here: 12 crossings at $8 brings in $96; 10 crossings at $10 brings in $100."
+     },
+     {
+      "text": "A monopolist produces where demand is unit-elastic, so elasticity equals 1",
+      "trap": "revenue-max",
+      "why": "Unit-elastic is the REVENUE peak (Q = 10 here). The profit-maximizing quantity is smaller still — 8, where elasticity is 1.5 — because cost matters too."
+     },
+     {
+      "text": "Elasticity is a demand-side idea, so it has nothing to say about the firm’s output choice",
+      "trap": "mr-always-positive",
+      "why": "Elasticity and marginal revenue are the same fact in two languages: MR is positive where demand is elastic, zero at unit elasticity, negative where it is inelastic."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M7",
+  "title": "Reading it off the graph",
+  "scenario": "Northline is the only broadband provider in a rural county. Its demand curve is drawn on the diagram, crossing the price axis at $30 and the quantity axis at 15 thousand subscriptions. Marginal cost is flat at $6, and at the quantity Northline picks, average total cost is $14.",
+  "setup": "Demand plotted through (0, $30) and (15, $0) · MC = $6 · ATC at the chosen Q = $14",
+  "steps": [
+   {
+    "id": "7.1",
+    "review": "The line falls from $30 at Q = 0 to $0 at Q = 15, so the slope is 30 ÷ 15. What is the demand equation?",
+    "ap": "Write the demand equation from the plotted intercepts.",
+    "key": "P = 30 − 2Q",
+    "keyWhy": "The line falls $30 over 15 units, so the slope is 2: P = 30 − 2Q. MR will start at the same intercept and fall twice as fast.",
+    "reveal": "demand",
+    "wrong": [
+     {
+      "text": "P = 30 − Q",
+      "trap": "slope-not-doubled",
+      "why": "A slope of 1 would put the quantity intercept at 30, not 15. Over 15 units the price falls $30, so each unit costs $2 of price."
+     },
+     {
+      "text": "P = 15 − 2Q",
+      "trap": "figure-swap",
+      "why": "The intercepts have been swapped. $30 is the PRICE intercept — where the line meets the vertical axis."
+     },
+     {
+      "text": "P = 30 − 0.5Q",
+      "trap": "slope-not-doubled",
+      "why": "This divides 15 by 30 instead of 30 by 15. The slope is the price drop per unit: $2."
+     }
+    ]
+   },
+   {
+    "id": "7.2",
+    "review": "Same intercept, twice the slope. What is MR?",
+    "ap": "Write the marginal revenue curve.",
+    "key": "MR = 30 − 4Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 30 − 2Q",
+      "trap": "mr-equals-p",
+      "why": "That is the demand curve you just read off the graph. On the diagram MR starts at the same point on the price axis and reaches the quantity axis at half the distance — at 7.5, not 15."
+     },
+     {
+      "text": "MR = 15 − 2Q",
+      "trap": "slope-not-doubled",
+      "why": "This halves the intercept instead of doubling the slope — and on the diagram, MR starts at the SAME point on the price axis as demand."
+     },
+     {
+      "text": "MR = 60 − 4Q",
+      "trap": "slope-not-doubled",
+      "why": "The slope is right, but the intercept stays at $30 — on the graph, demand and MR leave the price axis from the same point."
+     }
+    ]
+   },
+   {
+    "id": "7.3",
+    "review": "Set 30 − 4Q = 6. How many subscriptions?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 6",
+    "keyWhy": "MR = MC at Q = 6. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 12",
+      "trap": "competitive-q",
+      "why": "That is where DEMAND meets MC on the diagram — the competitive quantity, twice what Northline supplies."
+     },
+     {
+      "text": "Q = 7.5",
+      "trap": "revenue-max",
+      "why": "That is where MR crosses the quantity axis, the revenue peak."
+     },
+     {
+      "text": "Q = 3",
+      "trap": "slope-not-doubled",
+      "why": "This looks like the slope has been doubled a second time. From 30 − 4Q = 6: 4Q = 24."
+     }
+    ]
+   },
+   {
+    "id": "7.4",
+    "review": "Go straight up from Q = 6 to the DEMAND curve, not to MR or MC. What price?",
+    "ap": "State the price Northline charges, and name the curve you read it from.",
+    "key": "$18",
+    "keyWhy": "Straight up from Q = 6 to the DEMAND curve: $18. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$6",
+      "trap": "price-off-mr-mc",
+      "why": "That is the height where MR crosses MC — the point that fixed the QUANTITY. Going up to demand instead gives $18."
+     },
+     {
+      "text": "$14",
+      "trap": "price-off-mr-mc",
+      "why": "That is ATC, the height of the cost curve at this quantity. It sets the bottom of the profit rectangle, not the price."
+     },
+     {
+      "text": "$30",
+      "trap": "figure-swap",
+      "why": "That is demand’s intercept — the most anyone would pay for the first subscription, not the price at 6 thousand."
+     }
+    ]
+   },
+   {
+    "id": "7.5",
+    "review": "The rectangle runs from the price down to ATC, across 6 thousand subscriptions. What is Northline’s profit?",
+    "ap": "Calculate Northline’s profit. Explain using numbers.",
+    "key": "$24 thousand",
+    "keyWhy": "(P − ATC) × Q = ($18 − $14) × 6 = $24, and the rectangle is green because the price line sits above ATC.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$72 thousand",
+      "trap": "profit-minus-mc",
+      "why": "This takes the rectangle down to MC instead of ATC. MC is $6, ATC is $14, and only the second one counts every cost of running the network."
+     },
+     {
+      "text": "$4 thousand",
+      "trap": "wrong-rectangle",
+      "why": "That is the height of the rectangle — profit per subscription. Its AREA is that times 6."
+     },
+     {
+      "text": "$108 thousand",
+      "trap": "wrong-rectangle",
+      "why": "That is total revenue — the whole rectangle under the price line, with no cost taken out."
+     }
+    ]
+   },
+   {
+    "id": "7.6",
+    "review": "On the same diagram, where demand crosses MC, is what a competitive industry would supply. What quantity is that?",
+    "ap": "Calculate the competitive quantity and compare it with Northline’s.",
+    "key": "Q = 12",
+    "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 12 at P = $6, against the monopolist’s 6. The gap between them is what Module 3 will measure.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 6",
+      "trap": "competitive-q",
+      "why": "That is Northline’s own quantity, where its MR crosses MC. The competitive point is further right, where DEMAND crosses MC — twice as many subscriptions."
+     },
+     {
+      "text": "Q = 7.5",
+      "trap": "revenue-max",
+      "why": "That is where MR reaches zero. Competition has nothing to do with the monopolist’s MR curve."
+     },
+     {
+      "text": "Q = 15",
+      "trap": "figure-swap",
+      "why": "That is where the demand line meets the quantity axis, at a price of zero. Competition drives the price to MC = $6, not to nothing."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M8",
+  "title": "The campus laundry",
+  "scenario": "One company holds the laundry concession for a university’s halls, so it is the only service students can use. Demand is P = 18 − Q and each wash costs $2 in soap, water and power. At the quantity it chooses, average total cost works out at $10.",
+  "setup": "P = 18 − Q · MC = $2 · ATC at the chosen Q = $10",
+  "steps": [
+   {
+    "id": "8.1",
+    "review": "Demand is P = 18 − Q. What is MR?",
+    "ap": "Write the marginal revenue curve for P = 18 − Q.",
+    "key": "MR = 18 − 2Q",
+    "keyWhy": "Same vertical intercept, twice the slope. MR lies below demand at every quantity past the first, which is the whole difference from the price-taking firm in Unit 3.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "MR = 18 − Q",
+      "trap": "mr-equals-p",
+      "why": "That is the demand curve itself. A monopolist has to cut the price on EVERY unit to sell one more, so its marginal revenue falls away twice as fast and lies below demand at every quantity past the first."
+     },
+     {
+      "text": "MR = 9 − Q",
+      "trap": "slope-not-doubled",
+      "why": "This halves the intercept and leaves the slope alone. It is the other way round: the intercept stays at 18, and the slope doubles from 1 to 2."
+     },
+     {
+      "text": "MR = 36 − 2Q",
+      "trap": "slope-not-doubled",
+      "why": "The slope is right, but MR and demand share a vertical intercept — both start at the same price. Only the slope doubles."
+     }
+    ]
+   },
+   {
+    "id": "8.2",
+    "review": "Set 18 − 2Q = 2. How many washes?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 8",
+    "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 16",
+      "trap": "competitive-q",
+      "why": "That is where DEMAND crosses MC — the competitive quantity, twice what the concession supplies. A monopolist sets its own MR against MC and stops at half that."
+     },
+     {
+      "text": "Q = 9",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0, the revenue peak. Every unit past it adds less to revenue than it costs to make, so it cannot be the profit-maximizing quantity."
+     },
+     {
+      "text": "Q = 10",
+      "trap": "figure-swap",
+      "why": "That is the price this firm ends up charging, not the number of units it sells — the two are read off different axes."
+     }
+    ]
+   },
+   {
+    "id": "8.3",
+    "review": "Read up to demand at Q = 8. What is the price of a wash?",
+    "ap": "State the price charged per wash.",
+    "key": "$10",
+    "keyWhy": "Straight up from Q = 8 to the DEMAND curve: $10. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$2",
+      "trap": "price-off-mr-mc",
+      "why": "That is marginal cost — the height where MR met MC, which is what fixed the QUANTITY. The price is read straight up from that quantity to the DEMAND curve."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the quantity, not a price. The price is the height of the demand curve above that quantity."
+     },
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is the demand intercept — the most anyone would pay for a single wash."
+     }
+    ]
+   },
+   {
+    "id": "8.4",
+    "review": "ATC at 8 washes is $10, and the price is $10. What is the profit?",
+    "ap": "Calculate the laundry’s profit. Explain using numbers.",
+    "key": "$0",
+    "keyWhy": "($10 − $10) × 8 = $0. The price lands exactly on ATC, so the rectangle has no height — and zero is still the best this firm can do.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "profit-minus-mc",
+      "why": "This uses MC instead of ATC. Price does beat the $2 of soap and water by a long way; it does not beat the FULL cost per wash, which is exactly $10."
+     },
+     {
+      "text": "$80",
+      "trap": "wrong-rectangle",
+      "why": "That is total revenue — the whole area under the price line. Profit is only the part of it left after total cost."
+     },
+     {
+      "text": "There is no way to tell without knowing the fixed cost",
+      "trap": "wrong-rectangle",
+      "why": "The fixed cost is already inside ATC — that is what makes it AVERAGE TOTAL cost. Price $10 on top of ATC $10 leaves a rectangle of height zero."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M9",
+  "title": "The only distillery with the licence",
+  "scenario": "Ridgeway is the sole licensed distillery in its state. It can sell 1 to 6 thousand cases, and to shift each extra thousand it must cut the price on all of them: P = 13 − Q. Its marginal cost rises as it pushes the stills harder: $2, $3, $4, $5, $7, $9. Total cost at the quantity it picks is $24 thousand.",
+  "setup": "Table, Q = 1 to 6 · P = 13 − Q · MC = 2, 3, 4, 5, 7, 9 · TC at the chosen Q = $24",
+  "steps": [
+   {
+    "id": "9.1",
+    "review": "MR is the change in total revenue from one more thousand cases. What is the MR column?",
+    "ap": "Complete the marginal revenue column.",
+    "key": "12, 10, 8, 6, 4, 2",
+    "keyWhy": "Each figure is the step from one total-revenue row to the next — and every one of them sits below the price in the row above it, because selling another unit means cutting the price on all of them.",
+    "reveal": "mr",
+    "wrong": [
+     {
+      "text": "12, 11, 10, 9, 8, 7",
+      "trap": "mr-equals-p",
+      "why": "That is the price column. The 2nd thousand SELLS for $11 but only ADDS $10, because the first thousand now sells for less too."
+     },
+     {
+      "text": "12, 22, 30, 36, 40, 42",
+      "trap": "figure-swap",
+      "why": "That is total revenue. MR is the step from one of those totals to the next."
+     },
+     {
+      "text": "2, 3, 4, 5, 7, 9",
+      "trap": "figure-swap",
+      "why": "That is the marginal cost column, which is what MR has to be compared WITH."
+     }
+    ]
+   },
+   {
+    "id": "9.2",
+    "review": "Take every thousand whose MR is at least its own MC — note that MC changes row by row here. Where does Ridgeway stop?",
+    "ap": "Determine the profit-maximizing quantity. Show your work.",
+    "key": "Q = 4",
+    "keyWhy": "MR = MC at Q = 4. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 6",
+      "trap": "mr-always-positive",
+      "why": "The last two thousand add $4 and $2 while costing $7 and $9. Positive revenue is not the test — revenue ABOVE cost is."
+     },
+     {
+      "text": "Q = 5",
+      "trap": "reads-wrong-row",
+      "why": "The 5th thousand is the first that fails: MR = $4 against MC = $7. Stop at the row before it."
+     },
+     {
+      "text": "Q = 3",
+      "trap": "reads-wrong-row",
+      "why": "This stops one row early. The 4th thousand still pays: MR = $6 against MC = $5."
+     }
+    ]
+   },
+   {
+    "id": "9.3",
+    "review": "At 4 thousand cases, what is the price?",
+    "ap": "State the price per case at the profit-maximizing quantity.",
+    "key": "$9",
+    "keyWhy": "Straight up from Q = 4 to the DEMAND curve: $9. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$5",
+      "trap": "price-off-mr-mc",
+      "why": "That is the marginal cost of the 4th thousand — what it cost to distill, not what a case sells for. The price comes from the P column: $9."
+     },
+     {
+      "text": "$6",
+      "trap": "price-off-mr-mc",
+      "why": "That is its marginal revenue — what it added, not what it sells for."
+     },
+     {
+      "text": "$12",
+      "trap": "figure-swap",
+      "why": "That is the price of the FIRST thousand. To shift 4 thousand, Ridgeway has to drop the price on all of them to $9."
+     }
+    ]
+   },
+   {
+    "id": "9.4",
+    "review": "Total revenue at 4 thousand is $36 and total cost is $24. What is the profit, and what is ATC?",
+    "ap": "Calculate profit and average total cost at the profit-maximizing quantity.",
+    "key": "Profit $12, ATC $6",
+    "keyWhy": "Total revenue $36 less total cost $24 is a profit of $12, and ATC is that same total cost spread over the 4 thousand cases: $6 each. The rectangle checks it: ($9 − $6) × 4 = $12.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "Profit $16, ATC $5",
+      "trap": "profit-minus-mc",
+      "why": "This treats the $5 marginal cost of the last thousand as if it were the average. It is not: total cost $24 over 4 thousand cases is $6 each."
+     },
+     {
+      "text": "Profit $36, ATC $6",
+      "trap": "wrong-rectangle",
+      "why": "The ATC is right but the profit is revenue with no cost taken off."
+     },
+     {
+      "text": "Profit $6, ATC $12",
+      "trap": "figure-swap",
+      "why": "These two have been swapped. $6 is the cost per case; $12 is the profit on all 4 thousand."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M10",
+  "title": "Rural broadband: the capstone",
+  "scenario": "Fenwick is the only broadband provider for a scattered rural district. Demand is P = 50 − Q (Q in hundreds of households). Running the network costs $10 per household connected, and the towers and fiber cost $500 whatever happens: TC = 500 + 10Q, so MC = AVC = $10. The board is asking whether to keep the service running at all.",
+  "setup": "P = 50 − Q · TC = 500 + 10Q (so MC = AVC = $10, FC = $500) · MR = 50 − 2Q",
+  "steps": [
+   {
+    "id": "10.1",
+    "review": "MR = 50 − 2Q. Set it equal to MC = $10. How many hundred households does Fenwick serve?",
+    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "key": "Q = 20",
+    "keyWhy": "MR = MC at Q = 20. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
+    "reveal": "q",
+    "wrong": [
+     {
+      "text": "Q = 40",
+      "trap": "competitive-q",
+      "why": "That is where demand crosses MC — what a competitive market would serve. It is twice Fenwick’s quantity, and Module 3 will price that gap as deadweight loss."
+     },
+     {
+      "text": "Q = 25",
+      "trap": "revenue-max",
+      "why": "That is where MR = 0 and revenue peaks — but those extra households each cost $10 to connect."
+     },
+     {
+      "text": "Q = 30",
+      "trap": "figure-swap",
+      "why": "That is the price Fenwick charges, not the number of households. Quantity comes from MR = MC; the price is then read up to demand."
+     }
+    ]
+   },
+   {
+    "id": "10.2",
+    "review": "Read up to demand at Q = 20. What does Fenwick charge?",
+    "ap": "State the price charged.",
+    "key": "$30",
+    "keyWhy": "Straight up from Q = 20 to the DEMAND curve: $30. A monopolist never prices where it finds its own MR or MC.",
+    "reveal": "p",
+    "wrong": [
+     {
+      "text": "$10",
+      "trap": "price-off-mr-mc",
+      "why": "That is MC, which here equals AVC — the height where MR met MC. That crossing fixed the QUANTITY; the price is read up from it to the demand curve."
+     },
+     {
+      "text": "$35",
+      "trap": "price-off-mr-mc",
+      "why": "That is average total cost. Fenwick would LIKE to charge above its costs; demand only lets it reach $30."
+     },
+     {
+      "text": "$20",
+      "trap": "figure-swap",
+      "why": "That is the quantity, not a price. The price is the height of the demand curve above that quantity."
+     }
+    ]
+   },
+   {
+    "id": "10.3",
+    "review": "Total cost at Q = 20 is 500 + 10(20) = $700. What is ATC?",
+    "ap": "Calculate average total cost at the profit-maximizing quantity.",
+    "key": "$35",
+    "keyWhy": "ATC at Q = 20 is $35 — the height the profit rectangle stands on, and the figure the price has to beat for this firm to make anything. The gap above the $10 of marginal cost is the fixed cost, spread over the 20 units.",
+    "reveal": "atc",
+    "wrong": [
+     {
+      "text": "$10",
+      "trap": "wrong-rectangle",
+      "why": "That is average VARIABLE cost. The $500 of towers and fiber is owed as well, and over 20 hundred households it adds $25 each."
+     },
+     {
+      "text": "$25",
+      "trap": "wrong-rectangle",
+      "why": "That is average FIXED cost on its own — the $500 spread over 20. ATC adds the $10 of variable cost to it: $10 + $25 = $35."
+     },
+     {
+      "text": "$700",
+      "trap": "figure-swap",
+      "why": "That is TOTAL cost for all 20 hundred households. ATC is cost per unit, so divide by 20: $35."
+     }
+    ]
+   },
+   {
+    "id": "10.4",
+    "review": "Price $30, ATC $35, quantity 20. What is the profit or loss?",
+    "ap": "Calculate Fenwick’s profit or loss. Explain using numbers.",
+    "key": "A LOSS of $100",
+    "keyWhy": "($30 − $35) × 20 = −$100. ATC stands above the price, so the rectangle hangs below the price line and it is red. A monopolist is not promised a profit.",
+    "reveal": "rect",
+    "wrong": [
+     {
+      "text": "A PROFIT of $100",
+      "trap": "wrong-rectangle",
+      "why": "Right size, wrong sign. ATC $35 stands ABOVE the price of $30, so the rectangle hangs below the price line — red, not green."
+     },
+     {
+      "text": "A PROFIT of $400",
+      "trap": "profit-minus-mc",
+      "why": "That is (P − AVC) × Q — real and useful, but it is the CONTRIBUTION toward fixed cost, not profit. Set it against the $500: $400 − $500 = −$100."
+     },
+     {
+      "text": "A LOSS of $500",
+      "trap": "wrong-rectangle",
+      "why": "That is what Fenwick would lose by producing NOTHING — the fixed cost on its own. Operating cuts the loss to $100, which is the next question."
+     }
+    ]
+   },
+   {
+    "id": "10.5",
+    "review": "Unit 3’s short-run test: produce if P ≥ AVC. Here P = $30 and AVC = $10, and closing would cost the $500 of fixed cost. What should the board do?",
+    "ap": "Should Fenwick keep operating in the short run? Justify your answer with numbers.",
+    "key": "Keep operating — the $100 loss is smaller than the $500 it would lose by shutting down",
+    "keyWhy": "The short-run test is the price against AVC, exactly as in Unit 3. At $30 against an AVC of $10 every household connected contributes $20 toward the $500 of towers and fiber — $400 in all — so operating loses $100 where closing would lose the whole $500. In the LONG run, where nothing is sunk, this firm leaves.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Shut down — the firm is losing money",
+      "trap": "shutdown-rule",
+      "why": "A loss is not the test. Shutting down does not make the $500 go away, so the question is which loss is smaller: $100 by operating, $500 by closing."
+     },
+     {
+      "text": "Shut down — the price is below average total cost",
+      "trap": "shutdown-rule",
+      "why": "P < ATC is the LONG-run test, and in the long run Fenwick does leave. In the short run the fixed cost is sunk, so the bar is AVC — and $30 clears $10 easily."
+     },
+     {
+      "text": "Keep operating — a monopolist is protected from competition, so it will come right in the end",
+      "trap": "monopoly-always-profits",
+      "why": "The decision is right and the reason is wrong, which will not earn the point. Barriers keep rivals out; they do not pay the bills. What justifies operating is that each household contributes $20 toward the $500."
+     }
+    ]
+   },
+   {
+    "id": "10.6",
+    "review": "One last comparison, and the bridge to Module 3. If this district had a competitive broadband market, price would be driven to MC on the demand curve. How many households would be served?",
+    "ap": "Calculate the competitive quantity and compare it with Fenwick’s.",
+    "key": "Q = 40",
+    "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 40 at P = $10, against the monopolist’s 20. The gap between them is what Module 3 will measure.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 20",
+      "trap": "competitive-q",
+      "why": "That is Fenwick’s quantity. Competition would serve twice as many households at a price of $10 — and the households in between are the ones Module 3 will count as deadweight loss."
+     },
+     {
+      "text": "Q = 25",
+      "trap": "revenue-max",
+      "why": "That is the revenue-maximizing quantity, which belongs to neither structure: it ignores cost entirely."
+     },
+     {
+      "text": "Q = 50",
+      "trap": "figure-swap",
+      "why": "That is where demand hits a price of zero. Competition stops where price meets the $10 marginal cost."
+     }
+    ]
+   }
+  ]
+ }
+];
+
+const GEOM = {
+ "M1": {
+  "a": 20.0,
+  "b": 1.0,
+  "q": 8.0,
+  "p": 12.0,
+  "qzero": 20.0,
+  "mrzero": 10.0,
+  "mc": 4.0,
+  "atc": 6.0,
+  "qc": 16.0,
+  "profit": 48.0,
+  "ymax": 22.0,
+  "xmax": 22.0
+ },
+ "M2": {
+  "a": 24.0,
+  "b": 2.0,
+  "q": 5.0,
+  "p": 14.0,
+  "qzero": 12.0,
+  "mrzero": 6.0,
+  "mc": 4.0,
+  "atc": 9.0,
+  "qc": 10.0,
+  "profit": 25.0,
+  "ymax": 26.4,
+  "xmax": 13.2
+ },
+ "M3": {
+  "a": 11.0,
+  "b": 1.0,
+  "q": 3.0,
+  "p": 8.0,
+  "qzero": 11.0,
+  "mrzero": 5.5,
+  "mc": 5.0,
+  "atc": 7.0,
+  "qc": 6.0,
+  "profit": 3.0,
+  "rows": [
+   {
+    "q": 1,
+    "p": 10.0,
+    "mr": 10.0,
+    "mc": 5.0,
+    "tr": 10.0
+   },
+   {
+    "q": 2,
+    "p": 9.0,
+    "mr": 8.0,
+    "mc": 5.0,
+    "tr": 18.0
+   },
+   {
+    "q": 3,
+    "p": 8.0,
+    "mr": 6.0,
+    "mc": 5.0,
+    "tr": 24.0
+   },
+   {
+    "q": 4,
+    "p": 7.0,
+    "mr": 4.0,
+    "mc": 5.0,
+    "tr": 28.0
+   },
+   {
+    "q": 5,
+    "p": 6.0,
+    "mr": 2.0,
+    "mc": 5.0,
+    "tr": 30.0
+   }
+  ],
+  "ymax": 12.1,
+  "xmax": 12.1
+ },
+ "M4": {
+  "a": 16.0,
+  "b": 1.0,
+  "q": 5.0,
+  "p": 11.0,
+  "qzero": 16.0,
+  "mrzero": 8.0,
+  "mc": 6.0,
+  "atc": 12.0,
+  "qc": 10.0,
+  "profit": -5.0,
+  "ymax": 17.6,
+  "xmax": 17.6
+ },
+ "M5": {
+  "a": 24.0,
+  "b": 1.0,
+  "q": 6.0,
+  "p": 18.0,
+  "qzero": 24.0,
+  "mrzero": 12.0,
+  "mcSlope": 2.0,
+  "atc": 15.0,
+  "qc": 8.0,
+  "profit": 18.0,
+  "ymax": 26.4,
+  "xmax": 26.4
+ },
+ "M6": {
+  "a": 20.0,
+  "b": 1.0,
+  "q": 8.0,
+  "p": 12.0,
+  "qzero": 20.0,
+  "mrzero": 10.0,
+  "mc": 4.0,
+  "qc": 16.0,
+  "qr": 10.0,
+  "ymax": 22.0,
+  "xmax": 22.0
+ },
+ "M7": {
+  "a": 30.0,
+  "b": 2.0,
+  "q": 6.0,
+  "p": 18.0,
+  "qzero": 15.0,
+  "mrzero": 7.5,
+  "mc": 6.0,
+  "atc": 14.0,
+  "qc": 12.0,
+  "profit": 24.0,
+  "ymax": 33.0,
+  "xmax": 16.5
+ },
+ "M8": {
+  "a": 18.0,
+  "b": 1.0,
+  "q": 8.0,
+  "p": 10.0,
+  "qzero": 18.0,
+  "mrzero": 9.0,
+  "mc": 2.0,
+  "atc": 10.0,
+  "qc": 16.0,
+  "profit": 0.0,
+  "ymax": 19.8,
+  "xmax": 19.8
+ },
+ "M9": {
+  "a": 13.0,
+  "b": 1.0,
+  "q": 4.0,
+  "p": 9.0,
+  "qzero": 13.0,
+  "mrzero": 6.5,
+  "atc": 6.0,
+  "profit": 12.0,
+  "rows": [
+   {
+    "q": 1,
+    "p": 12.0,
+    "mr": 12.0,
+    "mc": 2.0,
+    "tr": 12.0
+   },
+   {
+    "q": 2,
+    "p": 11.0,
+    "mr": 10.0,
+    "mc": 3.0,
+    "tr": 22.0
+   },
+   {
+    "q": 3,
+    "p": 10.0,
+    "mr": 8.0,
+    "mc": 4.0,
+    "tr": 30.0
+   },
+   {
+    "q": 4,
+    "p": 9.0,
+    "mr": 6.0,
+    "mc": 5.0,
+    "tr": 36.0
+   },
+   {
+    "q": 5,
+    "p": 8.0,
+    "mr": 4.0,
+    "mc": 7.0,
+    "tr": 40.0
+   },
+   {
+    "q": 6,
+    "p": 7.0,
+    "mr": 2.0,
+    "mc": 9.0,
+    "tr": 42.0
+   }
+  ],
+  "ymax": 14.3,
+  "xmax": 14.3
+ },
+ "M10": {
+  "a": 50.0,
+  "b": 1.0,
+  "q": 20.0,
+  "p": 30.0,
+  "qzero": 50.0,
+  "mrzero": 25.0,
+  "mc": 10.0,
+  "atc": 35.0,
+  "qc": 40.0,
+  "profit": -100.0,
+  "ymax": 55.0,
+  "xmax": 55.0
+ }
+};
+
+const TRAPS = {
+ "competitive-q": "Used the competitive rule, demand crossing MC, instead of MR = MC",
+ "figure-swap": "Reported one of the problem’s other figures",
+ "monopoly-always-profits": "Assumed a monopolist cannot lose money",
+ "mr-always-positive": "Assumed another unit always adds revenue",
+ "mr-equals-p": "Treated MR as the demand curve",
+ "price-off-mr-mc": "Read the price off MR or MC instead of demand",
+ "profit-minus-mc": "Used (P − MC) × Q instead of (P − ATC) × Q",
+ "reads-wrong-row": "Misread the whole-unit rule by a row",
+ "revenue-max": "Maximized revenue instead of profit",
+ "shutdown-rule": "Used the long-run test where the short-run one belongs",
+ "slope-not-doubled": "Did not double demand’s slope for MR",
+ "wrong-rectangle": "Bounded the rectangle wrongly, or gave a per-unit figure as a total"
+};
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "The whole chain is secure: MR from demand, the quantity from MR = MC, the price up to demand, and the rectangle on ATC."
+ },
+ {
+  "min": 70,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The chain works. Look at the slip named below, then run it again at AP Exam Difficulty."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "The pieces are there but one link keeps going. The tally below says which."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to the MR shortcut and the MR = MC rule before drilling again — more practice without review will not close a gap this size."
+ }
+];
+/* ================= STATE =================
+   mode 1 = Helpful Review: the reminder strip stays, the step wording
+   scaffolds, and a wrong answer buys one retry before the explanation.
+   mode 2 = AP Exam Difficulty: no strip, exam wording, first answer counts.
+   Switching restarts the module, which is why the button says so. */
+let mode = 1;
+let problemOrder = [], pIdx = 0, sIdx = 0;
+let optionOrder = [];
+let answered = false, retryUsed = false, scoredThisStep = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perProblem = {};
+let revealed = {};          /* what the diagram has been told, this problem */
+
+const MODE_NOTE = {
+  1: 'The MR shortcut stays on screen, the steps walk you through, and a wrong answer buys one more try.',
+  2: 'No reminders, exam wording, and the first answer counts. Switching restarts the module.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentProblem(){ return PROBLEMS[problemOrder[pIdx]]; }
+function currentStep(){ return currentProblem().steps[sIdx]; }
+function promptText(st){ return mode === 1 ? st.review : st.ap; }
+
+/* ================= DIAGRAM =================
+   One drawing for every problem, filled in as the student earns each piece:
+   demand first, then MR, the quantity, the price, the ATC line, and finally
+   the rectangle between the price and ATC. The table problems draw their MR
+   and MC as points instead of lines, because that is what a whole-unit table
+   actually gives you. */
+const GW = 520, GH = 380, M = { l: 52, r: 24, t: 20, b: 46 };
+const PW = GW - M.l - M.r, PH = GH - M.t - M.b;
+
+function niceStep(span){
+  const raw = span / 5;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  for(const m of [1, 2, 2.5, 5, 10]) if(raw <= m * pow) return m * pow;
+  return 10 * pow;
+}
+
+function drawGraph(){
+  const g = GEOM[currentProblem().id];
+  const svg = document.getElementById('graph');
+  svg.innerHTML = '';
+  const X = q => M.l + (q / g.xmax) * PW;
+  const Y = p => M.t + PH - (p / g.ymax) * PH;
+  const el = (name, attrs, text) => {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  const show = k => !!revealed[k];
+
+  /* Every label claims a box; the next one nudges up or down until it finds
+     clear air. Without this the thin rectangles (a price a dollar under ATC)
+     stack three labels in the same strip. */
+  const placed = [];
+  let rectLabel = null;
+  const label = (x, y, text, cls, anchor) => {
+    const w = String(text).length * 6.3, h = 14;
+    let ty = y;
+    for(let k = 0; k < 10; k++){
+      const ax = anchor === 'end' ? x - w : (anchor === 'middle' ? x - w / 2 : x);
+      const box = { x1: ax - 2, y1: ty - h, x2: ax + w + 2, y2: ty + 4 };
+      const clash = placed.some(b =>
+        !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+      if(!clash || k === 9){
+        placed.push(box);
+        return el('text', { class: cls, x: x, y: ty, 'text-anchor': anchor || 'start' }, text);
+      }
+      ty = y + (k % 2 ? -1 : 1) * 16 * Math.ceil((k + 1) / 2);
+    }
+  };
+
+  /* gridlines and ticks, at values a student can read off */
+  const xs = niceStep(g.xmax), ys = niceStep(g.ymax);
+  for(let v = xs; v < g.xmax; v += xs){
+    el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
+    el('text', { class: 'tick', x: X(v), y: M.t + PH + 16, 'text-anchor': 'middle' }, String(+v.toFixed(2)));
+  }
+  for(let v = ys; v < g.ymax; v += ys){
+    el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
+    el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, '$' + (+v.toFixed(2)));
+  }
+  el('line', { class: 'axis', x1: M.l, y1: M.t, x2: M.l, y2: M.t + PH });
+  el('line', { class: 'axis', x1: M.l, y1: M.t + PH, x2: M.l + PW, y2: M.t + PH });
+  label(M.l + PW / 2, GH - 8, 'Quantity', 'lab', 'middle');
+  el('text', { class: 'lab', x: 14, y: M.t + PH / 2, 'text-anchor': 'middle',
+               transform: `rotate(-90 14 ${M.t + PH / 2})` }, 'Price / cost ($)');
+
+  /* the profit or loss rectangle sits underneath the curves */
+  if(show('rect') && g.atc !== undefined){
+    const top = Math.max(g.p, g.atc), bot = Math.min(g.p, g.atc);
+    el('rect', { class: g.p >= g.atc ? 'rect-profit' : 'rect-loss',
+                 x: X(0), y: Y(top), width: X(g.q) - X(0), height: Y(bot) - Y(top) });
+    /* inside the rectangle when it is tall enough to hold the words,
+       just under it when it is a sliver */
+    const tall = Y(bot) - Y(top) >= 26;
+    rectLabel = { x: X(g.q / 2), y: tall ? Y((g.p + g.atc) / 2) + 4 : Y(bot) + 16,
+                  text: (g.profit >= 0 ? 'Profit $' : 'Loss $') + Math.abs(g.profit),
+                  cls: 'flag ' + (g.p >= g.atc ? 'profit' : 'loss') };
+  }
+
+  /* demand, always; MR once it has been worked out */
+  el('line', { class: 'curve demand', x1: X(0), y1: Y(g.a), x2: X(g.qzero), y2: Y(0) });
+  label(X(g.qzero * 0.72) + 6, Y(g.a - g.b * g.qzero * 0.72) - 8, 'D', 'lab demand');
+  if(show('mr')){
+    el('line', { class: 'curve mr', x1: X(0), y1: Y(g.a), x2: X(g.mrzero), y2: Y(0) });
+    /* near the top of the MR line: the rectangle lives lower down, so the label
+       cannot land inside it */
+    const mq = g.mrzero * 0.14;
+    label(X(mq) + 9, Y(g.a - 2 * g.b * mq) + 4, 'MR', 'lab mr');
+  }
+
+  /* marginal cost: flat, or rising where the problem says so */
+  if(g.mcSlope !== undefined){
+    el('line', { class: 'curve mc', x1: X(0), y1: Y(0), x2: X(g.xmax), y2: Y(g.mcSlope * g.xmax) });
+    label(X(g.xmax * 0.72) + 8, Y(g.mcSlope * g.xmax * 0.72) - 6, 'MC', 'lab mc');
+  } else if(g.mc !== undefined){
+    el('line', { class: 'curve mc', x1: X(0), y1: Y(g.mc), x2: X(g.xmax), y2: Y(g.mc) });
+    label(X(g.xmax) - 4, Y(g.mc) - 8, 'MC', 'lab mc', 'end');
+  }
+
+  /* a whole-unit table draws its own columns as points */
+  if(g.rows){
+    g.rows.forEach(r => {
+      el('circle', { class: 'dot demand', cx: X(r.q), cy: Y(r.p), r: 3.6 });
+      if(show('mr')) el('circle', { class: 'dot mr', cx: X(r.q), cy: Y(r.mr), r: 3.6 });
+      el('circle', { class: 'dot mc', cx: X(r.q), cy: Y(r.mc), r: 3.6 });
+    });
+  }
+
+  /* the quantity, then the price read UP to demand */
+  if(show('q')){
+    el('line', { class: 'qline', x1: X(g.q), y1: M.t + PH, x2: X(g.q), y2: Y(Math.max(g.p, g.atc || 0)) });
+    label(X(g.q), M.t + PH + 30, 'Q = ' + g.q, 'flag', 'middle');
+  }
+  if(show('p')){
+    el('line', { class: 'priceline', x1: X(0), y1: Y(g.p), x2: X(g.q), y2: Y(g.p) });
+    el('circle', { class: 'marker', cx: X(g.q), cy: Y(g.p), r: 4.5 });
+    label(X(0) + 6, Y(g.p) - 7, 'P = $' + g.p, 'flag');
+  }
+  if(show('atc') && g.atc !== undefined){
+    el('line', { class: 'atcline', x1: X(0), y1: Y(g.atc), x2: X(g.q), y2: Y(g.atc) });
+    el('circle', { class: 'marker atc', cx: X(g.q), cy: Y(g.atc), r: 4.5 });
+    label(X(0) + 6, Y(g.atc) + (g.atc < g.p ? 16 : -7), 'ATC $' + g.atc, 'lab atc');
+  }
+  /* the competitive comparison, where demand meets MC */
+  if(show('qc') && g.qc !== undefined){
+    el('line', { class: 'qline', x1: X(g.qc), y1: M.t + PH, x2: X(g.qc), y2: Y(g.a - g.b * g.qc),
+                 stroke: '#2F6F62' });
+    el('circle', { class: 'marker comp', cx: X(g.qc), cy: Y(g.a - g.b * g.qc), r: 4.5 });
+    label(X(g.qc), M.t + PH + 30, 'Q = ' + g.qc + ' if competitive', 'flag comp', 'middle');
+  }
+  if(show('qr') && g.qr !== undefined){
+    el('line', { class: 'qline', x1: X(g.qr), y1: M.t + PH, x2: X(g.qr), y2: Y(g.a - g.b * g.qr) });
+    label(X(g.qr), M.t + PH + 44, 'Q = ' + g.qr + ' maximizes revenue', 'flag', 'middle');
+  }
+
+  if(rectLabel) label(rectLabel.x, rectLabel.y, rectLabel.text, rectLabel.cls, 'middle');
+
+  ['legMr:mr', 'legAtc:atc', 'legRect:rect'].forEach(pair => {
+    const [id, key] = pair.split(':');
+    document.getElementById(id).classList.toggle('off', !show(key));
+  });
+}
+
+/* the running line under the diagram */
+function graphNote(){
+  const note = document.getElementById('graphNote');
+  const g = GEOM[currentProblem().id];
+  const bits = [];
+  if(revealed.mr) bits.push('MR drawn under demand');
+  if(revealed.q) bits.push('Q = ' + g.q + ' where MR meets MC');
+  if(revealed.p) bits.push('P = $' + g.p + ' read up to demand');
+  if(revealed.atc) bits.push('ATC $' + g.atc + ' at that quantity');
+  if(revealed.rect) bits.push((g.profit >= 0 ? 'profit' : 'loss') + ' of $' + Math.abs(g.profit)
+                              + ' as the rectangle');
+  if(revealed.qc) bits.push('a competitive market would reach Q = ' + g.qc);
+  note.textContent = bits.length ? bits.join(' · ') + '.'
+    : 'The demand curve and marginal cost are given. Everything else is drawn in as you work it out.';
+  note.classList.toggle('waiting', !bits.length);
+}
+
+/* the whole-unit table, for the two problems built on one */
+function drawTable(){
+  const g = GEOM[currentProblem().id];
+  const wrap = document.getElementById('tableWrap');
+  const t = document.getElementById('dataTable');
+  if(!g.rows){ wrap.style.display = 'none'; t.innerHTML = ''; return; }
+  wrap.style.display = '';
+  const rows = g.rows;
+  const money = v => '$' + v;
+  const cells = (label, vals, cls) =>
+    `<tr><td class="row-label">${label}</td>` +
+    vals.map((v, i) => `<td class="${cls && rows[i].q === g.q && revealed.q ? 'best' : ''}">${v}</td>`).join('') +
+    '</tr>';
+  t.innerHTML =
+    `<thead><tr><th class="topic-head">Quantity</th>${rows.map(r => `<th>${r.q}</th>`).join('')}</tr></thead>` +
+    '<tbody>' +
+    cells('Price', rows.map(r => money(r.p)), true) +
+    cells('Total revenue', rows.map(r => money(r.tr)), true) +
+    cells('Marginal revenue', rows.map(r => revealed.mr ? money(r.mr) : '?'), true) +
+    cells('Marginal cost', rows.map(r => money(r.mc)), true) +
+    '</tbody>';
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  problemOrder = shuffledIndices(PROBLEMS.length);
+  pIdx = 0;
+  score = { correct: 0, total: 0 };
+  trapCounts = {};
+  perProblem = {};
+  PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainGrid').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadProblem();
+}
+
+function loadProblem(){
+  sIdx = 0;
+  revealed = {};
+  const p = currentProblem();
+  document.getElementById('bizName').textContent = p.title;
+  document.getElementById('blurbText').textContent = p.scenario;
+  document.getElementById('setupText').textContent = p.setup;
+  document.getElementById('problemCount').textContent =
+    `Problem ${pIdx + 1} of ${PROBLEMS.length}`;
+  loadStep();
+}
+
+function loadStep(){
+  answered = false; retryUsed = false; scoredThisStep = false;
+  const p = currentProblem(), st = currentStep();
+  document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('promptText').textContent = promptText(st);
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  const lastStep = sIdx === p.steps.length - 1;
+  const lastProblem = pIdx === PROBLEMS.length - 1;
+  nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
+  document.getElementById('reshuffleBtn').disabled = false;
+
+  /* the key is written first in the source, so the options MUST be shuffled */
+  optionOrder = shuffledIndices(4);
+  renderOptions();
+  drawGraph();
+  graphNote();
+  drawTable();
+}
+
+function renderOptions(){
+  const st = currentStep();
+  const all = [st.key, ...st.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[idx];
+    btn.addEventListener('click', () => handleAnswer(idx, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const before = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === before && ++guard < 20);
+  renderOptions();
+}
+
+function handleAnswer(idx, btn){
+  if(answered) return;
+  const p = currentProblem(), st = currentStep();
+  const right = idx === 0;
+
+  if(!right){
+    const w = st.wrong[idx - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+
+  /* Helpful Review gives one more try before the explanation; AP does not. */
+  if(!right && mode === 1 && !retryUsed){
+    retryUsed = true;
+    if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+    btn.classList.add('incorrect', 'spent');
+    btn.disabled = true;
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    document.getElementById('trapTag').textContent = '';
+    const v = document.getElementById('feedbackVerdict');
+    v.textContent = 'Not that one — you have one more try.';
+    v.className = 'feedback-verdict retry';
+    document.getElementById('feedbackExplain').textContent =
+      'That answer is already counted, so this try is for the understanding rather than the score. '
+      + 'Look again at which curve the question is asking you to read.';
+    return;
+  }
+
+  answered = true;
+  if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+  if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[idx - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  /* the rectangle cannot be drawn without the price, the quantity and ATC, so
+     revealing it reveals what it stands on */
+  if(st.reveal){
+    revealed[st.reveal] = true;
+    if(st.reveal === 'rect'){ revealed.p = true; revealed.q = true; revealed.atc = true; }
+    if(st.reveal === 'p' || st.reveal === 'atc') revealed.q = true;
+  }
+  drawGraph();
+  graphNote();
+  drawTable();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = currentProblem();
+  if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
+  else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
+  else showResults();
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainGrid').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const body = document.getElementById('trapBody');
+  body.innerHTML = '';
+  if(!entries.length){
+    body.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the module, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>
