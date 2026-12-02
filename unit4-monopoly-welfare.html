@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monopoly: Surplus, Welfare and Deadweight Loss &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Monopoly: Surplus, Welfare and Deadweight Loss</h1>
+      <p>Eight markets, each weighed up the same way: find the monopoly outcome, measure consumer surplus and producer surplus from it, compare with the competitive quantity, and put a number on what the monopoly destroys.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Consumer surplus</span>
+    the triangle <b>above the price paid, below demand</b>, out to the quantity sold.
+    <br>
+    <span class="term">Producer surplus</span>
+    the area <b>below the price, above MC</b>. With MC flat that is a rectangle; with MC rising it is the price rectangle LESS the area under MC.
+    <br>
+    <span class="term">The benchmark</span> is where <b>demand meets MC</b> &mdash; the allocatively efficient quantity.
+    <span class="term">Deadweight loss</span> is the <b>triangle</b> between the two quantities, demand above and MC below: <b>&frac12; &times; base &times; height</b>.
+    <br>
+    <span class="term">Watch for</span> surplus that merely <b>changes hands</b>. A transfer from buyers to the firm is not destroyed, and profit is not the deadweight loss.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 8</span>
+      <span class="step-count" id="stepCount">Step 1 of 5</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title">Where the surplus goes</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legCs"><i class="swatch area cs"></i>Consumer surplus</span>
+        <span id="legPs"><i class="swatch area ps"></i>Producer surplus</span>
+        <span id="legDwl"><i class="swatch area dwl"></i>Deadweight loss</span>
+        <span id="legLost"><i class="swatch area lost"></i>What buyers lost</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 520 400" role="img" aria-label="Demand, marginal revenue and marginal cost, with consumer surplus, producer surplus and deadweight loss shaded"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const PINNED_TAIL = ["W7", "W8"];
+
+const PROBLEMS = [
+ {
+  "id": "W1",
+  "title": "The patented cartridge, weighed up",
+  "scenario": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q and every cartridge costs $4 to make, so marginal cost is flat at $4. Module 2 found where it produces; this one asks what that outcome is worth to everybody.",
+  "setup": "P = 20 − Q · MC = $4 (flat) · no fixed cost",
+  "market": "W1",
+  "given": [],
+  "steps": [
+   {
+    "id": "1.1",
+    "review": "MR = 20 − 2Q, and MR = MC at the quantity Clearwell picks. Where does it produce, and at what price?",
+    "ap": "State the monopolist’s quantity and price.",
+    "key": "Q = 8 at P = $12",
+    "keyWhy": "MR = MC puts the quantity at 8, and the price is read UP to demand: $12. Everything that follows is measured from that point.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 16 at P = $4",
+      "trap": "wrong-quantity",
+      "why": "That is the COMPETITIVE outcome, where demand crosses MC. It is the benchmark this module compares against, not what the monopolist does."
+     },
+     {
+      "text": "Q = 8 at P = $4",
+      "trap": "wrong-price",
+      "why": "The quantity is right, but the price has been read off MC. A monopolist charges what demand will bear at its chosen quantity, which is $12."
+     },
+     {
+      "text": "Q = 10 at P = $10",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0, the revenue peak. It ignores the $4 each cartridge costs."
+     }
+    ]
+   },
+   {
+    "id": "1.2",
+    "review": "Consumer surplus is the triangle above the price paid and below demand, from 0 out to the quantity sold. Demand starts at $20 and the price is $12. What is CS?",
+    "ap": "Calculate consumer surplus at the monopoly outcome. Make sure you know how to show your work.",
+    "key": "$32",
+    "keyWhy": "½ × base × height = ½ × 8 × ($20 − $12) = $32. The height is how far demand sits above the price AT THE START, and it shrinks to zero at the quantity sold.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "forgot-half",
+      "why": "That is base × height. Consumer surplus is a TRIANGLE — demand slopes down to the price at the last unit sold — so it is half of that."
+     },
+     {
+      "text": "$128",
+      "trap": "wrong-quantity",
+      "why": "That is consumer surplus in the COMPETITIVE market, where 16 units sell at $4. Under monopoly the triangle is smaller in both directions."
+     },
+     {
+      "text": "$48",
+      "trap": "wrong-price",
+      "why": "This uses the price itself as the height. The height of the surplus triangle is the GAP between what buyers would have paid (up to $20) and what they did pay ($12)."
+     }
+    ]
+   },
+   {
+    "id": "1.3",
+    "review": "Producer surplus is the area above marginal cost and below the price, out to the quantity sold. With MC flat at $4, that area is a rectangle. What is PS?",
+    "ap": "Calculate producer surplus at the monopoly outcome. Make sure you know how to show your work.",
+    "key": "$64",
+    "keyWhy": "(P − MC) × Q = ($12 − $4) × 8 = $64. With no fixed cost this is also the firm’s profit — the same rectangle Module 2 drew.",
+    "reveal": "ps",
+    "wrong": [
+     {
+      "text": "$32",
+      "trap": "halved-rectangle",
+      "why": "This halves it. Consumer surplus is a triangle because demand slopes; with MC FLAT the producer surplus is a rectangle, and a rectangle is not halved."
+     },
+     {
+      "text": "$96",
+      "trap": "figure-swap",
+      "why": "That is total revenue. Producer surplus is what is left after the cost of producing those units: $96 − $32."
+     },
+     {
+      "text": "$0",
+      "trap": "wrong-price",
+      "why": "That is producer surplus at the COMPETITIVE price, where price sits exactly on MC and there is no gap at all. The monopolist charges $12."
+     }
+    ]
+   },
+   {
+    "id": "1.4",
+    "review": "Now the benchmark. If this market were competitive, price would be driven down to marginal cost along the demand curve. What quantity would that be?",
+    "ap": "Calculate the allocatively efficient quantity.",
+    "key": "Q = 16",
+    "keyWhy": "Demand meets MC at 16 — twice what the monopolist makes. Those 8 missing units are where the deadweight loss lives.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 8",
+      "trap": "wrong-quantity",
+      "why": "That is the monopoly quantity. The benchmark is what a competitive industry would have produced."
+     },
+     {
+      "text": "Q = 10",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0, which is about revenue rather than efficiency."
+     },
+     {
+      "text": "Q = 20",
+      "trap": "figure-swap",
+      "why": "That is where demand reaches a price of zero. Competition stops at marginal cost, not at free."
+     }
+    ]
+   },
+   {
+    "id": "1.5",
+    "review": "Deadweight loss is the triangle between the two quantities, demand above and MC below. Its base runs from 8 to 16 and its height is $12 − $4. What is DWL?",
+    "ap": "Calculate the deadweight loss. Make sure you know how to explain it using numbers.",
+    "key": "$32",
+    "keyWhy": "½ × 8 × $8 = $32. Check it the other way: total surplus is $128 under competition and $96 under monopoly, and the difference is the same $32.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "dwl-rectangle",
+      "why": "That is the rectangle, not the triangle. Those lost units are not all worth the full gap: the loss shrinks to nothing by the time you reach the competitive quantity, which is why it is halved. (With flat MC this number is also the profit rectangle — a coincidence of the shapes, not a definition.)"
+     },
+     {
+      "text": "$96",
+      "trap": "figure-swap",
+      "why": "That is total surplus UNDER the monopoly ($32 of consumer surplus plus $64 of producer surplus). The deadweight loss is what is missing from it."
+     },
+     {
+      "text": "$16",
+      "trap": "wrong-price",
+      "why": "This takes the height as marginal cost itself. The height of the triangle is the GAP between what a buyer would pay and what the unit costs: $12 − $4."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W2",
+  "title": "The island ferry, weighed up",
+  "scenario": "One company holds the license for the crossing to Ash Island. Demand for crossings is P = 24 − 2Q and each crossing costs $4 to run, so marginal cost is flat at $4.",
+  "setup": "P = 24 − 2Q · MC = $4 (flat) · no fixed cost",
+  "market": "W2",
+  "given": [],
+  "steps": [
+   {
+    "id": "2.1",
+    "review": "MR = 24 − 4Q here. Where does the ferry run, and at what fare?",
+    "ap": "State the monopolist’s quantity and price.",
+    "key": "Q = 5 at P = $14",
+    "keyWhy": "MR = MC at 5 crossings, and the fare is read UP to demand: $14. Every area that follows is measured from that point — the triangle above the fare, the rectangle below it.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 10 at P = $4",
+      "trap": "wrong-quantity",
+      "why": "That is the competitive outcome — twice the crossings at under a third of the fare. It is the benchmark, not the monopolist’s choice."
+     },
+     {
+      "text": "Q = 5 at P = $4",
+      "trap": "wrong-price",
+      "why": "The quantity is right and the price is read off MC. Read it up to demand: $14."
+     },
+     {
+      "text": "Q = 6 at P = $12",
+      "trap": "figure-swap",
+      "why": "That is the revenue peak, where MR = 0. It takes no notice of the $4 a crossing costs."
+     }
+    ]
+   },
+   {
+    "id": "2.2",
+    "review": "Demand starts at $24 and the fare is $14, out to 5 crossings. What is consumer surplus?",
+    "ap": "Calculate consumer surplus. Make sure you know how to show your work.",
+    "key": "$25",
+    "keyWhy": "½ × 5 × ($24 − $14) = $25. The first crossing was worth $24 to somebody and cost them $14; by the 5th the gap has closed to nothing, which is why the region is a triangle.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "forgot-half",
+      "why": "Base × height, unhalved. The triangle closes to a point at the last crossing sold, so it is half the rectangle."
+     },
+     {
+      "text": "$100",
+      "trap": "wrong-quantity",
+      "why": "That is the competitive consumer surplus, on 10 crossings at $4."
+     },
+     {
+      "text": "$35",
+      "trap": "wrong-price",
+      "why": "The height here is the fare itself. It should be the gap between the $24 a buyer would have paid and the $14 they did."
+     }
+    ]
+   },
+   {
+    "id": "2.3",
+    "review": "MC is flat at $4 and the fare is $14, over 5 crossings. What is producer surplus?",
+    "ap": "Calculate producer surplus. Make sure you know how to show your work.",
+    "key": "$50",
+    "keyWhy": "($14 − $4) × 5 = $50. Every crossing earns the same $10 above what it costs to run, so the area is a rectangle rather than a triangle — and with no fixed cost it is the ferry’s profit too.",
+    "reveal": "ps",
+    "wrong": [
+     {
+      "text": "$25",
+      "trap": "halved-rectangle",
+      "why": "Halving belongs to triangles. With MC flat, every crossing earns the same $10 above cost, so the area is a rectangle."
+     },
+     {
+      "text": "$70",
+      "trap": "figure-swap",
+      "why": "That is the fare times the crossings — total revenue, before the cost of running them."
+     },
+     {
+      "text": "$0",
+      "trap": "wrong-price",
+      "why": "At the COMPETITIVE fare the price sits on MC and producer surplus really is zero. The monopolist charges $14."
+     }
+    ]
+   },
+   {
+    "id": "2.4",
+    "review": "Competition would drive the fare down to marginal cost on the demand curve. What quantity and fare?",
+    "ap": "Calculate the allocatively efficient quantity and its price.",
+    "key": "Q = 10 at P = $4",
+    "keyWhy": "Demand meets MC at 10 crossings, where the fare is $4 — twice the crossings at under a third of the fare. Those 5 crossings nobody makes are where the deadweight loss lives.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 5 at P = $14",
+      "trap": "wrong-quantity",
+      "why": "Those are the monopoly figures, which is the thing being compared rather than the benchmark to compare it with. Competition pushes the fare down onto the demand curve at marginal cost."
+     },
+     {
+      "text": "Q = 10 at P = $14",
+      "trap": "wrong-price",
+      "why": "The quantity is right, but a competitive market cannot hold the monopoly fare: at 10 crossings demand stands at $4."
+     },
+     {
+      "text": "Q = 12 at P = $0",
+      "trap": "figure-swap",
+      "why": "That is where demand hits the quantity axis. Competition stops at marginal cost."
+     }
+    ]
+   },
+   {
+    "id": "2.5",
+    "review": "The base runs from 5 to 10 crossings and the height is $14 − $4. What is the deadweight loss?",
+    "ap": "Calculate the deadweight loss. Make sure you know how to explain it using numbers.",
+    "key": "$25",
+    "keyWhy": "½ × 5 × $10 = $25. Total surplus falls from $100 to $75, which is the same number.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "dwl-rectangle",
+      "why": "That is the rectangle. The lost value tapers to nothing at the competitive quantity, so the region is a triangle."
+     },
+     {
+      "text": "$75",
+      "trap": "figure-swap",
+      "why": "That is the surplus the monopoly outcome DOES create ($25 + $50), not what it destroys."
+     },
+     {
+      "text": "$100",
+      "trap": "figure-swap",
+      "why": "That is competitive consumer surplus. The deadweight loss is only the part that reaches nobody at all."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W3",
+  "title": "The quarry: when marginal cost rises",
+  "scenario": "Hollis Stone is the only permitted quarry in the valley. Demand is P = 24 − Q, and because the easy stone goes first, marginal cost RISES: MC = 2Q. The surplus areas are the same ideas, but the shapes change.",
+  "setup": "P = 24 − Q · MC = 2Q (rising) · no fixed cost",
+  "market": "W3",
+  "given": [],
+  "steps": [
+   {
+    "id": "3.1",
+    "review": "MR = 24 − 2Q and MC = 2Q. Where does the quarry produce, and at what price?",
+    "ap": "State the monopolist’s quantity and price.",
+    "key": "Q = 6 at P = $18",
+    "keyWhy": "Setting MR against a RISING MC: 24 − 2Q = 2Q gives Q = 6, and the price is read up to demand at $18. Note that MC there is only $12 — the price sits well above the cost of the last load, which is what producer surplus measures.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 8 at P = $16",
+      "trap": "wrong-quantity",
+      "why": "That is where DEMAND meets MC — the competitive benchmark, which comes later in this problem. The monopolist sets its own MR against MC and stops short of it."
+     },
+     {
+      "text": "Q = 6 at P = $12",
+      "trap": "wrong-price",
+      "why": "The quantity is right; $12 is the height of MC there, not the price. Read up to demand: $18."
+     },
+     {
+      "text": "Q = 12 at P = $12",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0 — and with rising MC those last loads are the dearest the quarry could cut."
+     }
+    ]
+   },
+   {
+    "id": "3.2",
+    "review": "Demand starts at $24 and the price is $18, out to 6 loads. What is consumer surplus?",
+    "ap": "Calculate consumer surplus. Make sure you know how to show your work.",
+    "key": "$18",
+    "keyWhy": "½ × 6 × ($24 − $18) = $18. A rising marginal cost changes the producer side, not this one: consumer surplus is always the triangle under demand and above the price.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$36",
+      "trap": "forgot-half",
+      "why": "That is base × height. Consumer surplus is a triangle: the gap between what a buyer would pay and what they do pay closes to nothing at the last load sold."
+     },
+     {
+      "text": "$32",
+      "trap": "wrong-quantity",
+      "why": "That is consumer surplus at the competitive outcome, 8 loads at $16."
+     },
+     {
+      "text": "$54",
+      "trap": "wrong-price",
+      "why": "This uses the price as the height. The height of the triangle is how far demand sits ABOVE the price at the start — $24 − $18 — not the price itself."
+     }
+    ]
+   },
+   {
+    "id": "3.3",
+    "review": "Producer surplus is still the area above MC and below the price — but MC is a ray now, so that area is the price rectangle $18 × 6 LESS the triangle under MC. What is PS?",
+    "ap": "Calculate producer surplus when MC = 2Q. Make sure you know how to show your work.",
+    "key": "$72",
+    "keyWhy": "$18 × 6 = $108 of revenue, less the area under MC (½ × 6 × $12 = $36), leaves $72. The area under a rising MC is what the loads actually cost to cut.",
+    "reveal": "ps",
+    "wrong": [
+     {
+      "text": "$36",
+      "trap": "ps-flat-rule",
+      "why": "This uses the flat-MC shortcut, (P − MC) × Q, with MC read at the last load. Only the LAST load costs $12; the earlier ones cost less, so the firm keeps more than that rectangle."
+     },
+     {
+      "text": "$108",
+      "trap": "figure-swap",
+      "why": "That is total revenue, with nothing taken off for the cost of cutting the stone."
+     },
+     {
+      "text": "$54",
+      "trap": "halved-rectangle",
+      "why": "Halving the whole revenue rectangle is not it either: what comes off is the area under MC, which is $36."
+     }
+    ]
+   },
+   {
+    "id": "3.4",
+    "review": "Competition drives the price to marginal cost ON the demand curve: 24 − Q = 2Q. What quantity and price?",
+    "ap": "Calculate the allocatively efficient quantity and its price.",
+    "key": "Q = 8 at P = $16",
+    "keyWhy": "Demand meets MC at 8 loads, where both stand at $16. With a rising MC the competitive quantity is only 2 loads past the monopoly one, which is why this market’s deadweight loss is so much smaller than the flat-cost cases.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 6 at P = $18",
+      "trap": "wrong-quantity",
+      "why": "Those are the monopoly figures. The benchmark is where the price buyers pay equals the cost of the last load, which is further out."
+     },
+     {
+      "text": "Q = 12 at P = $12",
+      "trap": "figure-swap",
+      "why": "That is where MR reaches zero, which is neither market structure’s rule."
+     },
+     {
+      "text": "Q = 8 at P = $18",
+      "trap": "wrong-price",
+      "why": "The quantity is right, but at 8 loads demand stands at $16, not at the monopoly price."
+     }
+    ]
+   },
+   {
+    "id": "3.5",
+    "review": "The DWL triangle runs from 6 to 8 loads, and its height at the monopoly quantity is demand $18 less MC $12. What is it worth?",
+    "ap": "Calculate the deadweight loss. Make sure you know how to explain it using numbers.",
+    "key": "$6",
+    "keyWhy": "½ × 2 × $6 = $6. Total surplus is $96 under competition and $90 under monopoly — the same $6 gap. Note how much smaller it is than the flat-MC cases: a rising MC closes the distance between the two quantities.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$12",
+      "trap": "dwl-rectangle",
+      "why": "That is the rectangle. The gap between demand and MC closes as output rises and is zero at 8 loads, so the region is a triangle."
+     },
+     {
+      "text": "$72",
+      "trap": "profit-as-dwl",
+      "why": "That is the quarry’s producer surplus. Its profit is not society’s loss — that money reaches the owners. The deadweight loss reaches nobody."
+     },
+     {
+      "text": "$2",
+      "trap": "figure-swap",
+      "why": "That is the base of the triangle in loads, not an amount of money."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W4",
+  "title": "Producer surplus is not profit",
+  "scenario": "Clearwell sells a patented filtration cartridge against demand P = 20 − Q, at a marginal cost flat at $4, so it sells 8 a day at a price of $12. It also pays $16 a day for the patent and the plant, whatever it produces.",
+  "setup": "P = 20 − Q · MC = $4 · FC = $16 · Q = 8 at P = $12",
+  "market": "W4",
+  "given": [
+   "point"
+  ],
+  "steps": [
+   {
+    "id": "4.1",
+    "review": "Producer surplus is the area above MC and below the price. Does the $16 of fixed cost change it? What is PS?",
+    "ap": "Calculate producer surplus. Make sure you know how to show your work.",
+    "key": "$64",
+    "keyWhy": "($12 − $4) × 8 = $64. Producer surplus is measured against MARGINAL cost, and a fixed cost is not marginal — it does not change with output, so it is not part of this area at all.",
+    "reveal": "ps",
+    "wrong": [
+     {
+      "text": "$48",
+      "trap": "profit-vs-ps",
+      "why": "That is the PROFIT, after the $16 comes off. Producer surplus never subtracts a fixed cost — the two differ by exactly that $16."
+     },
+     {
+      "text": "$32",
+      "trap": "halved-rectangle",
+      "why": "With flat MC this area is a rectangle, not a triangle, so it is not halved."
+     },
+     {
+      "text": "$96",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $12 × 8, before anything is taken off for the cost of making the cartridges."
+     }
+    ]
+   },
+   {
+    "id": "4.2",
+    "review": "Now the firm’s own bottom line. Profit takes the fixed cost off. What is it?",
+    "ap": "Calculate the firm’s profit. Make sure you know how to show your work.",
+    "key": "$48",
+    "keyWhy": "$64 of producer surplus less the $16 fixed cost = $48. The same number Module 2 got from (P − ATC) × Q, by a different route.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "profit-vs-ps",
+      "why": "That is producer surplus, which ignores the fixed cost. The owners do not get to keep it: $16 a day goes to the patent and the plant."
+     },
+     {
+      "text": "$80",
+      "trap": "profit-vs-ps",
+      "why": "The fixed cost has been added rather than subtracted. It is a cost the firm bears, so it comes OFF: $64 − $16 = $48."
+     },
+     {
+      "text": "$32",
+      "trap": "figure-swap",
+      "why": "That is consumer surplus, which is on the buyers’ side of the market."
+     }
+    ]
+   },
+   {
+    "id": "4.3",
+    "review": "So how do the two relate, in general?",
+    "ap": "State the relationship between producer surplus and profit.",
+    "key": "Profit = PS − fixed cost, so they are equal only when there is no fixed cost",
+    "keyWhy": "Producer surplus counts revenue against the cost of MAKING the units; profit counts it against every cost the firm bears. The gap between them is exactly the fixed cost — here $64 versus $48, a difference of $16.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "PS = profit − fixed cost, so producer surplus is the smaller of the two",
+      "trap": "profit-vs-ps",
+      "why": "It is the other way round. The fixed cost comes off PROFIT, so profit is the smaller one: $48 against $64."
+     },
+     {
+      "text": "They are always equal, because the fixed cost is already inside marginal cost",
+      "trap": "profit-vs-ps",
+      "why": "A fixed cost is by definition not marginal: it does not change when output does, so it never enters MC and never enters producer surplus."
+     },
+     {
+      "text": "Profit = PS − fixed cost, but only in the long run",
+      "trap": "profit-vs-ps",
+      "why": "The identity holds whenever there is a fixed cost to subtract. What is true of the long run is that there are no fixed costs left, which is when the two coincide."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W5",
+  "title": "Who gains, who loses",
+  "scenario": "In Clearwell’s patented cartridge market demand is P = 20 − Q and every cartridge costs $4 to make, with no fixed cost. Under competition 16 units would sell at $4, giving consumers $128 of surplus and producers none. The monopolist sells 8 at $12.",
+  "setup": "Competitive: Q = 16, CS = $128 · Monopoly: Q = 8, CS = $32, PS = $64, DWL = $32",
+  "market": "W1",
+  "given": [
+   "point",
+   "qc"
+  ],
+  "steps": [
+   {
+    "id": "5.1",
+    "review": "Consumer surplus falls from $128 to $32. How much do buyers lose?",
+    "ap": "Calculate the fall in consumer surplus.",
+    "key": "$96",
+    "keyWhy": "$128 − $32 = $96. That is the whole of what buyers give up — but it is not all destroyed, which is the next question.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "transfer-vs-loss",
+      "why": "That is the part of it the FIRM ends up with. Buyers lose more than the firm gains, and the difference is the deadweight loss."
+     },
+     {
+      "text": "$32",
+      "trap": "transfer-vs-loss",
+      "why": "That is the part that reaches nobody. Buyers also lose the part that goes to the firm."
+     },
+     {
+      "text": "$128",
+      "trap": "figure-swap",
+      "why": "That is the whole competitive surplus. Buyers keep $32 of it under monopoly."
+     }
+    ]
+   },
+   {
+    "id": "5.2",
+    "review": "So where does that $96 go?",
+    "ap": "Account for the fall in consumer surplus.",
+    "key": "$64 becomes the firm’s producer surplus and $32 is destroyed as deadweight loss",
+    "keyWhy": "A transfer and a loss, side by side: $64 + $32 = $96. The first changes hands — buyers are poorer and the owners richer by the same amount. The second is value that simply never gets created.",
+    "reveal": "split",
+    "wrong": [
+     {
+      "text": "All $96 becomes the firm’s producer surplus",
+      "trap": "transfer-vs-loss",
+      "why": "The firm only gains $64. The other $32 is not collected by anyone: those units are never made."
+     },
+     {
+      "text": "All $96 is deadweight loss",
+      "trap": "transfer-vs-loss",
+      "why": "Most of it is not destroyed at all — $64 of it lands in the firm’s pocket. Only $32 disappears."
+     },
+     {
+      "text": "$32 becomes the firm’s producer surplus and $64 is deadweight loss",
+      "trap": "transfer-vs-loss",
+      "why": "The two figures are the wrong way round. The firm’s surplus is the bigger piece, $64; the triangle that reaches nobody is $32."
+     }
+    ]
+   },
+   {
+    "id": "5.3",
+    "review": "Putting it together: how much worse off is society as a whole?",
+    "ap": "State the change in total surplus, and say what it is made of.",
+    "key": "By $32 — the rest of what consumers lost changed hands rather than vanishing",
+    "keyWhy": "Total surplus falls from $128 to $96, a loss of $32. The other $64 is a transfer: a pound out of a buyer’s pocket and into an owner’s leaves the total where it was. Whether that transfer is FAIR is a different argument from whether it is efficient.",
+    "reveal": "split",
+    "wrong": [
+     {
+      "text": "By $96 — the whole of what consumers lost",
+      "trap": "transfer-vs-loss",
+      "why": "That counts the transfer as a loss to society. The firm is better off by $64, so society is down only the $32 that reached no one."
+     },
+     {
+      "text": "Not at all — the firm gained exactly what the consumers lost",
+      "trap": "transfer-vs-loss",
+      "why": "The firm gained $64 of the $96 consumers lost. The missing $32 is the deadweight loss: units worth making that were never made."
+     },
+     {
+      "text": "By $64 — the firm’s own surplus",
+      "trap": "profit-as-dwl",
+      "why": "The firm’s surplus is not society’s loss: that money is held by people too. The loss is the $32 triangle."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W6",
+  "title": "Why the triangle is a loss",
+  "scenario": "In Clearwell’s cartridge market demand is P = 20 − Q and every cartridge costs $4 to make. The monopolist sells 8 units at $12, where competition would reach 16 units at $4. Look at one of the units in between — say the 12th.",
+  "setup": "P = 20 − Q · MC = $4 · monopoly Q = 8 · competitive Q = 16",
+  "market": "W1",
+  "given": [
+   "point",
+   "qc"
+  ],
+  "steps": [
+   {
+    "id": "6.1",
+    "review": "Read the demand curve at Q = 12 for what a buyer would pay, and MC for what the unit costs to make. What are the two figures?",
+    "ap": "State the willingness to pay and the marginal cost of the 12th unit.",
+    "key": "Worth $8 to a buyer, costs $4 to make",
+    "keyWhy": "Demand at 12 is 20 − 12 = $8, and marginal cost is $4. Someone values that cartridge at $8 and it costs $4 to produce.",
+    "reveal": "unit",
+    "wrong": [
+     {
+      "text": "Worth $12 to a buyer, costs $4 to make",
+      "trap": "wrong-price",
+      "why": "That reads the price the monopolist CHARGES rather than the demand curve at Q = 12. Demand has fallen to $8 by then."
+     },
+     {
+      "text": "Worth $8 to a buyer, costs $8 to make",
+      "trap": "figure-swap",
+      "why": "Marginal cost is flat at $4 here, not equal to the buyer’s valuation. If they were equal there would be nothing to lose."
+     },
+     {
+      "text": "Worth $4 to a buyer, costs $8 to make",
+      "trap": "figure-swap",
+      "why": "These two are the wrong way round: the buyer’s valuation is the HIGHER of the pair, which is exactly why the unit is worth making."
+     }
+    ]
+   },
+   {
+    "id": "6.2",
+    "review": "So what does society lose by not making that cartridge?",
+    "ap": "State the value lost on that unit.",
+    "key": "$4",
+    "keyWhy": "$4 of value that nobody gets: the buyer would have paid $8 for something that costs $4 to make, so the trade would have left both sides better off. Add up that gap over every unit from 8 to 16 and you have the deadweight loss triangle, $32.",
+    "reveal": "unit",
+    "wrong": [
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the whole value of the cartridge to the buyer. The LOSS is only the part above what it costs to make."
+     },
+     {
+      "text": "$12",
+      "trap": "wrong-price",
+      "why": "That is the monopoly price, which is not what the 12th unit is worth to the buyer who would have bought it."
+     },
+     {
+      "text": "Nothing — the unit is never made, so no value is lost",
+      "trap": "transfer-vs-loss",
+      "why": "That is the heart of it: the loss is precisely the value that is never created. A gain that could have been had and was not is a real cost to society."
+     }
+    ]
+   },
+   {
+    "id": "6.3",
+    "review": "Which account of the deadweight loss is right?",
+    "ap": "Explain what the deadweight loss represents.",
+    "key": "Between the two quantities every unit is worth more to a buyer than it costs to make, and none of them get made",
+    "keyWhy": "That is the whole of it. The monopolist holds output back to keep the price up, and the units it declines to make are ones where the buyer’s value exceeds the cost. Nobody captures that difference — not the buyer, not the firm — which is what makes it DEAD weight.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "It is the extra money consumers hand over because the monopoly price is higher",
+      "trap": "transfer-vs-loss",
+      "why": "That money is a transfer: consumers lose it and the firm gains it, so it is not destroyed. The deadweight loss is the part that reaches no one."
+     },
+     {
+      "text": "It is the monopolist’s profit, since the profit comes at the consumers’ expense",
+      "trap": "profit-as-dwl",
+      "why": "The profit is held by the owners, who are part of society too. The loss is the surplus from trades that never happen."
+     },
+     {
+      "text": "It is what the units the monopolist DOES make cost society, over and above what a competitive firm would have charged",
+      "trap": "transfer-vs-loss",
+      "why": "Those units are made and sold; the higher price on them is a transfer. The loss is about the units that are NOT made."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W7",
+  "title": "The broadband county",
+  "scenario": "Northline is the only broadband provider in a rural county. Demand is P = 30 − 2Q, in thousands of subscriptions, and marginal cost is flat at $6.",
+  "setup": "P = 30 − 2Q · MC = $6 (flat) · no fixed cost",
+  "market": "W7",
+  "given": [],
+  "steps": [
+   {
+    "id": "7.1",
+    "review": "MR = 30 − 4Q. Where does Northline sell, and at what price?",
+    "ap": "State the monopolist’s quantity and price.",
+    "key": "Q = 6 at P = $18",
+    "keyWhy": "MR = MC at 6 thousand subscriptions, and the price is read up to demand: $18. The three areas that follow are all measured from that point.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 12 at P = $6",
+      "trap": "wrong-quantity",
+      "why": "That is the competitive outcome — the benchmark, not the monopolist."
+     },
+     {
+      "text": "Q = 6 at P = $6",
+      "trap": "wrong-price",
+      "why": "The price has been read off MC. Demand at 6 thousand stands at $18."
+     },
+     {
+      "text": "Q = 7.5 at P = $15",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0 — the revenue peak, which takes no notice of the $6 each subscription costs to serve."
+     }
+    ]
+   },
+   {
+    "id": "7.2",
+    "review": "Demand starts at $30 and the price is $18, over 6 thousand subscriptions. What is consumer surplus?",
+    "ap": "Calculate consumer surplus. Make sure you know how to show your work.",
+    "key": "$36",
+    "keyWhy": "½ × 6 × ($30 − $18) = $36 thousand dollars. The household that would have paid $30 keeps $12 of surplus; the 6-thousandth keeps nothing, and the triangle is everything in between.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$72",
+      "trap": "forgot-half",
+      "why": "That is base × height. The surplus triangle closes to a point at the last subscription sold, so it is half of that rectangle."
+     },
+     {
+      "text": "$144",
+      "trap": "wrong-quantity",
+      "why": "That is the competitive consumer surplus, on 12 thousand at $6."
+     },
+     {
+      "text": "$54",
+      "trap": "wrong-price",
+      "why": "The height here is the price. It should be the gap between $30 and $18."
+     }
+    ]
+   },
+   {
+    "id": "7.3",
+    "review": "MC is flat at $6. What is producer surplus?",
+    "ap": "Calculate producer surplus. Make sure you know how to show your work.",
+    "key": "$72",
+    "keyWhy": "($18 − $6) × 6 = $72 thousand — a rectangle, and with no fixed cost it is the firm’s profit as well.",
+    "reveal": "ps",
+    "wrong": [
+     {
+      "text": "$36",
+      "trap": "halved-rectangle",
+      "why": "A rectangle is not halved; every subscription earns the same $12 above cost."
+     },
+     {
+      "text": "$108",
+      "trap": "figure-swap",
+      "why": "That is total revenue, before the cost of serving those subscriptions."
+     },
+     {
+      "text": "$0",
+      "trap": "wrong-price",
+      "why": "At the competitive price, producer surplus really would be zero. Northline charges $18."
+     }
+    ]
+   },
+   {
+    "id": "7.4",
+    "review": "Where would a competitive market have landed?",
+    "ap": "Calculate the allocatively efficient quantity.",
+    "key": "Q = 12",
+    "keyWhy": "Demand meets MC at 12 thousand — twice Northline’s 6, so 6 thousand households go unserved.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 6",
+      "trap": "wrong-quantity",
+      "why": "That is the monopoly quantity itself. The benchmark is what a competitive market would have served."
+     },
+     {
+      "text": "Q = 7.5",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0, which is about revenue rather than about what is worth producing."
+     },
+     {
+      "text": "Q = 15",
+      "trap": "figure-swap",
+      "why": "That is where demand reaches a price of zero. Competition stops where price meets marginal cost, at $6."
+     }
+    ]
+   },
+   {
+    "id": "7.5",
+    "review": "The triangle runs from 6 to 12 thousand, with a height of $18 − $6. What is the deadweight loss?",
+    "ap": "Calculate the deadweight loss. Make sure you know how to explain it using numbers.",
+    "key": "$36",
+    "keyWhy": "½ × 6 × $12 = $36 thousand. Check: total surplus $144 under competition against $108 under monopoly.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$72",
+      "trap": "dwl-rectangle",
+      "why": "That is the rectangle. (It is also the profit rectangle, which with flat MC is always the same size — and still not the deadweight loss.)"
+     },
+     {
+      "text": "$108",
+      "trap": "figure-swap",
+      "why": "That is the surplus the monopoly outcome does create, $36 + $72."
+     },
+     {
+      "text": "$144",
+      "trap": "figure-swap",
+      "why": "That is competitive consumer surplus — the whole triangle under demand when the price is $6. The deadweight loss is only the sliver of it that reaches nobody."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W8",
+  "title": "The same demand, a dearer network",
+  "scenario": "Another county, the same demand curve P = 30 − 2Q, but the terrain makes it dearer to serve: marginal cost is flat at $10 rather than $6. Watch what that does to the triangle.",
+  "setup": "P = 30 − 2Q · MC = $10 (flat) · compare with the $6 county",
+  "market": "W8",
+  "given": [],
+  "steps": [
+   {
+    "id": "8.1",
+    "review": "MR = 30 − 4Q against MC = $10. Where does this provider sell, and at what price?",
+    "ap": "State the monopolist’s quantity and price.",
+    "key": "Q = 5 at P = $20",
+    "keyWhy": "MR = MC at 5 thousand, and demand puts the price at $20 — fewer subscriptions at a higher price than the cheaper county.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 10 at P = $10",
+      "trap": "wrong-quantity",
+      "why": "That is this county’s competitive outcome, where demand crosses MC. It is the benchmark the deadweight loss is measured against, not what the monopolist does."
+     },
+     {
+      "text": "Q = 5 at P = $10",
+      "trap": "wrong-price",
+      "why": "The quantity is right, but the price has been read off MC. Demand at 5 thousand stands at $20, and that is what the monopolist can charge."
+     },
+     {
+      "text": "Q = 7.5 at P = $15",
+      "trap": "figure-swap",
+      "why": "That is the revenue peak, which ignores the $10 a subscription costs."
+     }
+    ]
+   },
+   {
+    "id": "8.2",
+    "review": "And the competitive benchmark here?",
+    "ap": "Calculate the allocatively efficient quantity.",
+    "key": "Q = 10",
+    "keyWhy": "Demand meets MC at 10 thousand. The gap to the monopoly quantity is 5 thousand, against 6 thousand in the cheaper county.",
+    "reveal": "qc",
+    "wrong": [
+     {
+      "text": "Q = 5",
+      "trap": "wrong-quantity",
+      "why": "That is the monopoly quantity. The benchmark is where the price buyers pay meets the $10 a subscription costs."
+     },
+     {
+      "text": "Q = 7.5",
+      "trap": "figure-swap",
+      "why": "That is where MR = 0, the revenue peak, which has nothing to do with efficiency."
+     },
+     {
+      "text": "Q = 12",
+      "trap": "figure-swap",
+      "why": "That is the OTHER county’s competitive quantity, where marginal cost is $6."
+     }
+    ]
+   },
+   {
+    "id": "8.3",
+    "review": "What is the deadweight loss in this county?",
+    "ap": "Calculate the deadweight loss. Make sure you know how to explain it using numbers.",
+    "key": "$25",
+    "keyWhy": "½ × 5 × $10 = $25 thousand. Check it the other way: total surplus is $100 under competition and $75 under monopoly.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "dwl-rectangle",
+      "why": "The rectangle again. Halve it: the lost value falls away to nothing at the competitive quantity."
+     },
+     {
+      "text": "$75",
+      "trap": "figure-swap",
+      "why": "That is the surplus this outcome DOES create — $25 of consumer surplus plus $50 of producer surplus. The deadweight loss is what is missing beside it."
+     },
+     {
+      "text": "$100",
+      "trap": "figure-swap",
+      "why": "That is what consumer surplus would be if this county were competitive. The loss is only the part of the difference that reaches no one at all."
+     }
+    ]
+   },
+   {
+    "id": "8.4",
+    "review": "Same demand curve, dearer network, and a smaller triangle: $25 here against $36 next door. Why?",
+    "ap": "Explain why the deadweight loss is smaller in the dearer county.",
+    "key": "A higher marginal cost brings the competitive quantity closer, so fewer units are lost",
+    "keyWhy": "The base shrinks from 6 to 5 thousand and the height from $12 to $10, because the competitive benchmark itself moves in. Deadweight loss measures the distance between what IS produced and what SHOULD be — when the efficient quantity is smaller, there is less to miss.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Because this firm’s profit is smaller, and the deadweight loss is the profit",
+      "trap": "profit-as-dwl",
+      "why": "Profit is a transfer to the owners, not a loss to society. In any case this firm’s producer surplus is $50 against $72 next door — the ranking the answer relies on is not even the right comparison."
+     },
+     {
+      "text": "Because the price is higher here, so consumers lose less",
+      "trap": "transfer-vs-loss",
+      "why": "A higher price makes consumers worse off, not better. What shrinks the triangle is the competitive quantity moving closer to the monopoly one."
+     },
+     {
+      "text": "Because a higher marginal cost means the firm is running more efficiently, so less is wasted",
+      "trap": "transfer-vs-loss",
+      "why": "A higher cost is not efficiency. The triangle is smaller because there are fewer worthwhile units left unmade, not because the firm is doing better."
+     }
+    ]
+   }
+  ]
+ }
+];
+
+const MARKETS = {
+ "W1": {
+  "a": 20.0,
+  "b": 1.0,
+  "qm": 8.0,
+  "pm": 12.0,
+  "qc": 16.0,
+  "pc": 4.0,
+  "cs": 32.0,
+  "ps": 64.0,
+  "dwl": 32.0,
+  "csComp": 128.0,
+  "psComp": 0.0,
+  "qzero": 20.0,
+  "fc": 0.0,
+  "ymax": 22.0,
+  "xmax": 22.0,
+  "mc": 4.0
+ },
+ "W2": {
+  "a": 24.0,
+  "b": 2.0,
+  "qm": 5.0,
+  "pm": 14.0,
+  "qc": 10.0,
+  "pc": 4.0,
+  "cs": 25.0,
+  "ps": 50.0,
+  "dwl": 25.0,
+  "csComp": 100.0,
+  "psComp": 0.0,
+  "qzero": 12.0,
+  "fc": 0.0,
+  "ymax": 26.4,
+  "xmax": 13.2,
+  "mc": 4.0
+ },
+ "W3": {
+  "a": 24.0,
+  "b": 1.0,
+  "qm": 6.0,
+  "pm": 18.0,
+  "qc": 8.0,
+  "pc": 16.0,
+  "cs": 18.0,
+  "ps": 72.0,
+  "dwl": 6.0,
+  "csComp": 32.0,
+  "psComp": 64.0,
+  "qzero": 24.0,
+  "fc": 0.0,
+  "ymax": 26.4,
+  "xmax": 26.4,
+  "mcSlope": 2.0
+ },
+ "W4": {
+  "a": 20.0,
+  "b": 1.0,
+  "qm": 8.0,
+  "pm": 12.0,
+  "qc": 16.0,
+  "pc": 4.0,
+  "cs": 32.0,
+  "ps": 64.0,
+  "dwl": 32.0,
+  "csComp": 128.0,
+  "psComp": 0.0,
+  "qzero": 20.0,
+  "fc": 16.0,
+  "ymax": 22.0,
+  "xmax": 22.0,
+  "mc": 4.0
+ },
+ "W7": {
+  "a": 30.0,
+  "b": 2.0,
+  "qm": 6.0,
+  "pm": 18.0,
+  "qc": 12.0,
+  "pc": 6.0,
+  "cs": 36.0,
+  "ps": 72.0,
+  "dwl": 36.0,
+  "csComp": 144.0,
+  "psComp": 0.0,
+  "qzero": 15.0,
+  "fc": 0.0,
+  "ymax": 33.0,
+  "xmax": 16.5,
+  "mc": 6.0
+ },
+ "W8": {
+  "a": 30.0,
+  "b": 2.0,
+  "qm": 5.0,
+  "pm": 20.0,
+  "qc": 10.0,
+  "pc": 10.0,
+  "cs": 25.0,
+  "ps": 50.0,
+  "dwl": 25.0,
+  "csComp": 100.0,
+  "psComp": 0.0,
+  "qzero": 15.0,
+  "fc": 0.0,
+  "ymax": 33.0,
+  "xmax": 16.5,
+  "mc": 10.0
+ }
+};
+
+const EXTRA = {
+ "W4": {
+  "atc": 6.0,
+  "profit": 48.0,
+  "fc": 16.0
+ },
+ "W6": {
+  "unitQ": 12.0,
+  "unitWtp": 8.0,
+  "unitMc": 4.0,
+  "unitGap": 4.0
+ },
+ "W5": {
+  "psLabel": "Transferred",
+  "dwlLabel": "Destroyed"
+ }
+};
+
+const TRAPS = {
+ "dwl-rectangle": "Took the deadweight loss as a rectangle instead of a triangle",
+ "profit-as-dwl": "Counted the monopoly profit rectangle itself as the deadweight loss",
+ "wrong-price": "Measured a surplus from the wrong price",
+ "wrong-quantity": "Used the competitive quantity where the monopoly one belongs, or the other way round",
+ "forgot-half": "Computed a triangle as base × height, without halving it",
+ "halved-rectangle": "Halved a rectangle as if it were a triangle",
+ "profit-vs-ps": "Confused producer surplus with profit once there is a fixed cost",
+ "ps-flat-rule": "Used the flat-MC rectangle rule where marginal cost rises",
+ "transfer-vs-loss": "Treated surplus that changed hands as destroyed, or destroyed surplus as merely transferred",
+ "figure-swap": "Reported one of the problem’s other figures"
+};
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "Consumer surplus, producer surplus and the deadweight triangle are all secure, and you are keeping a transfer apart from a loss."
+ },
+ {
+  "min": 75,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The areas are right most of the time. Look at the slip named below, then run it again at AP Exam Difficulty."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "The shapes are there but one of them keeps coming out wrong. The tally below says which."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to what each area MEANS — above the price, below the price, and the wedge between the two quantities — before drilling again."
+ }
+];
+/* ================= STATE =================
+   mode 1 = Helpful Review: the reminder strip stays, the step wording
+   scaffolds, and a wrong answer buys one retry before the explanation.
+   mode 2 = AP Exam Difficulty: no strip, exam wording, first answer counts,
+   and no gridlines -- with them a student can measure an area off the panel
+   instead of working it out.
+   Switching restarts the module, which is why the note says so. */
+let mode = 1;
+let problemOrder = [], pIdx = 0, sIdx = 0;
+let optionOrder = [];
+let answered = false, retryUsed = false, scoredThisStep = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perProblem = {};
+let revealed = {};          /* what the diagram has been told, this problem */
+
+const MODE_NOTE = {
+  1: 'The surplus definitions stay on screen, the steps walk you through, and a wrong answer buys one more try.',
+  2: 'No reminders, no gridlines, exam wording, and the first answer counts. Switching restarts the module.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentProblem(){ return PROBLEMS[problemOrder[pIdx]]; }
+function currentStep(){ return currentProblem().steps[sIdx]; }
+function promptText(st){ return mode === 1 ? st.review : st.ap; }
+function geom(){ return MARKETS[currentProblem().market]; }
+function extra(){ return EXTRA[currentProblem().id] || {}; }
+
+/* ================= DIAGRAM =================
+   One drawing per problem. Demand, MR and MC are the market's own curves and
+   are always there; every SHADED region has to be earned by the step that
+   works it out, except where the problem's own scenario already states it
+   (those pieces are listed in the problem's `given`). */
+const GW = 520, GH = 400, M = { l: 54, r: 26, t: 22, b: 88 };
+/* the extra 20px at the bottom is writing room: the axis title, the monopoly
+   quantity and the competitive quantity each need a row of their own */
+const PW = GW - M.l - M.r, PH = GH - M.t - M.b;
+
+function niceStep(span){
+  const raw = span / 5;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  for(const m of [1, 2, 2.5, 5, 10]) if(raw <= m * pow) return m * pow;
+  return 10 * pow;
+}
+
+function money(v){ return '$' + (Math.round(v * 100) / 100); }
+
+function drawGraph(){
+  const g = geom(), x = extra();
+  const svg = document.getElementById('graph');
+  svg.innerHTML = '';
+  const X = q => M.l + (q / g.xmax) * PW;
+  const Y = p => M.t + PH - (p / g.ymax) * PH;
+  const el = (name, attrs, text) => {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  const sub = (parent, name, attrs) => {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    parent.appendChild(n);
+    return n;
+  };
+  const show = k => !!revealed[k];
+  const mcAt = q => g.mcSlope !== undefined ? g.mcSlope * q : g.mc;
+  const dAt = q => g.a - g.b * q;
+
+  /* a rising MC leaves the top of the panel before the right-hand edge, so
+     every curve is clipped to the plot rectangle */
+  const defs = el('defs', {});
+  const clip = sub(defs, 'clipPath', { id: 'plotClip' });
+  sub(clip, 'rect', { x: M.l, y: M.t, width: PW, height: PH });
+  const CLIP = 'url(#plotClip)';
+  /* the deadweight-loss region carries a hatch as well as a color, so it is
+     still the odd one out on a washed-out projector */
+  const pat = sub(defs, 'pattern',
+    { id: 'dwlHatch', width: 7, height: 7, patternUnits: 'userSpaceOnUse',
+      patternTransform: 'rotate(45)' });
+  sub(pat, 'line', { x1: 0, y1: 0, x2: 0, y2: 7, stroke: '#C23B3B',
+                     'stroke-width': 2, 'stroke-opacity': .55 });
+
+  /* Every label claims a box; the next one nudges up or down until it finds
+     clear air, so a thin region cannot stack three labels in one strip. */
+  const placed = [];
+  const label = (lx, ly, text, cls, anchor) => {
+    const w = String(text).length * 6.3, h = 14;
+    const ax = anchor === 'end' ? lx - w : (anchor === 'middle' ? lx - w / 2 : lx);
+    const boxAt = ty => ({ x1: ax - 2, y1: ty - h, x2: ax + w + 2, y2: ty + 4 });
+    const clash = box => placed.some(b =>
+      !(box.x2 <= b.x1 || box.x1 >= b.x2 || box.y2 <= b.y1 || box.y1 >= b.y2));
+    /* a nudge may never walk the label off the drawing -- that is how one
+       figure ended up printed on the note box beneath it */
+    const inside = box => box.y1 >= 4 && box.y2 <= GH - 2 && box.x1 >= 0 && box.x2 <= GW;
+    let chosen = null;
+    for(let k = 0; k < 12 && chosen === null; k++){
+      const ty = ly + (k === 0 ? 0 : (k % 2 ? -1 : 1) * 16 * Math.ceil(k / 2));
+      const box = boxAt(ty);
+      if(inside(box) && !clash(box)) chosen = ty;
+    }
+    if(chosen === null) chosen = ly;      /* nothing clear: stay where it belongs */
+    placed.push(boxAt(chosen));
+    return el('text', { class: cls, x: lx, y: chosen, 'text-anchor': anchor || 'start' }, text);
+  };
+  /* a shaded region's figure is read over the shading and sometimes over a
+     curve, so it is painted with a halo */
+  const halo = t => {
+    if(t){ t.setAttribute('stroke', '#FFFFFF'); t.setAttribute('stroke-width', '3.2');
+           t.setAttribute('paint-order', 'stroke fill'); }
+    return t;
+  };
+  const areaLabel = (lx, ly, text, kind, anchor) =>
+    halo(label(lx, ly, text, 'area-lab ' + kind, anchor));
+  /* a curve label can land on a shaded region, so it is painted the same way */
+  const curveLabel = (lx, ly, text, cls, anchor) => halo(label(lx, ly, text, cls, anchor));
+  const poly = (pts, cls) =>
+    el('polygon', { class: cls, points: pts.map(([q, p]) => X(q) + ',' + Y(p)).join(' ') });
+
+  /* ---- gridlines: Helpful Review only ---- */
+  if(mode === 1){
+    const xs = niceStep(g.xmax), ys = niceStep(g.ymax);
+    for(let v = xs; v < g.xmax; v += xs){
+      el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
+      el('text', { class: 'tick', x: X(v), y: M.t + PH + 16, 'text-anchor': 'middle' },
+         String(+v.toFixed(2)));
+    }
+    for(let v = ys; v < g.ymax; v += ys){
+      el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
+      el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' },
+         '$' + (+v.toFixed(2)));
+    }
+  }
+  el('line', { class: 'axis', x1: M.l, y1: M.t, x2: M.l, y2: M.t + PH });
+  el('line', { class: 'axis', x1: M.l, y1: M.t + PH, x2: M.l + PW, y2: M.t + PH });
+  label(M.l + PW / 2, GH - 6, 'Quantity', 'lab', 'middle');
+  el('text', { class: 'lab', x: 14, y: M.t + PH / 2, 'text-anchor': 'middle',
+               transform: `rotate(-90 14 ${M.t + PH / 2})` }, 'Price / cost ($)');
+
+  /* ---- the shaded regions, under the curves ---- */
+  /* consumer surplus: above the price paid, below demand, out to the quantity */
+  if(show('cs')){
+    poly([[0, g.pm], [0, g.a], [g.qm, g.pm]], 'area cs');
+  }
+  /* producer surplus: below the price, above MC. Flat MC makes a rectangle;
+     a rising MC makes the same rectangle less the area under the ray, which
+     is why this is one quadrilateral and not a special case. */
+  if(show('ps')){
+    poly([[0, g.pm], [g.qm, g.pm], [g.qm, mcAt(g.qm)], [0, mcAt(0)]], 'area ps');
+  }
+  /* the fixed cost, as a band inside that rectangle. Its top edge is ATC, so
+     what is left above it is exactly the profit rectangle of Module 2. */
+  if(show('profit') && x.atc !== undefined){
+    poly([[0, mcAt(0)], [g.qm, mcAt(g.qm)], [g.qm, x.atc], [0, x.atc]], 'area fcband');
+  }
+  /* deadweight loss: between the two quantities, demand above and MC below */
+  if(show('dwl')){
+    const pts = [[g.qm, g.pm], [g.qc, g.pc], [g.qm, mcAt(g.qm)]];
+    poly(pts, 'area dwl');
+    poly(pts, 'area dwl hatch');
+  }
+
+  /* ---- the curves ---- */
+  el('line', { class: 'curve demand', 'clip-path': CLIP,
+               x1: X(0), y1: Y(g.a), x2: X(g.qzero), y2: Y(0) });
+  /* past 0.88 of the way down, so it clears the competitive point, which sits
+     at 0.8 of the demand line in most of these markets */
+  curveLabel(X(g.qzero * 0.88) + 6, Y(dAt(g.qzero * 0.88)) - 8, 'D', 'lab demand');
+
+  el('line', { class: 'curve mr', 'clip-path': CLIP,
+               x1: X(0), y1: Y(g.a), x2: X(g.a / (2 * g.b)), y2: Y(0) });
+  const mq = (g.a / (2 * g.b)) * 0.16;
+  curveLabel(X(mq) + 9, Y(g.a - 2 * g.b * mq) + 4, 'MR', 'lab mr');
+
+  if(g.mcSlope !== undefined){
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(0), x2: X(g.xmax), y2: Y(g.mcSlope * g.xmax) });
+    const mcq = Math.min(g.xmax * 0.72, (g.ymax * 0.88) / g.mcSlope);
+    curveLabel(X(mcq) + 8, Y(g.mcSlope * mcq) - 6, 'MC', 'lab mc');
+  } else {
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(g.mc), x2: X(g.xmax), y2: Y(g.mc) });
+    curveLabel(X(g.xmax) - 4, Y(g.mc) - 8, 'MC', 'lab mc', 'end');
+  }
+
+  /* W5 outlines everything buyers used to have and no longer do: the strip
+     they now pay over on the units still sold, plus the wedge of trades that
+     stop happening -- part changed hands, part vanished, and the next step
+     shades those two pieces inside it. Three of its four edges lie along the
+     price line, demand and the axis, so it is drawn OVER the curves; beneath
+     them there is nothing to see. */
+  if(show('compare')){
+    poly([[0, g.pm], [g.qm, g.pm], [g.qc, g.pc], [0, g.pc]], 'area lost');
+  }
+
+  /* ---- the single unit from inside the triangle ---- */
+  if(show('unit') && x.unitQ !== undefined){
+    el('line', { class: 'unitline', x1: X(x.unitQ), y1: Y(x.unitMc),
+                 x2: X(x.unitQ), y2: Y(x.unitWtp) });
+    el('circle', { class: 'marker', cx: X(x.unitQ), cy: Y(x.unitWtp), r: 4 });
+    el('circle', { class: 'marker', cx: X(x.unitQ), cy: Y(x.unitMc), r: 4 });
+  }
+
+  /* ---- the monopoly outcome ---- */
+  if(show('point')){
+    el('line', { class: 'qline', x1: X(g.qm), y1: M.t + PH, x2: X(g.qm), y2: Y(g.pm) });
+    el('line', { class: 'priceline', x1: X(0), y1: Y(g.pm), x2: X(g.qm), y2: Y(g.pm) });
+    el('circle', { class: 'marker', cx: X(g.qm), cy: Y(g.pm), r: 4.5 });
+    label(X(g.qm), M.t + PH + 28, 'Q = ' + g.qm, 'flag', 'middle');
+    label(X(0) + 6, Y(g.pm) - 7, 'P = ' + money(g.pm), 'flag');
+  }
+  /* ---- the competitive benchmark ---- */
+  if(show('qc')){
+    el('line', { class: 'compline', x1: X(g.qc), y1: M.t + PH, x2: X(g.qc), y2: Y(g.pc) });
+    el('circle', { class: 'marker comp', cx: X(g.qc), cy: Y(g.pc), r: 4.5 });
+    label(X(g.qc), M.t + PH + 50, 'Q = ' + g.qc + ' if competitive', 'flag comp', 'middle');
+  }
+  /* ---- the ATC line W4 needs, drawn over the band ---- */
+  if(show('profit') && x.atc !== undefined){
+    el('line', { class: 'atcline', x1: X(0), y1: Y(x.atc), x2: X(g.qm), y2: Y(x.atc) });
+  }
+
+  /* ---- the figures, last, so nothing is painted over them ---- */
+  const mcMid = (mcAt(0) + mcAt(g.qm)) / 2;
+  if(show('cs')) areaLabel(X(g.qm / 3), Y((g.a + 2 * g.pm) / 3) + 4,
+                           'CS ' + money(g.cs), 'cs', 'middle');
+  if(show('ps')){
+    if(show('profit') && x.atc !== undefined){
+      /* the strip from ATC up to the price IS Module 2's profit rectangle */
+      areaLabel(X(g.qm / 2), Y((x.atc + g.pm) / 2) + 4,
+                'Profit ' + money(x.profit), 'ps', 'middle');
+    } else {
+      const name = (x.psLabel && show('split')) ? x.psLabel : 'PS';
+      areaLabel(X(g.qm / 2), Y((g.pm + mcMid) / 2) + 4,
+                name + ' ' + money(g.ps), 'ps', 'middle');
+    }
+  }
+  if(show('profit') && x.atc !== undefined){
+    /* and the band from MC up to ATC is the fixed cost, spread over the units */
+    areaLabel(X(g.qm / 2), Y((mcMid + x.atc) / 2) + 4,
+              'Fixed cost ' + money(x.fc), 'fc', 'middle');
+    areaLabel(X(0) + 6, Y(x.atc) - 6, 'ATC ' + money(x.atc), 'fc');
+  }
+  if(show('compare')){
+    areaLabel(X((g.qm + g.qc) / 2), Y(g.pm) - 9,
+              'Buyers lost ' + money(g.csComp - g.cs), 'cs', 'middle');
+  }
+  if(show('dwl')){
+    const text = (x.dwlLabel && show('split') ? x.dwlLabel + ' ' + money(g.dwl)
+                                              : 'DWL ' + money(g.dwl));
+    const cx = (g.qm + g.qc + g.qm) / 3, cy = (g.pm + g.pc + mcAt(g.qm)) / 3;
+    /* a narrow triangle cannot hold its own figure, so the label steps out to
+       the right and a leader line points back into the wedge */
+    if(X(g.qc) - X(g.qm) < String(text).length * 6.3 + 14){
+      el('line', { class: 'gridline', x1: X(cx), y1: Y(cy),
+                   x2: X(g.qc) + 10, y2: Y(cy), stroke: '#C23B3B' });
+      areaLabel(X(g.qc) + 14, Y(cy) + 4, text, 'dwl');
+    } else {
+      areaLabel(X(cx), Y(cy) + 4, text, 'dwl', 'middle');
+    }
+  }
+  if(show('unit') && x.unitQ !== undefined){
+    areaLabel(X(x.unitQ) + 9, Y(x.unitWtp) - 2, 'Worth ' + money(x.unitWtp), 'dwl');
+    areaLabel(X(x.unitQ) + 9, Y(x.unitMc) + 14, 'Costs ' + money(x.unitMc), 'dwl');
+  }
+
+  ['legCs:cs', 'legPs:ps', 'legDwl:dwl', 'legLost:compare'].forEach(pair => {
+    const [id, key] = pair.split(':');
+    document.getElementById(id).classList.toggle('off', !show(key));
+  });
+}
+
+/* the running line under the diagram */
+function graphNote(){
+  const note = document.getElementById('graphNote');
+  const g = geom(), x = extra();
+  const bits = [];
+  if(revealed.point) bits.push('the monopolist sells ' + g.qm + ' at ' + money(g.pm));
+  if(revealed.cs) bits.push('consumer surplus ' + money(g.cs) + ' shaded above the price');
+  if(revealed.ps) bits.push('producer surplus ' + money(g.ps) + ' shaded above MC');
+  if(revealed.profit && x.atc !== undefined)
+    bits.push('of which ' + money(x.fc) + ' covers the fixed cost, leaving ' + money(x.profit)
+              + ' of profit above ATC ' + money(x.atc));
+  if(revealed.qc) bits.push('a competitive market would reach ' + g.qc + ' at ' + money(g.pc));
+  if(revealed.compare)
+    bits.push('the dashed outline holds the ' + money(g.csComp - g.cs) + ' buyers lost, '
+              + money(g.csComp) + ' of competitive surplus down to ' + money(g.cs));
+  if(revealed.unit && x.unitQ !== undefined)
+    bits.push('the ' + x.unitQ + 'th unit is worth ' + money(x.unitWtp) + ' and costs '
+              + money(x.unitMc) + ', so ' + money(x.unitGap) + ' of value goes unmade');
+  if(revealed.dwl) bits.push('deadweight loss ' + money(g.dwl) + ' in the wedge between the two quantities');
+  note.textContent = bits.length ? bits.join(' · ') + '.'
+    : 'Demand, marginal revenue and marginal cost are given. Every shaded area is drawn in as you work it out.';
+  note.classList.toggle('waiting', !bits.length);
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  /* W8 weighs itself against W7's county, so the pair closes every run in that
+     order. Everything else is self-contained and shuffles in front of them. */
+  const tail = PINNED_TAIL.map(id => PROBLEMS.findIndex(p => p.id === id));
+  problemOrder = shuffledIndices(PROBLEMS.length)
+    .filter(i => tail.indexOf(i) < 0).concat(tail);
+  pIdx = 0;
+  score = { correct: 0, total: 0 };
+  trapCounts = {};
+  perProblem = {};
+  PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainGrid').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadProblem();
+}
+
+function loadProblem(){
+  sIdx = 0;
+  revealed = {};
+  const p = currentProblem();
+  /* the pieces the scenario already states in words are on the panel from the
+     start: they are given, not withheld. Everything else is earned. */
+  p.given.forEach(k => revealed[k] = true);
+  document.getElementById('bizName').textContent = p.title;
+  document.getElementById('blurbText').textContent = p.scenario;
+  document.getElementById('setupText').textContent = p.setup;
+  document.getElementById('problemCount').textContent =
+    `Problem ${pIdx + 1} of ${PROBLEMS.length}`;
+  loadStep();
+}
+
+function loadStep(){
+  answered = false; retryUsed = false; scoredThisStep = false;
+  const p = currentProblem(), st = currentStep();
+  document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('promptText').textContent = promptText(st);
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  const lastStep = sIdx === p.steps.length - 1;
+  const lastProblem = pIdx === PROBLEMS.length - 1;
+  nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
+  document.getElementById('reshuffleBtn').disabled = false;
+
+  /* the key is written first in the source, so the options MUST be shuffled */
+  optionOrder = shuffledIndices(4);
+  renderOptions();
+  drawGraph();
+  graphNote();
+}
+
+function renderOptions(){
+  const st = currentStep();
+  const all = [st.key, ...st.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[idx];
+    btn.addEventListener('click', () => handleAnswer(idx, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const before = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === before && ++guard < 20);
+  renderOptions();
+}
+
+/* a region cannot be drawn without the pieces it is measured from */
+function revealWith(key){
+  revealed[key] = true;
+  if(key === 'cs' || key === 'ps' || key === 'unit') revealed.point = true;
+  if(key === 'profit'){ revealed.ps = true; revealed.point = true; }
+  if(key === 'dwl'){ revealed.point = true; revealed.qc = true; }
+  if(key === 'unit') revealed.qc = true;
+  if(key === 'compare') revealed.qc = true;
+  if(key === 'split'){ revealed.ps = true; revealed.dwl = true;
+                       revealed.point = true; revealed.qc = true; }
+}
+
+function handleAnswer(idx, btn){
+  if(answered) return;
+  const p = currentProblem(), st = currentStep();
+  const right = idx === 0;
+
+  if(!right){
+    const w = st.wrong[idx - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+
+  /* Helpful Review gives one more try before the explanation; AP does not. */
+  if(!right && mode === 1 && !retryUsed){
+    retryUsed = true;
+    if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+    btn.classList.add('incorrect', 'spent');
+    btn.disabled = true;
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    document.getElementById('trapTag').textContent = '';
+    const v = document.getElementById('feedbackVerdict');
+    v.textContent = 'Not that one — you have one more try.';
+    v.className = 'feedback-verdict retry';
+    document.getElementById('feedbackExplain').textContent =
+      'That answer is already counted, so this try is for the understanding rather than the score. '
+      + 'Look again at which area the question is asking you to measure, and from which price.';
+    return;
+  }
+
+  answered = true;
+  if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+  if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[idx - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  if(st.reveal) revealWith(st.reveal);
+  drawGraph();
+  graphNote();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = currentProblem();
+  if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
+  else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
+  else showResults();
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainGrid').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const body = document.getElementById('trapBody');
+  body.innerHTML = '';
+  if(!entries.length){
+    body.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the module, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>
