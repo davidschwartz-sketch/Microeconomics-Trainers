@@ -355,6 +355,8 @@
 </div>
 
 <script>
+const PINNED_LAST = "M10";
+
 const PROBLEMS = [
  {
   "id": "M1",
@@ -390,7 +392,7 @@ const PROBLEMS = [
    {
     "id": "1.2",
     "review": "Set MR = MC and solve: 20 − 2Q = 4. At what quantity does Clearwell maximize profit?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 8",
     "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -415,7 +417,7 @@ const PROBLEMS = [
    {
     "id": "1.3",
     "review": "Clearwell makes 8 cartridges. Read the PRICE straight up to the demand curve at that quantity. What is it?",
-    "ap": "State the price Clearwell charges, and say which curve you read it from.",
+    "ap": "State the price Clearwell charges. Make sure you are able to name the curve you read it from.",
     "key": "$12",
     "keyWhy": "Straight up from Q = 8 to the DEMAND curve: $12. A monopolist never prices where it finds its own MR or MC.",
     "reveal": "p",
@@ -465,7 +467,7 @@ const PROBLEMS = [
    {
     "id": "1.5",
     "review": "Profit = (P − ATC) × Q — the same rectangle as Unit 3. What is Clearwell’s profit?",
-    "ap": "Calculate Clearwell’s profit. Explain using numbers.",
+    "ap": "Calculate Clearwell’s profit. Make sure you know how to explain it using numbers.",
     "key": "$48",
     "keyWhy": "(P − ATC) × Q = ($12 − $6) × 8 = $48, and the rectangle is green because the price line sits above ATC.",
     "reveal": "rect",
@@ -490,7 +492,7 @@ const PROBLEMS = [
    {
     "id": "1.6",
     "review": "Last, the comparison that Module 3 will build on. If this were a competitive industry instead, price would be driven down to MC along the DEMAND curve. What quantity would that be?",
-    "ap": "Calculate the quantity a competitive market would reach, and compare it with the monopoly quantity.",
+    "ap": "Calculate the quantity a competitive market would reach. Make sure you could say why the two differ.",
     "key": "Q = 16",
     "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 16 at P = $4, against the monopolist’s 8. The gap between them is what Module 3 will measure.",
     "reveal": "qc",
@@ -548,7 +550,7 @@ const PROBLEMS = [
    {
     "id": "2.2",
     "review": "Set 24 − 4Q = 4. How many crossings does the ferry run?",
-    "ap": "Calculate the profit-maximizing number of crossings. Show your work.",
+    "ap": "Calculate the profit-maximizing number of crossings. Make sure you know how to show your work.",
     "key": "Q = 5",
     "keyWhy": "MR = MC at Q = 5. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -573,7 +575,7 @@ const PROBLEMS = [
    {
     "id": "2.3",
     "review": "Read the price up to demand at Q = 5. What does a crossing sell for?",
-    "ap": "State the price per crossing, and name the curve it is read from.",
+    "ap": "State the price per crossing. Make sure you are able to name the curve you read it from.",
     "key": "$14",
     "keyWhy": "Straight up from Q = 5 to the DEMAND curve: $14. A monopolist never prices where it finds its own MR or MC.",
     "reveal": "p",
@@ -623,7 +625,7 @@ const PROBLEMS = [
    {
     "id": "2.5",
     "review": "ATC at 5 crossings is $9. Profit = (P − ATC) × Q. What is it?",
-    "ap": "Calculate the ferry’s profit. Explain using numbers.",
+    "ap": "Calculate the ferry’s profit. Make sure you know how to explain it using numbers.",
     "key": "$25",
     "keyWhy": "(P − ATC) × Q = ($14 − $9) × 5 = $25, and the rectangle is green because the price line sits above ATC.",
     "reveal": "rect",
@@ -681,7 +683,7 @@ const PROBLEMS = [
    {
     "id": "3.2",
     "review": "Take every hundred seats whose MR is at least the $5 it costs. Where does the Palace stop?",
-    "ap": "Determine the profit-maximizing quantity from the table. Show your work.",
+    "ap": "Determine the profit-maximizing quantity from the table. Make sure you know how to show your work.",
     "key": "Q = 3",
     "keyWhy": "MR = MC at Q = 3. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -731,7 +733,7 @@ const PROBLEMS = [
    {
     "id": "3.4",
     "review": "Total revenue at 3 hundred is $24; total cost is the $6 lease plus $5 a hundred. What is the profit?",
-    "ap": "Calculate the Palace’s weekly profit. Explain using numbers.",
+    "ap": "Calculate the Palace’s weekly profit. Make sure you know how to explain it using numbers.",
     "key": "$3",
     "keyWhy": "(P − ATC) × Q = ($8 − $7) × 3 = $3, and the rectangle is green because the price line sits above ATC.",
     "reveal": "rect",
@@ -789,7 +791,7 @@ const PROBLEMS = [
    {
     "id": "4.2",
     "review": "Set 16 − 2Q = 6. How many tests?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 5",
     "keyWhy": "MR = MC at Q = 5. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -839,7 +841,7 @@ const PROBLEMS = [
    {
     "id": "4.4",
     "review": "ATC is $12 and the price is $11. Profit = (P − ATC) × Q. What is the result?",
-    "ap": "Calculate Brightpath’s profit or loss. Explain using numbers.",
+    "ap": "Calculate Brightpath’s profit or loss. Make sure you know how to explain it using numbers.",
     "key": "A LOSS of $5",
     "keyWhy": "($11 − $12) × 5 = −$5. ATC stands above the price, so the rectangle hangs below the price line and it is red. A monopolist is not promised a profit.",
     "reveal": "rect",
@@ -897,7 +899,7 @@ const PROBLEMS = [
    {
     "id": "5.2",
     "review": "MC is not flat here. Set MR = MC: 24 − 2Q = 2Q. What quantity?",
-    "ap": "Calculate the profit-maximizing quantity when MC = 2Q. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity when MC = 2Q. Make sure you know how to show your work.",
     "key": "Q = 6",
     "keyWhy": "MR = MC at Q = 6. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -972,7 +974,7 @@ const PROBLEMS = [
    {
     "id": "5.5",
     "review": "ATC at 6 loads is $15, and the price is $18. What is the profit?",
-    "ap": "Calculate the quarry’s profit. Explain using numbers.",
+    "ap": "Calculate the quarry’s profit. Make sure you know how to explain it using numbers.",
     "key": "$18",
     "keyWhy": "(P − ATC) × Q = ($18 − $15) × 6 = $18, and the rectangle is green because the price line sits above ATC.",
     "reveal": "rect",
@@ -999,13 +1001,13 @@ const PROBLEMS = [
  {
   "id": "M6",
   "title": "The toll bridge",
-  "scenario": "A single company owns the only bridge across the river and sets the toll. Demand for crossings is P = 20 − Q. The company’s manager wants \"the most money coming in\"; the owner wants the most PROFIT, and each crossing costs $4 to handle.",
+  "scenario": "A single company owns the only bridge across the river and sets the toll. Demand for crossings is P = 20 − Q, and each crossing costs $4 to handle.",
   "setup": "P = 20 − Q · MC = $4",
   "steps": [
    {
     "id": "6.1",
-    "review": "Total revenue is largest where MR = 0 — where the next crossing would add nothing. Set 20 − 2Q = 0. What quantity brings in the most revenue?",
-    "ap": "Calculate the revenue-maximizing quantity. Show your work.",
+    "review": "The company’s manager wants the most money coming IN. Total revenue is largest where MR = 0 — where the next crossing would add nothing. Set 20 − 2Q = 0. What quantity brings in the most revenue?",
+    "ap": "Calculate the revenue-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 10",
     "keyWhy": "Revenue peaks where MR = 0, at Q = 10. Past that point another unit actually lowers total revenue.",
     "reveal": "qr",
@@ -1029,8 +1031,8 @@ const PROBLEMS = [
    },
    {
     "id": "6.2",
-    "review": "Now the owner’s question. With MC = $4, set 20 − 2Q = 4. What is the profit-maximizing quantity?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "review": "The owner wants the most PROFIT, which is a different question. With MC = $4, set 20 − 2Q = 4. What is the profit-maximizing quantity?",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 8",
     "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -1054,7 +1056,7 @@ const PROBLEMS = [
    },
    {
     "id": "6.3",
-    "review": "Read up to demand at Q = 8. What toll does the owner set?",
+    "review": "Read up to demand at Q = 8. What toll goes with that quantity?",
     "ap": "State the profit-maximizing toll.",
     "key": "$12",
     "keyWhy": "Straight up from Q = 8 to the DEMAND curve: $12. A monopolist never prices where it finds its own MR or MC.",
@@ -1163,7 +1165,7 @@ const PROBLEMS = [
    {
     "id": "7.3",
     "review": "Set 30 − 4Q = 6. How many subscriptions?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 6",
     "keyWhy": "MR = MC at Q = 6. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -1188,7 +1190,7 @@ const PROBLEMS = [
    {
     "id": "7.4",
     "review": "Go straight up from Q = 6 to the DEMAND curve, not to MR or MC. What price?",
-    "ap": "State the price Northline charges, and name the curve you read it from.",
+    "ap": "State the price Northline charges. Make sure you are able to name the curve you read it from.",
     "key": "$18",
     "keyWhy": "Straight up from Q = 6 to the DEMAND curve: $18. A monopolist never prices where it finds its own MR or MC.",
     "reveal": "p",
@@ -1213,7 +1215,7 @@ const PROBLEMS = [
    {
     "id": "7.5",
     "review": "The rectangle runs from the price down to ATC, across 6 thousand subscriptions. What is Northline’s profit?",
-    "ap": "Calculate Northline’s profit. Explain using numbers.",
+    "ap": "Calculate Northline’s profit. Make sure you know how to explain it using numbers.",
     "key": "$24 thousand",
     "keyWhy": "(P − ATC) × Q = ($18 − $14) × 6 = $24, and the rectangle is green because the price line sits above ATC.",
     "reveal": "rect",
@@ -1238,7 +1240,7 @@ const PROBLEMS = [
    {
     "id": "7.6",
     "review": "On the same diagram, where demand crosses MC, is what a competitive industry would supply. What quantity is that?",
-    "ap": "Calculate the competitive quantity and compare it with Northline’s.",
+    "ap": "Calculate the competitive quantity. Make sure you could say why the two differ.",
     "key": "Q = 12",
     "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 12 at P = $6, against the monopolist’s 6. The gap between them is what Module 3 will measure.",
     "reveal": "qc",
@@ -1265,7 +1267,7 @@ const PROBLEMS = [
  {
   "id": "M8",
   "title": "The campus laundry",
-  "scenario": "One company holds the laundry concession for a university’s halls, so it is the only service students can use. Demand is P = 18 − Q and each wash costs $2 in soap, water and power. At the quantity it chooses, average total cost works out at $10.",
+  "scenario": "One company holds the laundry concession for a university’s halls, so it is the only service students can use. Demand is P = 18 − Q, each wash costs $2 in soap, water and power, and its accountant reports an average total cost of $10 at the quantity it has chosen.",
   "setup": "P = 18 − Q · MC = $2 · ATC at the chosen Q = $10",
   "steps": [
    {
@@ -1296,7 +1298,7 @@ const PROBLEMS = [
    {
     "id": "8.2",
     "review": "Set 18 − 2Q = 2. How many washes?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 8",
     "keyWhy": "MR = MC at Q = 8. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -1346,7 +1348,7 @@ const PROBLEMS = [
    {
     "id": "8.4",
     "review": "ATC at 8 washes is $10, and the price is $10. What is the profit?",
-    "ap": "Calculate the laundry’s profit. Explain using numbers.",
+    "ap": "Calculate the laundry’s profit. Make sure you know how to explain it using numbers.",
     "key": "$0",
     "keyWhy": "($10 − $10) × 8 = $0. The price lands exactly on ATC, so the rectangle has no height — and zero is still the best this firm can do.",
     "reveal": "rect",
@@ -1404,7 +1406,7 @@ const PROBLEMS = [
    {
     "id": "9.2",
     "review": "Take every thousand whose MR is at least its own MC — note that MC changes row by row here. Where does Ridgeway stop?",
-    "ap": "Determine the profit-maximizing quantity. Show your work.",
+    "ap": "Determine the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 4",
     "keyWhy": "MR = MC at Q = 4. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -1487,7 +1489,7 @@ const PROBLEMS = [
    {
     "id": "10.1",
     "review": "MR = 50 − 2Q. Set it equal to MC = $10. How many hundred households does Fenwick serve?",
-    "ap": "Calculate the profit-maximizing quantity. Show your work.",
+    "ap": "Calculate the profit-maximizing quantity. Make sure you know how to show your work.",
     "key": "Q = 20",
     "keyWhy": "MR = MC at Q = 20. That crossing fixes the QUANTITY and nothing else — the price still has to be read up to demand.",
     "reveal": "q",
@@ -1562,7 +1564,7 @@ const PROBLEMS = [
    {
     "id": "10.4",
     "review": "Price $30, ATC $35, quantity 20. What is the profit or loss?",
-    "ap": "Calculate Fenwick’s profit or loss. Explain using numbers.",
+    "ap": "Calculate Fenwick’s profit or loss. Make sure you know how to explain it using numbers.",
     "key": "A LOSS of $100",
     "keyWhy": "($30 − $35) × 20 = −$100. ATC stands above the price, so the rectangle hangs below the price line and it is red. A monopolist is not promised a profit.",
     "reveal": "rect",
@@ -1587,7 +1589,7 @@ const PROBLEMS = [
    {
     "id": "10.5",
     "review": "Unit 3’s short-run test: produce if P ≥ AVC. Here P = $30 and AVC = $10, and closing would cost the $500 of fixed cost. What should the board do?",
-    "ap": "Should Fenwick keep operating in the short run? Justify your answer with numbers.",
+    "ap": "Should Fenwick keep operating in the short run? Make sure you know how to justify it with numbers.",
     "key": "Keep operating — the $100 loss is smaller than the $500 it would lose by shutting down",
     "keyWhy": "The short-run test is the price against AVC, exactly as in Unit 3. At $30 against an AVC of $10 every household connected contributes $20 toward the $500 of towers and fiber — $400 in all — so operating loses $100 where closing would lose the whole $500. In the LONG run, where nothing is sunk, this firm leaves.",
     "reveal": null,
@@ -1612,7 +1614,7 @@ const PROBLEMS = [
    {
     "id": "10.6",
     "review": "One last comparison, and the bridge to Module 3. If this district had a competitive broadband market, price would be driven to MC on the demand curve. How many households would be served?",
-    "ap": "Calculate the competitive quantity and compare it with Fenwick’s.",
+    "ap": "Calculate the competitive quantity. Make sure you could say why the two differ.",
     "key": "Q = 40",
     "keyWhy": "Competition pushes output to where the price buyers pay equals marginal cost: Q = 40 at P = $10, against the monopolist’s 20. The gap between them is what Module 3 will measure.",
     "reveal": "qc",
@@ -1935,7 +1937,7 @@ function promptText(st){ return mode === 1 ? st.review : st.ap; }
    the rectangle between the price and ATC. The table problems draw their MR
    and MC as points instead of lines, because that is what a whole-unit table
    actually gives you. */
-const GW = 520, GH = 380, M = { l: 52, r: 24, t: 20, b: 46 };
+const GW = 520, GH = 380, M = { l: 52, r: 24, t: 20, b: 64 };
 const PW = GW - M.l - M.r, PH = GH - M.t - M.b;
 
 function niceStep(span){
@@ -1959,6 +1961,16 @@ function drawGraph(){
     return n;
   };
   const show = k => !!revealed[k];
+  /* a rising MC leaves the top of the panel long before the right-hand edge,
+     so every curve is clipped to the plot rectangle */
+  const defs = el('defs', {});
+  const clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+  clip.setAttribute('id', 'plotClip');
+  const cr = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  cr.setAttribute('x', M.l); cr.setAttribute('y', M.t);
+  cr.setAttribute('width', PW); cr.setAttribute('height', PH);
+  clip.appendChild(cr); defs.appendChild(clip);
+  const CLIP = 'url(#plotClip)';
 
   /* Every label claims a box; the next one nudges up or down until it finds
      clear air. Without this the thin rectangles (a price a dollar under ATC)
@@ -1982,18 +1994,25 @@ function drawGraph(){
   };
 
   /* gridlines and ticks, at values a student can read off */
-  const xs = niceStep(g.xmax), ys = niceStep(g.ymax);
-  for(let v = xs; v < g.xmax; v += xs){
-    el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
-    el('text', { class: 'tick', x: X(v), y: M.t + PH + 16, 'text-anchor': 'middle' }, String(+v.toFixed(2)));
-  }
-  for(let v = ys; v < g.ymax; v += ys){
-    el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
-    el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, '$' + (+v.toFixed(2)));
+  /* At AP Exam Difficulty the grid comes off. With gridlines and their values
+     a student can measure the answer off the panel instead of working it out,
+     which is exactly what the harder run is meant to stop. */
+  if(mode === 1){
+    const xs = niceStep(g.xmax), ys = niceStep(g.ymax);
+    for(let v = xs; v < g.xmax; v += xs){
+      el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
+      el('text', { class: 'tick', x: X(v), y: M.t + PH + 16, 'text-anchor': 'middle' },
+         String(+v.toFixed(2)));
+    }
+    for(let v = ys; v < g.ymax; v += ys){
+      el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
+      el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end' },
+         '$' + (+v.toFixed(2)));
+    }
   }
   el('line', { class: 'axis', x1: M.l, y1: M.t, x2: M.l, y2: M.t + PH });
   el('line', { class: 'axis', x1: M.l, y1: M.t + PH, x2: M.l + PW, y2: M.t + PH });
-  label(M.l + PW / 2, GH - 8, 'Quantity', 'lab', 'middle');
+  label(M.l + PW / 2, GH - 4, 'Quantity', 'lab', 'middle');
   el('text', { class: 'lab', x: 14, y: M.t + PH / 2, 'text-anchor': 'middle',
                transform: `rotate(-90 14 ${M.t + PH / 2})` }, 'Price / cost ($)');
 
@@ -2011,10 +2030,17 @@ function drawGraph(){
   }
 
   /* demand, always; MR once it has been worked out */
-  el('line', { class: 'curve demand', x1: X(0), y1: Y(g.a), x2: X(g.qzero), y2: Y(0) });
+  el('line', { class: 'curve demand', 'clip-path': CLIP,
+               x1: X(0), y1: Y(g.a), x2: X(g.qzero), y2: Y(0) });
   label(X(g.qzero * 0.72) + 6, Y(g.a - g.b * g.qzero * 0.72) - 8, 'D', 'lab demand');
-  if(show('mr')){
-    el('line', { class: 'curve mr', x1: X(0), y1: Y(g.a), x2: X(g.mrzero), y2: Y(0) });
+  /* A whole-unit table's MR figures are the STEPS in total revenue, which sit
+     one b above the smooth curve MR = a - 2bQ at the same quantity: with
+     P = 13 - Q the 2nd thousand adds $10 while the curve reads $9 there. Both
+     are right; drawing them together makes the table look wrong, so a table
+     problem shows its points and no line. */
+  if(show('mr') && !g.rows){
+    el('line', { class: 'curve mr', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(g.a), x2: X(g.mrzero), y2: Y(0) });
     /* near the top of the MR line: the rectangle lives lower down, so the label
        cannot land inside it */
     const mq = g.mrzero * 0.14;
@@ -2023,10 +2049,14 @@ function drawGraph(){
 
   /* marginal cost: flat, or rising where the problem says so */
   if(g.mcSlope !== undefined){
-    el('line', { class: 'curve mc', x1: X(0), y1: Y(0), x2: X(g.xmax), y2: Y(g.mcSlope * g.xmax) });
-    label(X(g.xmax * 0.72) + 8, Y(g.mcSlope * g.xmax * 0.72) - 6, 'MC', 'lab mc');
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(0), x2: X(g.xmax), y2: Y(g.mcSlope * g.xmax) });
+    /* the label follows the line only as far as the line is still drawn */
+    const mcq = Math.min(g.xmax * 0.72, (g.ymax * 0.88) / g.mcSlope);
+    label(X(mcq) + 8, Y(g.mcSlope * mcq) - 6, 'MC', 'lab mc');
   } else if(g.mc !== undefined){
-    el('line', { class: 'curve mc', x1: X(0), y1: Y(g.mc), x2: X(g.xmax), y2: Y(g.mc) });
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(g.mc), x2: X(g.xmax), y2: Y(g.mc) });
     label(X(g.xmax) - 4, Y(g.mc) - 8, 'MC', 'lab mc', 'end');
   }
 
@@ -2042,7 +2072,7 @@ function drawGraph(){
   /* the quantity, then the price read UP to demand */
   if(show('q')){
     el('line', { class: 'qline', x1: X(g.q), y1: M.t + PH, x2: X(g.q), y2: Y(Math.max(g.p, g.atc || 0)) });
-    label(X(g.q), M.t + PH + 30, 'Q = ' + g.q, 'flag', 'middle');
+    label(X(g.q), M.t + PH + 28, 'Q = ' + g.q, 'flag', 'middle');
   }
   if(show('p')){
     el('line', { class: 'priceline', x1: X(0), y1: Y(g.p), x2: X(g.q), y2: Y(g.p) });
@@ -2059,11 +2089,11 @@ function drawGraph(){
     el('line', { class: 'qline', x1: X(g.qc), y1: M.t + PH, x2: X(g.qc), y2: Y(g.a - g.b * g.qc),
                  stroke: '#2F6F62' });
     el('circle', { class: 'marker comp', cx: X(g.qc), cy: Y(g.a - g.b * g.qc), r: 4.5 });
-    label(X(g.qc), M.t + PH + 30, 'Q = ' + g.qc + ' if competitive', 'flag comp', 'middle');
+    label(X(g.qc), M.t + PH + 46, 'Q = ' + g.qc + ' if competitive', 'flag comp', 'middle');
   }
   if(show('qr') && g.qr !== undefined){
     el('line', { class: 'qline', x1: X(g.qr), y1: M.t + PH, x2: X(g.qr), y2: Y(g.a - g.b * g.qr) });
-    label(X(g.qr), M.t + PH + 44, 'Q = ' + g.qr + ' maximizes revenue', 'flag', 'middle');
+    label(X(g.qr), M.t + PH + 46, 'Q = ' + g.qr + ' maximizes revenue', 'flag', 'middle');
   }
 
   if(rectLabel) label(rectLabel.x, rectLabel.y, rectLabel.text, rectLabel.cls, 'middle');
@@ -2079,7 +2109,9 @@ function graphNote(){
   const note = document.getElementById('graphNote');
   const g = GEOM[currentProblem().id];
   const bits = [];
-  if(revealed.mr) bits.push('MR drawn under demand');
+  if(revealed.mr) bits.push(g.rows
+    ? 'MR marked at each quantity \u2014 the step up in total revenue from that unit'
+    : 'MR drawn under demand');
   if(revealed.q) bits.push('Q = ' + g.q + ' where MR meets MC');
   if(revealed.p) bits.push('P = $' + g.p + ' read up to demand');
   if(revealed.atc) bits.push('ATC $' + g.atc + ' at that quantity');
@@ -2116,7 +2148,11 @@ function drawTable(){
 
 /* ================= THE RUN ================= */
 function init(){
-  problemOrder = shuffledIndices(PROBLEMS.length);
+  /* the capstone is the conclusion, so it is dealt last and the other nine
+     shuffle in front of it */
+  const lastIdx = PROBLEMS.findIndex(p => p.id === PINNED_LAST);
+  problemOrder = shuffledIndices(PROBLEMS.length).filter(i => i !== lastIdx);
+  if(lastIdx >= 0) problemOrder.push(lastIdx);
   pIdx = 0;
   score = { correct: 0, total: 0 };
   trapCounts = {};
@@ -2133,6 +2169,10 @@ function loadProblem(){
   sIdx = 0;
   revealed = {};
   const p = currentProblem();
+  /* Two problems never ask the student to work MR out -- the toll bridge starts
+     from MR = 0, and the capstone is handed MR = 50 - 2Q in its setup line. For
+     those the curve is drawn from the start: it is given, not withheld. */
+  if(!p.steps.some(st => st.reveal === 'mr')) revealed.mr = true;
   document.getElementById('bizName').textContent = p.title;
   document.getElementById('blurbText').textContent = p.scenario;
   document.getElementById('setupText').textContent = p.setup;
