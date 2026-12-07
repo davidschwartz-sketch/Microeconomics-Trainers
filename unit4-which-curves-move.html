@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Curves Move? Monopoly &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --atc: #B8872C;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+    margin-bottom:18px;padding-bottom:18px;border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .difficulty-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface);}
+  .seg button{
+    background:none;border:none;cursor:pointer;font:inherit;font-size:13px;font-weight:700;
+    padding:7px 16px;color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent);color:#2B2118;}
+  .seg button:focus-visible{outline:3px solid var(--indigo);outline-offset:-3px;}
+  .difficulty-note{font-size:12.5px;color:var(--ink-soft);font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);border:1px dashed var(--border);border-radius:10px;
+    padding:11px 14px;margin-bottom:18px;color:var(--ink-soft);font-size:13.5px;line-height:1.7;
+  }
+  .identities b{color:var(--ink);}
+  .identities code{
+    background:var(--surface);border:1px solid var(--border);border-radius:7px;
+    padding:2px 9px;margin:3px 7px 3px 0;display:inline-block;color:var(--ink);
+    font-family:inherit;font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+    gap:8px 14px;margin-bottom:14px;
+  }
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.02fr;gap:22px;align-items:start;}
+  @media (max-width:860px){.main{grid-template-columns:1fr;}}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;}
+  .graph-panel{display:flex;flex-direction:column;}
+
+  .area-badge{
+    display:inline-block;background:#F2F8F6;border:1px solid #CADAD5;color:var(--teal);
+    font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;margin-bottom:14px;
+  }
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .scenario{
+    background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;
+    padding:17px 18px;font-size:16px;font-weight:600;line-height:1.45;margin-bottom:16px;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .graph-wrap{margin-bottom:12px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:auto;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:58px;
+  }
+  .graph-note.waiting{font-style:italic;}
+  .graph-note b{color:var(--ink);}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:8 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.ghost{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 3;fill:none;}
+  .dropline{stroke:var(--ink-soft);stroke-width:1.3;stroke-dasharray:5 4;}
+  .shiftarrow{stroke:var(--ink);stroke-width:1.8;fill:none;}
+  .pt{fill:var(--ink);}
+  .pt.before{fill:var(--surface);stroke:var(--muted);stroke-width:2;}
+  text.lab{font-size:13px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.lab.ghost{fill:var(--muted);font-size:11.5px;}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12.5px;font-weight:700;fill:var(--ink);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .table-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 8px;
+  }
+  .side-note{
+    font-size:13.5px;color:var(--ink-soft);background:#F2F8F6;border:1px solid #CADAD5;
+    border-radius:10px;padding:12px 14px;margin:4px 0 18px;line-height:1.5;
+  }
+  .side-note b{color:var(--teal);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+  .link-btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="title-block">
+      <h1>Which Curves Move? Monopoly</h1>
+      <p>Twenty-four shocks to one monopolist. Each asks the same two questions: which curve moved,
+      and what happened as a result &mdash; with one wrinkle a price-taker never had, because a
+      monopolist&rsquo;s MR is derived from its demand and moves whenever demand does.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP-style</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <b>Which shock moves what.</b>
+    <code>Lump sum &rarr; ATC only</code>
+    <code>Per unit &rarr; MC and ATC</code>
+    <code>Demand &rarr; D <em>and</em> MR</code>
+    <br>The firm still produces where <b>MR = MC</b>, so <b>Q and P change only when MC or demand
+    moves</b> &mdash; a lump-sum cost changes the profit and nothing else. The firm&rsquo;s own price
+    change is a movement <em>along</em> demand, never a shift of it. And a true monopoly has
+    <b>no entry</b>: barriers are what make it one.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <span class="card-count" id="cardCount">Card 1 of 24</span>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainArea">
+
+    <div class="panel" id="quizPanel">
+      <span class="area-badge" id="areaTag"></span>
+      <div class="biz-name" id="bizName"></div>
+      <div class="scenario" id="scenarioText">Loading&hellip;</div>
+      <div class="prompt" id="promptText"></div>
+      <div class="options" id="optionsWrap"></div>
+
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next card</button>
+      </div>
+    </div>
+
+    <div class="panel graph-panel" id="graphPanel">
+      <div class="legend" id="legend">
+        <span><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span><i class="swatch" style="background:#B8872C"></i>ATC</span>
+        <span id="legGhost"><i class="swatch dash" style="color:#9C8E7A"></i>Before</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 560 430" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="The monopolist's demand, marginal revenue, marginal cost and average total cost, before and after the shock"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote">Answer first &mdash; then this panel redraws
+      the curves that moved, leaving the ones that did not exactly where they are.</div>
+    </div>
+
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <p class="table-title">Where the wrong answers went</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">The error</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="table-title">By card type</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Card type</th><th>Score</th></tr></thead>
+        <tbody id="areaBody"></tbody>
+      </table>
+    </div>
+
+    <p class="side-note"><b>One thing this module is not about.</b> Monopsony &mdash; a single
+    <em>buyer</em> in a factor market &mdash; belongs in the Unit 5 trainers, not here. Everything
+    above is about a monopolist: a single <em>seller</em>.</p>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+
+</div>
+
+<script>
+const CARDS = [
+ {
+  "id": "L1",
+  "area": "Lump-sum shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now charges a flat license for cartridge makers; Clearwell’s share works out to $16 a day, owed whether it makes one cartridge or a thousand.",
+  "prompt": "Which of Clearwell’s curves shift?",
+  "key": "ATC only — MC, MR and demand all stay where they are",
+  "keyWhy": "The license is owed whatever Clearwell produces, so the cost of making ONE MORE cartridge is still $4. Marginal cost does not move, and nothing about the license changes what buyers will pay, so demand and the MR derived from it do not move either. Only average total cost carries the fixed cost, and it rises from $6 to $8 at 8 cartridges.",
+  "before": "base",
+  "after": "lump",
+  "wrong": [
+   {
+    "text": "MC and ATC both shift up, since the license is a cost of doing business",
+    "trap": "wrong-curve",
+    "why": "Marginal cost is the cost of the NEXT cartridge. The license is owed before a single one is made and does not grow by a cent when one more is, so MC stays at $4."
+   },
+   {
+    "text": "MC only — the license has to be paid out of each sale",
+    "trap": "wrong-curve",
+    "why": "Paying for something out of sales revenue does not make it a marginal cost. A marginal cost is what the next unit ADDS to total cost; the license adds nothing to it."
+   },
+   {
+    "text": "Nothing shifts — a lump-sum cost is sunk, so no curve moves at all",
+    "trap": "fixed-cost-free",
+    "why": "Nothing the firm DOES changes, which is a different claim. Average total cost is total cost over output, and total cost has risen by $16, so ATC rises from $6 to $8."
+   }
+  ]
+ },
+ {
+  "id": "L2",
+  "area": "Lump-sum shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now charges a flat license that costs Clearwell $16 a day, owed whatever it produces.",
+  "prompt": "What happens to the quantity, the price and the profit?",
+  "key": "Q = 8 at P = $12, both unchanged; profit falls from $48 to $32",
+  "keyWhy": "The rule is still MR = MC, and neither MR nor MC has moved, so the firm picks the same 8 cartridges and demand still puts the price at $12. Only the bottom line changes, and it changes by exactly the size of the license: $48 − $16 = $32. This is the single most common trap in the module — a cost rise that changes nothing the firm does.",
+  "before": "base",
+  "after": "lump",
+  "wrong": [
+   {
+    "text": "Q falls to 7 and P rises to $13; profit falls to $33",
+    "trap": "lump-changes-q",
+    "why": "Those are the figures for a PER-UNIT tax, which moves MC and therefore moves where MR meets it. A lump sum leaves MC exactly where it was, so the intersection does not move."
+   },
+   {
+    "text": "Q stays at 8 and P stays at $12, and profit stays at $48 too — a cost the firm cannot avoid will not change what it does",
+    "trap": "fixed-cost-free",
+    "why": "The first half is right and the second is not. Behavior is unchanged; the bottom line is not. Total cost is $16 higher, so profit is $16 lower: $32."
+   },
+   {
+    "text": "Q stays at 8 but P rises to $14 so the license is passed on; profit stays at $48",
+    "trap": "full-pass-through",
+    "why": "Price and quantity are tied together by the demand curve — at 8 cartridges buyers pay $12 and nothing else. To charge more the firm would have to sell fewer, and it has no reason to: MR still equals MC at 8."
+   }
+  ]
+ },
+ {
+  "id": "L3",
+  "area": "Lump-sum shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Clearwell’s landlord raises the rent on the plant by $24 a day. Nothing about making a cartridge changes.",
+  "prompt": "What happens to the quantity, the price and the profit?",
+  "key": "Q = 8 at P = $12, both unchanged; profit falls from $48 to $24",
+  "keyWhy": "Rent is owed on the building, not on the cartridges, so MC is still $4 and MR = MC still lands on 8. Profit falls by exactly the rent: $48 − $24 = $24. Note the pattern — whatever the size, a lump sum comes straight off profit and touches nothing else.",
+  "before": "base",
+  "after": "rent",
+  "wrong": [
+   {
+    "text": "Q falls to 7 and P rises to $13; profit falls to $24",
+    "trap": "lump-changes-q",
+    "why": "A rent rise does not change the cost of the next cartridge, so it cannot move MC, and if MC has not moved then MR = MC is still satisfied at 8."
+   },
+   {
+    "text": "Q and P are unchanged; profit falls from $48 to $45, because the rent works out at $3 a cartridge",
+    "trap": "per-unit-vs-total",
+    "why": "The $3 is the rent spread over 8 cartridges — a per-unit figure. The firm pays the whole $24, not $3, so profit falls by $24 to $24."
+   },
+   {
+    "text": "Q and P are unchanged, and so is profit — rent is a sunk cost the firm cannot recover",
+    "trap": "fixed-cost-free",
+    "why": "Sunk means it cannot be got back by changing output, which is why Q and P hold. It is still money paid out, so profit falls by the full $24 to $24."
+   }
+  ]
+ },
+ {
+  "id": "L4",
+  "area": "Lump-sum shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A state program now pays Clearwell a flat $8 a day toward the patent. The payment is the same whatever it produces.",
+  "prompt": "What happens to the quantity, the price and the profit?",
+  "key": "Q = 8 at P = $12, both unchanged; profit rises from $48 to $56",
+  "keyWhy": "A lump-sum subsidy is a lump-sum cost in reverse. It does not change the cost of the next cartridge, so MC is still $4, MR = MC still gives 8, and demand still gives $12. Profit rises by exactly the payment: $48 + $8 = $56.",
+  "before": "base",
+  "after": "lsub",
+  "wrong": [
+   {
+    "text": "Q rises to 9 and P falls to $11; profit rises to $65",
+    "trap": "lump-changes-q",
+    "why": "Those are the figures for a subsidy paid on EVERY CARTRIDGE, which lowers MC. A flat payment leaves MC at $4, so the firm has no reason to make or charge anything different."
+   },
+   {
+    "text": "Q stays at 8 and P stays at $12; profit rises from $48 to $112, since the firm collects $8 on each of the 8 cartridges",
+    "trap": "per-unit-vs-total",
+    "why": "The payment is $8 a DAY, not $8 a cartridge. Collecting it once gives $56, not $112."
+   },
+   {
+    "text": "Q stays at 8 and P falls to $11, since Clearwell can now afford to charge less",
+    "trap": "subsidy-direction",
+    "why": "Price and quantity sit together on the demand curve: at 8 cartridges the price IS $12. Affording a lower price is not a reason to charge one — the firm still maximizes profit where MR = MC, and that has not moved."
+   }
+  ]
+ },
+ {
+  "id": "P1",
+  "area": "Per-unit shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now puts an excise tax of $2 on every cartridge Clearwell sells.",
+  "prompt": "Which curves shift, and what does that do to the quantity?",
+  "key": "MC rises from $4 to $6 and ATC rises with it; MR = MC now meets at 7 cartridges",
+  "keyWhy": "A tax owed on each cartridge adds $2 to the cost of making one more, so MC itself moves up to $6. MR has not moved — demand has not moved — but MR = MC is where two curves cross, and moving either one moves the crossing. It slides back from 8 to 7.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "ATC rises but MC does not, so MR = MC is unmoved and the firm still makes 8 cartridges",
+    "trap": "wrong-curve",
+    "why": "That is the lump-sum answer. This tax is owed per cartridge, so the next cartridge now costs $6 rather than $4, and MC is exactly that figure."
+   },
+   {
+    "text": "MC rises to $6, but MR has not moved, so the quantity stays at 8",
+    "trap": "wrong-curve",
+    "why": "MR = MC is an intersection. MR staying still does not hold the intersection still when MC climbs into it — at 8 cartridges MR is $4, which is now below the $6 cost of making one."
+   },
+   {
+    "text": "Demand shifts left, because a taxed cartridge is worth less to buyers",
+    "trap": "own-price-as-shift",
+    "why": "Buyers’ willingness to pay has not changed; what changed is the firm’s cost. Demand shifts only when income, tastes, a related good’s price or the number of buyers changes."
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "area": "Per-unit shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now puts an excise tax of $2 on every cartridge it sells.",
+  "prompt": "What happens to the price and the profit?",
+  "key": "P rises from $12 to $13 and profit falls from $48 to $33",
+  "keyWhy": "MC rises to $6, so MR = MC gives 7 cartridges, and demand reads $13 at that quantity. Profit is $13 × 7 less a cost of $58, which leaves $33.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "P rises from $12 to $14 and profit falls to $33",
+    "trap": "full-pass-through",
+    "why": "The firm cannot hand the whole $2 to buyers. Raising the price that far would mean selling only 6 cartridges, and at 6 the next one is worth more in revenue than it costs, so the firm would rather sell it."
+   },
+   {
+    "text": "P stays at $12 and profit falls to $33",
+    "trap": "lump-changes-q",
+    "why": "That treats a per-unit tax as though it were a flat fee. It is not: it raises the cost of the next cartridge, so the firm makes fewer and the price rises to $13."
+   },
+   {
+    "text": "P rises to $13 and profit falls to $32, because the firm hands over $2 on each of the 8 it still sells",
+    "trap": "per-unit-vs-total",
+    "why": "It does not still sell 8 — that is the point. Output falls to 7, and profit falls to $33."
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "area": "Per-unit shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now pays Clearwell a subsidy of $2 on every cartridge it sells.",
+  "prompt": "What happens to the quantity, the price and the profit?",
+  "key": "Q rises to 9, P falls to $11, and profit rises from $48 to $65",
+  "keyWhy": "A payment on each cartridge lowers the cost of making one more, so MC falls from $4 to $2. MR = MC slides out to 9 cartridges, and demand reads $11 there. A per-unit subsidy is a per-unit tax run backwards: more output, a lower price, more profit.",
+  "before": "base",
+  "after": "usub",
+  "wrong": [
+   {
+    "text": "Q rises to 9, P rises to $13, and profit rises to $65",
+    "trap": "subsidy-direction",
+    "why": "Selling more means moving DOWN the demand curve, not up it. At 9 cartridges buyers pay $11, which is less than the $12 they paid before, not more."
+   },
+   {
+    "text": "Q and P are unchanged; profit rises from $48 to $64, the subsidy on the cartridges it was already selling",
+    "trap": "lump-changes-q",
+    "why": "That is what a flat payment would do. This one is paid per cartridge, so it lowers MC, and anything that lowers MC moves the quantity: 9 cartridges, not 8."
+   },
+   {
+    "text": "Q falls to 7, P rises to $13, and profit falls to $33",
+    "trap": "subsidy-direction",
+    "why": "Those are the figures for a $2 tax. A subsidy pushes marginal cost the other way — down to $2 — so everything moves the other way too."
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "area": "Per-unit shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The supplier of the filter medium raises its price, and the material that goes into each cartridge now costs $2 more.",
+  "prompt": "Which curves shift?",
+  "key": "MC and ATC both shift up; MR and demand stay where they are",
+  "keyWhy": "The medium is bought for each cartridge, so it is part of the cost of making one more: MC rises from $4 to $6 and average total cost rises with it. Demand is about what buyers will pay and has not changed, so neither has the MR derived from it.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "ATC only — MC is about the plant, not the materials",
+    "trap": "wrong-curve",
+    "why": "It is the other way round. The plant is the fixed cost; the medium is bought per cartridge, which is exactly what marginal cost measures."
+   },
+   {
+    "text": "MC, ATC and MR all shift, since a more expensive product earns less at the margin",
+    "trap": "wrong-curve",
+    "why": "MR comes from the demand curve and nowhere else. Costs do not touch it — MR is still 20 − 2Q."
+   },
+   {
+    "text": "Demand shifts left, since the firm will have to charge more",
+    "trap": "own-price-as-shift",
+    "why": "The firm charging more is a MOVEMENT ALONG demand, not a shift of it. Demand shifts only when something about buyers changes."
+   }
+  ]
+ },
+ {
+  "id": "P5",
+  "area": "Per-unit shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new environmental rule charges $2 for every cartridge produced, to cover disposal.",
+  "prompt": "The firm complains that the fee costs it more than the state collects. Is it right?",
+  "key": "Yes — the state collects $14 but profit falls by $15, because output falls as well",
+  "keyWhy": "The fee is paid on 7 cartridges, so the state takes 7 × $2 = $14. But profit falls from $48 to $33, a drop of $15. The extra $1 is the surplus on the cartridge that no longer gets made at all — the fee changes behavior as well as transferring money.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "No — profit falls by exactly $14, which is the fee on each of the 7 cartridges it sells",
+    "trap": "per-unit-vs-total",
+    "why": "That would be right if output held still. It does not: the firm drops from 8 cartridges to 7, and the lost cartridge costs it profit too."
+   },
+   {
+    "text": "No — profit falls by $16, the fee on the 8 it used to sell",
+    "trap": "per-unit-vs-total",
+    "why": "It no longer sells 8. The fee is owed on the 7 it actually makes, which is $14, and profit falls by $15."
+   },
+   {
+    "text": "No — the firm raises its price by the full $2, so buyers pay the whole fee",
+    "trap": "full-pass-through",
+    "why": "The price rises only from $12 to $13. A monopolist that tried to pass the whole $2 on would be giving up sales worth more than it saved."
+   }
+  ]
+ },
+ {
+  "id": "I1",
+  "area": "Input prices: classify, then predict",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new contract raises the wage of the workers who assemble the cartridges, and the labor that goes into each one now costs $2 more.",
+  "prompt": "Classify this shock, then say what happens to the quantity, the price and the profit.",
+  "key": "It behaves exactly like a per-unit tax of $2: Q falls to 7, P rises to $13, profit falls to $33",
+  "keyWhy": "Labor used on each cartridge is part of the cost of the next one, so this is a per-unit shock and MC rises from $4 to $6. From there every figure is the per-unit tax case over again: MR = MC at 7, demand puts the price at $13, and profit is $33.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "It behaves like a lump-sum cost: Q and P are unchanged and profit falls to $33",
+    "trap": "lump-changes-q",
+    "why": "A wage bill that rises with output is not a lump sum. Each extra cartridge now costs $6 to make rather than $4, which is a change in marginal cost by definition."
+   },
+   {
+    "text": "It behaves like a per-unit tax, so Q falls to 7, but P stays at $12 because demand has not moved; profit falls to $33",
+    "trap": "wrong-curve",
+    "why": "Demand not moving is exactly why the price DOES change. The firm slides back along the same demand curve, and at 7 cartridges that curve reads $13."
+   },
+   {
+    "text": "It shifts demand left, since a higher wage bill means the firm must charge more",
+    "trap": "own-price-as-shift",
+    "why": "Charging more is a movement along demand, and it is a consequence here rather than a cause. Demand itself shifts only when something about buyers changes."
+   }
+  ]
+ },
+ {
+  "id": "I2",
+  "area": "Input prices: classify, then predict",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new filter press lets Clearwell make each cartridge for $2 less than before. Nothing else changes.",
+  "prompt": "Classify this shock, then say what happens to the quantity, the price and the profit.",
+  "key": "It behaves exactly like a per-unit subsidy of $2: Q rises to 9, P falls to $11, profit rises to $65",
+  "keyWhy": "A saving on every cartridge lowers the cost of the next one, so MC falls from $4 to $2 — the same thing a $2 subsidy would do, and with the same consequences. MR = MC moves out to 9, demand reads $11 there, and profit rises to $65.",
+  "before": "base",
+  "after": "usub",
+  "wrong": [
+   {
+    "text": "It behaves like a per-unit subsidy, so Q rises to 9 and profit rises to $65, but P rises too because the firm is more profitable",
+    "trap": "subsidy-direction",
+    "why": "Selling 9 cartridges instead of 8 means moving down the demand curve, so the price falls to $11. More output and a higher price cannot happen on one demand curve."
+   },
+   {
+    "text": "It behaves like a lump-sum saving: Q and P are unchanged and profit rises to $65",
+    "trap": "lump-changes-q",
+    "why": "The saving is made on each cartridge, so it lowers MC, and anything that moves MC moves MR = MC with it: 9 cartridges rather than 8."
+   },
+   {
+    "text": "Only ATC shifts down, since a cheaper process lowers average cost",
+    "trap": "wrong-curve",
+    "why": "ATC does fall, but it is not the only thing that does. The saving is on each cartridge, so marginal cost falls to $2 as well, and that is what moves the quantity."
+   }
+  ]
+ },
+ {
+  "id": "I3",
+  "area": "Input prices: classify, then predict",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Over the past quarter Clearwell’s output has fallen from 8 cartridges to 7, its price has risen to $13, and its profit has fallen to $33.",
+  "prompt": "Which change most likely explains what happened?",
+  "key": "The cost of an input bought for each cartridge went up",
+  "keyWhy": "Output and price moved in opposite directions along an unmoved demand curve, which means the firm chose a different point on the SAME demand curve. Only a change in MC can do that, and only a RISE in MC pulls output back. A lump-sum cost would have left 8 cartridges at $12; a demand shift would have moved price and quantity the same way.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "The firm’s rent went up",
+    "trap": "lump-changes-q",
+    "why": "Rent is owed whatever the output, so it cannot move MC, and without a move in MC the firm still makes 8 at $12. Profit would have fallen, but the quantity would not."
+   },
+   {
+    "text": "Demand for cartridges fell",
+    "trap": "wrong-curve",
+    "why": "A fall in demand pulls the price DOWN as well as the quantity — 6 at $10, as it happens. Here the price rose, which rules a demand fall out."
+   },
+   {
+    "text": "A new competitor entered and took some of Clearwell’s customers",
+    "trap": "entry-in-monopoly",
+    "why": "Clearwell holds a patent, which is what makes it a monopoly: there is no entry to have. And entry would have pushed the price down, not up."
+   }
+  ]
+ },
+ {
+  "id": "D1",
+  "area": "Demand-side shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Incomes in Clearwell’s region rise, and filtration cartridges are a normal good. Demand becomes P = 24 − Q. Costs are untouched.",
+  "prompt": "Which curves shift?",
+  "key": "Demand and MR both shift right; MC and ATC stay where they are",
+  "keyWhy": "MR is DERIVED from demand — same vertical intercept, twice the slope — so it cannot stay behind when demand moves. Demand goes from P = 20 − Q to P = 24 − Q, and MR goes from MR = 20 − 2Q to MR = 24 − 2Q, without the problem having to mention it. Costs are untouched, so MC and the ATC curve do not move at all.",
+  "before": "base",
+  "after": "demR",
+  "wrong": [
+   {
+    "text": "Demand shifts right, but MR stays where it is",
+    "trap": "mr-stays-put",
+    "why": "This is the one idea that is new for a monopolist. MR is not an independent curve: it is read off demand. Move demand and MR moves with it, to 24 − 2Q."
+   },
+   {
+    "text": "Demand and MR shift right, and MC rises because the firm is producing more",
+    "trap": "wrong-curve",
+    "why": "Producing more means moving ALONG a marginal cost curve, not shifting it. MC is flat at $4 here, so even that movement changes nothing."
+   },
+   {
+    "text": "Demand, MR and the ATC curve all shift",
+    "trap": "wrong-curve",
+    "why": "ATC at the chosen quantity does change, from $6 to $5.6 — but only because the quantity moved. The CURVE itself is fixed by the $4 marginal cost and the $16 fixed cost, and neither has changed."
+   }
+  ]
+ },
+ {
+  "id": "D2",
+  "area": "Demand-side shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A large new development opens nearby and the number of households in the market goes up. Demand becomes P = 24 − Q. Costs are untouched.",
+  "prompt": "What happens to the quantity, the price and the profit?",
+  "key": "Q rises to 10, P rises to $14, and profit rises from $48 to $84",
+  "keyWhy": "With MR = 24 − 2Q against an unchanged MC of $4, MR = MC gives 10 cartridges, and the new demand curve reads $14 there. Profit is $14 × 10 less a cost of $56, which is $84. A demand shift is the one shock that moves quantity and price the SAME way.",
+  "before": "base",
+  "after": "demR",
+  "wrong": [
+   {
+    "text": "Q stays at 8 and P rises to $16; profit rises to $84",
+    "trap": "mr-stays-put",
+    "why": "That is what would happen if MR had stayed at 20 − 2Q. It does not: it moves to 24 − 2Q with demand, and against MC of $4 that gives 10 cartridges."
+   },
+   {
+    "text": "Q rises to 10 and P falls to $10; profit rises to $84",
+    "trap": "wrong-curve",
+    "why": "The price is read off the NEW demand curve, which is the whole point of the shock. At 10 cartridges P = 24 − 10 = $14."
+   },
+   {
+    "text": "Q and P are unchanged; profit rises to $84 because the firm can sell the same cartridges for more",
+    "trap": "mr-stays-put",
+    "why": "Selling the same number for more is not available: price and quantity sit together on the demand curve. The firm takes the gain partly as a higher price, $14, and partly as more output, 10."
+   }
+  ]
+ },
+ {
+  "id": "D3",
+  "area": "Demand-side shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Tastes move away from home filtration and fewer buyers want cartridges at every price. Costs are untouched.",
+  "prompt": "Which curves shift, and in which direction do the quantity and the price move?",
+  "key": "Demand and MR both shift left, so the quantity falls and the price falls too",
+  "keyWhy": "A change in tastes is one of demand’s own determinants, so the demand curve itself moves left — and MR, being read off it, moves left by the same logic. Against an unchanged MC the new MR = MC sits further in, so output falls, and the lower demand curve reads a lower price there. Quantity and price fall together, which is the signature of a demand shock.",
+  "before": "base",
+  "after": "demL",
+  "wrong": [
+   {
+    "text": "Demand shifts left but MR does not, so the quantity is unchanged and only the price falls",
+    "trap": "mr-stays-put",
+    "why": "MR is derived from demand: the same intercept, twice the slope. When demand moves in, MR moves in with it, and MR = MC lands on a smaller quantity."
+   },
+   {
+    "text": "Demand shifts left, so the quantity falls and the price RISES to make up the lost revenue",
+    "trap": "own-price-as-shift",
+    "why": "The firm cannot choose a quantity and a price independently — one demand curve ties them together. Less demand means a lower price at every quantity, not a higher one."
+   },
+   {
+    "text": "MC rises, since the firm is now spreading its fixed cost over fewer cartridges",
+    "trap": "wrong-curve",
+    "why": "Spreading fixed cost over fewer units raises ATC at that quantity, not MC. Marginal cost is still $4, because making one more cartridge still costs that."
+   }
+  ]
+ },
+ {
+  "id": "D4",
+  "area": "Demand-side shocks",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The price of the rival whole-house filter system — a substitute for Clearwell’s cartridges — goes up sharply. Clearwell’s own costs are untouched.",
+  "prompt": "Which curves shift?",
+  "key": "Demand and MR both shift right; MC and ATC stay where they are",
+  "keyWhy": "When a substitute becomes more expensive, some of its buyers switch across, so more cartridges are wanted at every price: demand shifts right. MR is read off demand, so it shifts right too, automatically. The price of someone else’s product has nothing to do with what a cartridge costs Clearwell to make, so MC and the ATC curve hold still.",
+  "before": "base",
+  "after": "demR",
+  "wrong": [
+   {
+    "text": "Demand shifts right, and MR stays put because Clearwell has not changed its own price",
+    "trap": "mr-stays-put",
+    "why": "MR has nothing to do with the price the firm has chosen. It is the curve derived from demand, and when demand moves right MR moves right with it."
+   },
+   {
+    "text": "Demand shifts left, since buyers now face higher prices across the whole market",
+    "trap": "wrong-curve",
+    "why": "Buyers face a higher price for the SUBSTITUTE, not for cartridges. That pushes them toward cartridges, so demand for cartridges rises."
+   },
+   {
+    "text": "Nothing shifts — a competitor’s price is a movement along Clearwell’s demand curve",
+    "trap": "own-price-as-shift",
+    "why": "A movement along demand is caused by a change in Clearwell’s OWN price. The price of a related good is one of demand’s determinants, so it shifts the curve."
+   }
+  ]
+ },
+ {
+  "id": "E1",
+  "area": "Entry, exit and what a monopoly actually is",
+  "biz": "Brightwater Filters",
+  "scen": "Brightwater sells a water filter it describes as “the only one of its kind.” Last year a second company began selling a close imitation, and Brightwater lost about a fifth of its customers to it.",
+  "prompt": "What does this tell you about Brightwater?",
+  "key": "It was never a true monopoly: this market plainly has no barrier to entry",
+  "keyWhy": "Barriers to entry are not a side effect of monopoly; they are what makes something a monopoly in the first place. If a second firm can arrive and take customers, the barrier was not there. A market with many sellers of slightly different versions of the same thing, and free entry, is monopolistic competition — a structure the course gets to later. Clearwell, by contrast, holds a patent, and that is what keeps its rivals out.",
+  "before": "base",
+  "after": "base",
+  "wrong": [
+   {
+    "text": "It is still a monopoly, but a weaker one, since it still has most of the market",
+    "trap": "entry-in-monopoly",
+    "why": "Monopoly is not a matter of market share. One seller means one, and the moment a second firm sells a close substitute there are two."
+   },
+   {
+    "text": "It is still a monopoly; the entry will simply push its profit to zero in the long run",
+    "trap": "entry-in-monopoly",
+    "why": "Entry driving profit to zero is what happens under free entry, which is precisely what a monopoly does not have. The entry is the evidence that this was not one."
+   },
+   {
+    "text": "It is a monopoly whose demand curve shifted left when the rival arrived",
+    "trap": "entry-in-monopoly",
+    "why": "Its demand curve did shift left — but a firm that loses customers to an entrant is a firm with competitors, and that is the definition it fails."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "area": "Entry, exit and what a monopoly actually is",
+  "biz": "A firm with close substitutes",
+  "scen": "A firm spends heavily on advertising to persuade buyers that its product is different from, and better than, the close substitutes on the shelf beside it.",
+  "prompt": "What does this spending tell you about the market the firm is in?",
+  "key": "There are close substitutes to be different from, so this is not a monopoly",
+  "keyWhy": "A true monopolist has no close substitutes — that is what being the only seller means — so there is nothing for it to differentiate itself from. Advertising to stand out from rivals only makes sense where rivals exist, and product differentiation under free entry is the signature of monopolistic competition.",
+  "before": "base",
+  "after": "base",
+  "wrong": [
+   {
+    "text": "Nothing — monopolists advertise too, to raise demand for their product",
+    "trap": "entry-in-monopoly",
+    "why": "A monopolist may well advertise to make its own product more wanted. Advertising to differentiate it from close substitutes is a different thing, and it needs substitutes to exist."
+   },
+   {
+    "text": "It is a monopoly protecting its position by discouraging entry",
+    "trap": "entry-in-monopoly",
+    "why": "A monopoly’s position is protected by the barrier — a patent, a license, control of an input. A firm that has to argue it is better than the alternatives is facing them."
+   },
+   {
+    "text": "It is a monopoly, and the advertising shifts its MR curve without shifting demand",
+    "trap": "mr-stays-put",
+    "why": "MR cannot move on its own: it is derived from demand. Anything that raises demand raises MR with it, and anything that leaves demand alone leaves MR alone."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "area": "Entry, exit and what a monopoly actually is",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. It is making $48 a day, and the patent has twelve years left to run.",
+  "prompt": "Can new firms enter and compete that profit away, the way they would in a competitive industry?",
+  "key": "No — the patent is a barrier to entry, so the profit can persist year after year",
+  "keyWhy": "In a competitive industry profit is a signal that draws firms in, and entry continues until it is gone. A monopoly is defined by something that stops that happening: a patent, a license, control of a scarce input, or a cost structure no second firm can match. While the barrier holds, $48 a day can go on indefinitely.",
+  "before": "base",
+  "after": "base",
+  "wrong": [
+   {
+    "text": "Yes — profit always attracts entry, and entry always competes it away in the long run",
+    "trap": "entry-in-monopoly",
+    "why": "That is the long-run result for perfect competition and for monopolistic competition, both of which have free entry. Monopoly is the case where entry is blocked."
+   },
+   {
+    "text": "Yes, but only once the patent has expired, so the profit lasts exactly twelve more years",
+    "trap": "entry-in-monopoly",
+    "why": "The first half is sound; the arithmetic is not the point. The question is whether entry can compete the profit away NOW, and while the barrier stands it cannot."
+   },
+   {
+    "text": "No — the firm’s profit is protected because its ATC is below its price",
+    "trap": "wrong-curve",
+    "why": "Price above ATC is what profit IS, not what protects it. A competitive firm with price above ATC is exactly the firm that attracts entry; the barrier is what makes the difference."
+   }
+  ]
+ },
+ {
+  "id": "M1",
+  "area": "Movement along, or a shift?",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. An excise tax of $2 a cartridge comes in, and Clearwell raises its price from $12 to $13.",
+  "prompt": "Has Clearwell’s demand curve shifted?",
+  "key": "No — MC shifted, and the higher price is the result of moving back along an unmoved demand curve",
+  "keyWhy": "Two different things happened and only one of them is a shift. The tax moved MC from $4 to $6, which moved MR = MC from 8 cartridges to 7. The firm then read its price off the SAME demand curve at the new quantity: 20 − 7 = $13. Demand never moved; the firm moved along it.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "Yes — the price went up, and a price change is a demand shift",
+    "trap": "own-price-as-shift",
+    "why": "A price change is what a shift CAUSES, not what a shift is. Demand shifts when income, tastes, a related good’s price or the number of buyers changes — none of which happened here."
+   },
+   {
+    "text": "Yes — demand shifted left, which is why Clearwell sells fewer cartridges",
+    "trap": "own-price-as-shift",
+    "why": "Buyers are unchanged: at $12 they would still take 8 cartridges, exactly as before. The firm is choosing a different point on the same curve."
+   },
+   {
+    "text": "No, and nothing else shifted either — the firm simply decided to charge a higher price for the same cartridges",
+    "trap": "wrong-curve",
+    "why": "Something did shift: marginal cost, from $4 to $6. Without that the firm would have had no reason to change anything."
+   }
+  ]
+ },
+ {
+  "id": "M2",
+  "area": "Movement along, or a shift?",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A sales manager proposes dropping the price to $11 to move more cartridges. Nothing about costs, incomes, tastes or the number of buyers has changed.",
+  "prompt": "What happens on the diagram if the firm does this?",
+  "key": "Nothing shifts — the firm moves down its existing demand curve to a point it has chosen not to use",
+  "keyWhy": "A price the firm picks is a point on its own demand curve, not a new curve. At $11 buyers would indeed take 9 cartridges, and the diagram shows the firm sliding down to that point. It is a worse point: MR = MC still says 8 is the profit-maximizing quantity, so the move costs the firm money without moving a single curve.",
+  "before": "base",
+  "after": "base",
+  "wrong": [
+   {
+    "text": "Demand shifts right, because a lower price means more cartridges are wanted",
+    "trap": "own-price-as-shift",
+    "why": "More wanted AT A LOWER PRICE is what the existing demand curve already says. A shift means more wanted at EVERY price, and nothing here has changed for buyers."
+   },
+   {
+    "text": "MC shifts down, since the firm has decided it can afford to sell each cartridge for less than before",
+    "trap": "wrong-curve",
+    "why": "A pricing decision cannot change what a cartridge costs to make. MC is still $4, which is why MR = MC still points at 8."
+   },
+   {
+    "text": "MR shifts down, because the firm now earns less on each cartridge",
+    "trap": "mr-stays-put",
+    "why": "MR is derived from demand, and demand has not moved, so MR is still 20 − 2Q. Earning less is the consequence of choosing the wrong point on it."
+   }
+  ]
+ },
+ {
+  "id": "M3",
+  "area": "Movement along, or a shift?",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A trade journal reports that “the going rate for filtration cartridges has risen,” and explains that household incomes in the region went up.",
+  "prompt": "Is this a movement along Clearwell’s demand curve or a shift of it?",
+  "key": "A shift — incomes are one of demand’s own determinants, so demand and MR both move right",
+  "keyWhy": "The sentence describes a higher price, which sounds like a movement. The REASON given is what settles it: incomes rose, and income is one of the things that shifts demand. More cartridges are now wanted at every price, so demand moves right, MR moves right with it, and the higher going rate is the result.",
+  "before": "base",
+  "after": "demR",
+  "wrong": [
+   {
+    "text": "A movement — the report is about a price change, and price changes are movements",
+    "trap": "own-price-as-shift",
+    "why": "A price change is a movement only when the firm’s own pricing is what moved. Here the cause is on the buyers’ side, so the curve itself moves and the price follows."
+   },
+   {
+    "text": "A shift of demand, but MR stays where it is, since the firm’s costs have not changed",
+    "trap": "mr-stays-put",
+    "why": "MR has nothing to do with costs. It is read off the demand curve, so a demand shift moves it every time."
+   },
+   {
+    "text": "Neither — a change in household incomes affects buyers, and not the firm’s own curves at all",
+    "trap": "own-price-as-shift",
+    "why": "The firm’s demand curve IS the buyers’ curve. Anything that changes what buyers will pay changes it."
+   }
+  ]
+ },
+ {
+  "id": "M4",
+  "area": "Movement along, or a shift?",
+  "biz": "A sentence to correct",
+  "scen": "A student writes: “When Clearwell raises its price, quantity demanded falls, so demand has gone down.”",
+  "prompt": "What is wrong with that sentence?",
+  "key": "Quantity demanded falling as price rises is a movement along demand, not a fall in demand",
+  "keyWhy": "The two halves describe different things. Quantity demanded is a point on the curve, and it moves whenever the price does — that is just what a downward-sloping curve means. Demand is the whole curve, and it falls only when buyers want less at EVERY price. The sentence uses the second phrase to describe the first.",
+  "before": "base",
+  "after": "base",
+  "wrong": [
+   {
+    "text": "Nothing is wrong — less is bought, so demand has fallen",
+    "trap": "own-price-as-shift",
+    "why": "Less is bought because the price is higher, which the curve already predicts. The curve itself has not moved, so demand has not fallen."
+   },
+   {
+    "text": "It is wrong because demand rises when price rises for a monopolist",
+    "trap": "own-price-as-shift",
+    "why": "A monopolist’s demand curve slopes down like any other: a higher price means fewer cartridges. What is wrong is calling that movement a change in demand."
+   },
+   {
+    "text": "It is wrong because it is MR, and not demand, that falls when the monopolist raises its own price",
+    "trap": "mr-stays-put",
+    "why": "MR does not move when the firm changes its price either — it is a fixed curve derived from demand. Nothing shifts here at all."
+   }
+  ]
+ },
+ {
+  "id": "M5",
+  "area": "Movement along, or a shift?",
+  "biz": "Clearwell Filtration",
+  "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Costs rise by $2 on every cartridge. A classmate looks at the result — the price has gone up and fewer cartridges are sold — and concludes that demand must have fallen.",
+  "prompt": "Why is that the wrong conclusion?",
+  "key": "A demand fall would have pushed the price DOWN too, not up",
+  "keyWhy": "The two shocks are told apart by the DIRECTIONS, not by the story. A cost rise moves the firm back and up its unmoved demand curve: 7 at $13. A demand fall moves the curve itself in, so both figures drop: 6 at $10. Price up with quantity down can only be the first.",
+  "before": "base",
+  "after": "utax",
+  "wrong": [
+   {
+    "text": "It is not wrong — fewer cartridges sold means less demand",
+    "trap": "own-price-as-shift",
+    "why": "Fewer sold at a HIGHER price is a movement along the curve. Less demand means fewer wanted at every price, including the old one, and that is not what happened."
+   },
+   {
+    "text": "It is wrong because demand never shifts for a monopolist",
+    "trap": "wrong-curve",
+    "why": "Demand shifts for a monopolist exactly as it does for anyone else — and when it does, MR shifts with it. It simply did not shift here."
+   },
+   {
+    "text": "It is wrong because a cost rise shifts demand left as well as shifting MC",
+    "trap": "own-price-as-shift",
+    "why": "A cost rise touches the firm’s costs only. Buyers are unchanged: at $12 they would still take 8 cartridges."
+   }
+  ]
+ }
+];
+
+const CASES = {
+ "base": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 16.0,
+  "q": 8.0,
+  "p": 12.0,
+  "atc": 6.0,
+  "profit": 48.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "lump": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 32.0,
+  "q": 8.0,
+  "p": 12.0,
+  "atc": 8.0,
+  "profit": 32.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "rent": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 40.0,
+  "q": 8.0,
+  "p": 12.0,
+  "atc": 9.0,
+  "profit": 24.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "lsub": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 8.0,
+  "q": 8.0,
+  "p": 12.0,
+  "atc": 5.0,
+  "profit": 56.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "utax": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 6.0,
+  "fc": 16.0,
+  "q": 7.0,
+  "p": 13.0,
+  "atc": 8.285714285714286,
+  "profit": 33.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "usub": {
+  "a": 20.0,
+  "b": 1.0,
+  "mc": 2.0,
+  "fc": 16.0,
+  "q": 9.0,
+  "p": 11.0,
+  "atc": 3.7777777777777777,
+  "profit": 65.0,
+  "qzero": 20.0,
+  "mrzero": 10.0
+ },
+ "demR": {
+  "a": 24.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 16.0,
+  "q": 10.0,
+  "p": 14.0,
+  "atc": 5.6,
+  "profit": 84.0,
+  "qzero": 24.0,
+  "mrzero": 12.0
+ },
+ "demL": {
+  "a": 16.0,
+  "b": 1.0,
+  "mc": 4.0,
+  "fc": 16.0,
+  "q": 6.0,
+  "p": 10.0,
+  "atc": 6.666666666666667,
+  "profit": 20.0,
+  "qzero": 16.0,
+  "mrzero": 8.0
+ }
+};
+
+const MOVES = {
+ "base": [],
+ "lump": [
+  "ATC"
+ ],
+ "rent": [
+  "ATC"
+ ],
+ "lsub": [
+  "ATC"
+ ],
+ "utax": [
+  "MC",
+  "ATC"
+ ],
+ "usub": [
+  "MC",
+  "ATC"
+ ],
+ "demR": [
+  "D",
+  "MR"
+ ],
+ "demL": [
+  "D",
+  "MR"
+ ]
+};
+
+const TRAPS = {
+ "wrong-curve": "Moved a curve the shock does not touch, or left one where it belongs",
+ "lump-changes-q": "Thought a fixed or lump-sum cost changes the profit-maximizing quantity",
+ "own-price-as-shift": "Treated the monopolist’s own price change as a shift in demand",
+ "mr-stays-put": "Forgot that MR shifts whenever demand shifts",
+ "subsidy-direction": "Misread the direction of a subsidy’s effect",
+ "entry-in-monopoly": "Imported “new firms enter” logic into a true monopoly",
+ "fixed-cost-free": "Thought a lump-sum cost leaves profit alone as well as quantity",
+ "per-unit-vs-total": "Mixed up a per-unit figure with a total",
+ "full-pass-through": "Assumed the firm passes the whole per-unit tax on to buyers"
+};
+
+const AREAS = [
+ "Lump-sum shocks",
+ "Per-unit shocks",
+ "Input prices: classify, then predict",
+ "Demand-side shocks",
+ "Entry, exit and what a monopoly actually is",
+ "Movement along, or a shift?"
+];
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "You can name the curve a shock moves, say whether Q and P move with it, and tell a movement along demand from a shift of it."
+ },
+ {
+  "min": 75,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The classification is mostly secure. Look at the slip named below, then run it again at AP-style."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "The shock types are coming apart, but at least one consequence is not following from them yet. The two tables below say which."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to the three rules — lump sum moves ATC only, per unit moves MC, a demand shift moves MR too — before drilling again."
+ }
+];
+
+const FRAME = {"xmax": 26.400000000000002, "ymax": 26.400000000000002};
+/* ================= STATE =================
+   mode 1 = Helpful Review: the classification rules stay on screen.
+   mode 2 = AP-style: the rules come off, and the wording is all you get.
+   One answer per card, scored on the first click, as in the Unit 3 trainer
+   this one is the monopoly parallel to. */
+let mode = 1;
+let order = [], idx = 0, optionOrder = [], answered = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perArea = {};
+
+const MODE_NOTE = {
+  1: 'The classification rules stay on screen. Switching restarts the deck.',
+  2: 'The rules are off the page — they have to come from you. Switching restarts the deck.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentCard(){ return CARDS[order[idx]]; }
+
+/* ================= DIAGRAM =================
+   One frame for every card, so the pictures can be compared across the deck.
+   Before the answer the panel shows the firm as it stands. After it, the
+   curves that MOVED are redrawn in colour and the ones they replaced drop
+   back to a thin grey dashed ghost, so the two states can never be mistaken
+   for one overlapping picture. */
+const GW = 560, GH = 430, M = { l: 56, r: 92, t: 20, b: 64 };
+const PW = GW - M.l - M.r, PH = GH - M.t - M.b;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function money(v){ return '$' + (Math.round(v * 100) / 100); }
+
+function drawGraph(showAfter){
+  const card = currentCard();
+  const before = CASES[card.before], after = CASES[card.after];
+  const moved = showAfter ? MOVES[card.after] : [];
+  const svg = document.getElementById('graph');
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const X = q => M.l + (q / FRAME.xmax) * PW;
+  const Y = p => M.t + PH - (p / FRAME.ymax) * PH;
+  const el = (name, attrs, text, parent) => {
+    const n = document.createElementNS(SVGNS, name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  };
+
+  const defs = el('defs', {});
+  const clip = el('clipPath', { id: 'plotClip' }, undefined, defs);
+  el('rect', { x: M.l, y: M.t, width: PW, height: PH }, undefined, clip);
+  const CLIP = 'url(#plotClip)';
+  const arrow = el('marker', { id: 'arrowHead', viewBox: '0 0 10 10', refX: 8, refY: 5,
+                               markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
+                   undefined, defs);
+  el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#2B2118' }, undefined, arrow);
+
+  /* Labels claim a box and nudge until they find clear air, never off the
+     panel. The box is MEASURED, not guessed: the label is drawn where it
+     belongs, asked how wide it came out, and only then moved. Estimating the
+     width by character count put MR on top of a tick and threw another label
+     sixty pixels off to dodge a collision that was not there. */
+  const placed = [];
+  const measure = (t, fallbackChars) => {
+    let bb = null;
+    try { bb = t.getBBox(); } catch(e) { bb = null; }
+    if(bb && bb.width) return { x: bb.x, w: bb.width, top: bb.y, h: bb.height };
+    const w = fallbackChars * 6.8;          /* only if the panel is not rendered */
+    const lx = +t.getAttribute('x'), a = t.getAttribute('text-anchor');
+    return { x: a === 'end' ? lx - w : (a === 'middle' ? lx - w / 2 : lx),
+             w: w, top: +t.getAttribute('y') - 11, h: 14 };
+  };
+  const clash = b => placed.some(o =>
+    !(b.x2 <= o.x1 || b.x1 >= o.x2 || b.y2 <= o.y1 || b.y1 >= o.y2));
+  const inside = b => b.y1 >= 2 && b.y2 <= GH - 2 && b.x1 >= 0 && b.x2 <= GW;
+  const label = (lx, ly, text, cls, anchor) => {
+    const t = el('text', { class: cls, x: lx, y: ly, 'text-anchor': anchor || 'start' }, text);
+    t.setAttribute('stroke', '#FFFFFF');
+    t.setAttribute('stroke-width', '3');
+    t.setAttribute('paint-order', 'stroke fill');
+    const m = measure(t, String(text).length);
+    const lift = ly - m.top;                /* constant as the label moves */
+    const boxAt = ty => ({ x1: m.x - 2, y1: ty - lift - 1, x2: m.x + m.w + 2,
+                           y2: ty - lift + m.h + 1 });
+    let chosen = null;
+    for(let k = 0; k < 12 && chosen === null; k++){
+      const ty = ly + (k === 0 ? 0 : (k % 2 ? -1 : 1) * 15 * Math.ceil(k / 2));
+      const b = boxAt(ty);
+      if(inside(b) && !clash(b)) chosen = ty;
+    }
+    if(chosen === null) chosen = ly;
+    placed.push(boxAt(chosen));
+    t.setAttribute('y', chosen);
+    return t;
+  };
+
+  /* ---- grid and axes ---- */
+  /* a tick is drawn where it belongs and never moves, so it CLAIMS its box
+     rather than asking for one: without this the MR label lands on a tick */
+  const claim = t => {
+    const m = measure(t, t.textContent.length);
+    placed.push({ x1: m.x - 2, y1: m.top - 1, x2: m.x + m.w + 2, y2: m.top + m.h + 1 });
+  };
+  for(let v = 4; v < FRAME.xmax; v += 4){
+    el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
+    claim(el('text', { class: 'tick', x: X(v), y: M.t + PH + 16,
+                       'text-anchor': 'middle' }, String(v)));
+  }
+  for(let v = 4; v < FRAME.ymax; v += 4){
+    el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
+    claim(el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4,
+                       'text-anchor': 'end' }, '$' + v));
+  }
+  el('line', { class: 'axis', x1: M.l, y1: M.t, x2: M.l, y2: M.t + PH });
+  el('line', { class: 'axis', x1: M.l, y1: M.t + PH, x2: M.l + PW, y2: M.t + PH });
+  el('text', { class: 'lab', x: M.l + PW / 2, y: GH - 6, 'text-anchor': 'middle' }, 'Quantity');
+  el('text', { class: 'lab', x: 14, y: M.t + PH / 2, 'text-anchor': 'middle',
+               transform: `rotate(-90 14 ${M.t + PH / 2})` }, 'Price / cost ($)');
+
+  /* ---- one state's four curves ---- */
+  const atcPath = c => {
+    const qStart = Math.max(c.fc / (FRAME.ymax - c.mc), 0.2);
+    const pts = [];
+    for(let q = qStart; q <= FRAME.xmax + 0.001; q += 0.2) pts.push([q, c.mc + c.fc / q]);
+    return pts.map(([q, v], i) => (i ? 'L' : 'M') + X(q) + ' ' + Y(v)).join(' ');
+  };
+  const drawState = (c, ghost, only) => {
+    const want = k => !only || only.indexOf(k) >= 0;
+    const cls = k => 'curve ' + (ghost ? 'ghost ' : '') + k;
+    if(want('D'))
+      el('line', { class: cls('demand'), 'clip-path': CLIP,
+                   x1: X(0), y1: Y(c.a), x2: X(c.qzero), y2: Y(0) });
+    if(want('MR'))
+      el('line', { class: cls('mr'), 'clip-path': CLIP,
+                   x1: X(0), y1: Y(c.a), x2: X(c.mrzero), y2: Y(0) });
+    if(want('MC'))
+      el('line', { class: cls('mc'), 'clip-path': CLIP,
+                   x1: X(0), y1: Y(c.mc), x2: X(FRAME.xmax), y2: Y(c.mc) });
+    if(want('ATC'))
+      el('path', { class: cls('atc'), 'clip-path': CLIP, d: atcPath(c) });
+  };
+
+  /* the state the shock replaced, behind everything, only once it is over */
+  if(showAfter && moved.length) drawState(before, true, moved);
+  drawState(after, false, null);
+
+  /* ---- labels on the live curves, out in the right-hand margin ---- */
+  label(X(after.qzero) + 5, Y(0) - 4, 'D', 'lab demand');
+  label(X(after.mrzero) + 5, Y(0) + 13, 'MR', 'lab mr');
+  label(X(FRAME.xmax) + 5, Y(after.mc) + 4, 'MC', 'lab mc');
+  label(X(FRAME.xmax) + 5, Y(after.mc + after.fc / FRAME.xmax) - 6, 'ATC', 'lab atc');
+  if(showAfter && moved.length){
+    /* on whichever ghost is easiest to see: the demand pair are furthest apart,
+       then the flat MC pair, and ATC is read at the quantity the firm chose */
+    let gx, gy;
+    if(moved.indexOf('D') >= 0){
+      gx = before.qzero * 0.55; gy = before.a - before.b * gx;
+    } else if(moved.indexOf('MC') >= 0){
+      gx = FRAME.xmax * 0.42; gy = before.mc;
+    } else {
+      gx = before.q; gy = before.mc + before.fc / before.q;
+    }
+    label(X(gx) + 6, Y(gy) - 7, 'before', 'lab ghost');
+  }
+
+  /* ---- the monopoly point, before and after ---- */
+  const point = (c, isGhost) => {
+    el('line', { class: 'dropline', x1: X(c.q), y1: M.t + PH, x2: X(c.q), y2: Y(c.p) });
+    el('line', { class: 'dropline', x1: M.l, y1: Y(c.p), x2: X(c.q), y2: Y(c.p) });
+    el('circle', { class: 'pt' + (isGhost ? ' before' : ''), cx: X(c.q), cy: Y(c.p), r: 5.5 });
+  };
+  const movedPoint = showAfter && (after.q !== before.q || after.p !== before.p);
+  if(movedPoint) point(before, true);
+  point(after, false);
+  if(movedPoint){
+    el('line', { class: 'shiftarrow', 'marker-end': 'url(#arrowHead)',
+                 x1: X(before.q), y1: Y(before.p), x2: X(after.q), y2: Y(after.p) });
+  }
+  label(X(after.q), M.t + PH + 32, 'Q = ' + after.q, 'flag', 'middle');
+  label(M.l + 6, Y(after.p) - 8, 'P = ' + money(after.p), 'flag');
+  if(movedPoint){
+    /* beside the hollow point, on the side the new one did NOT go */
+    const left = after.q > before.q;
+    label(X(before.q) + (left ? -10 : 10), Y(before.p) + 16,
+          'was ' + before.q + ' at ' + money(before.p), 'lab ghost', left ? 'end' : 'start');
+  }
+}
+
+/* the running line under the diagram */
+const NAMES = { D: 'demand', MR: 'MR', MC: 'MC', ATC: 'ATC' };
+function graphNote(showAfter){
+  const note = document.getElementById('graphNote');
+  const card = currentCard();
+  const before = CASES[card.before], after = CASES[card.after];
+  if(!showAfter){
+    note.innerHTML = 'The firm as it stands: <b>Q = ' + before.q + '</b> at <b>'
+      + money(before.p) + '</b>, making <b>' + money(before.profit) + '</b>. '
+      + 'Answer first — then this panel redraws whatever moved.';
+    note.classList.add('waiting');
+    document.getElementById('legGhost').style.visibility = 'hidden';
+    return;
+  }
+  note.classList.remove('waiting');
+  const moved = MOVES[card.after];
+  document.getElementById('legGhost').style.visibility = moved.length ? '' : 'hidden';
+  if(!moved.length){
+    note.innerHTML = '<b>No curve moved.</b> The picture is the one the card started with: '
+      + 'Q = ' + after.q + ' at ' + money(after.p) + ', profit ' + money(after.profit) + '.';
+    return;
+  }
+  const list = moved.map(k => NAMES[k]).join(' and ');
+  const held = ['D', 'MR', 'MC', 'ATC'].filter(k => moved.indexOf(k) < 0).map(k => NAMES[k]);
+  let s = '<b>' + list + '</b> moved; ' + held.join(', ') + ' did not. ';
+  if(after.q === before.q && after.p === before.p){
+    s += 'MR = MC is where it always was, so <b>Q = ' + after.q + ' at ' + money(after.p)
+       + '</b> is unchanged — only the profit moves, ' + money(before.profit) + ' to '
+       + money(after.profit) + '.';
+  } else {
+    s += 'MR = MC moved with it: <b>Q ' + before.q + ' &rarr; ' + after.q + '</b>, <b>P '
+       + money(before.p) + ' &rarr; ' + money(after.p) + '</b>, profit ' + money(before.profit)
+       + ' &rarr; ' + money(after.profit) + '.';
+  }
+  note.innerHTML = s;
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  order = shuffledIndices(CARDS.length);
+  idx = 0;
+  score = { correct: 0, total: 0 };
+  trapCounts = {};
+  perArea = {};
+  AREAS.forEach(a => perArea[a] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainArea').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadCard();
+}
+
+function loadCard(){
+  answered = false;
+  const card = currentCard();
+  document.getElementById('areaTag').textContent = card.area;
+  document.getElementById('bizName').textContent = card.biz;
+  document.getElementById('scenarioText').textContent = card.scen;
+  document.getElementById('promptText').textContent = card.prompt;
+  document.getElementById('cardCount').textContent = `Card ${idx + 1} of ${CARDS.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = idx === CARDS.length - 1 ? 'See your results' : 'Next card';
+  document.getElementById('reshuffleBtn').disabled = false;
+
+  /* the key is written first in the source, so the options MUST be shuffled */
+  optionOrder = shuffledIndices(4);
+  renderOptions();
+  drawGraph(false);
+  graphNote(false);
+}
+
+function renderOptions(){
+  const card = currentCard();
+  const all = [card.key, ...card.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(i => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[i];
+    btn.addEventListener('click', () => handleAnswer(i, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const was = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === was && ++guard < 20);
+  renderOptions();
+}
+
+function handleAnswer(i, btn){
+  if(answered) return;
+  answered = true;
+  const card = currentCard();
+  const right = i === 0;
+
+  score.total++;
+  perArea[card.area].total++;
+  if(right){ score.correct++; perArea[card.area].correct++; }
+  else {
+    const w = card.wrong[i - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = card.keyWhy;
+  } else {
+    const w = card.wrong[i - 1];
+    v.textContent = `Not quite — the answer is "${card.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  /* the redraw waits for the answer, so the panel never shows what is asked */
+  drawGraph(true);
+  graphNote(true);
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(idx < CARDS.length - 1){ idx++; loadCard(); }
+  else showResults();
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainArea').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const tb = document.getElementById('trapBody');
+  tb.innerHTML = '';
+  if(!entries.length){
+    tb.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  const ab = document.getElementById('areaBody');
+  ab.innerHTML = '';
+  AREAS.forEach(a => {
+    const t = perArea[a];
+    const cls = !t.total ? '' : (t.correct === t.total ? 'full' : (t.correct * 2 < t.total ? 'low' : ''));
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="topic-cell">${a}</td>`
+                 + `<td class="topic-score ${cls}">${t.correct} / ${t.total}</td>`;
+    ab.appendChild(tr);
+  });
+
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the deck, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>
