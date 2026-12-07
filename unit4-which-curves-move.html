@@ -89,6 +89,10 @@
     font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
     color:var(--ink-soft);margin-bottom:6px;
   }
+  .scen-intro{
+    font-size:14px;font-style:italic;color:var(--ink-soft);line-height:1.5;
+    margin:0 0 9px;padding:0 2px;
+  }
   .scenario{
     background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;
     padding:17px 18px;font-size:16px;font-weight:600;line-height:1.45;margin-bottom:16px;
@@ -258,6 +262,7 @@
     <div class="panel" id="quizPanel">
       <span class="area-badge" id="areaTag"></span>
       <div class="biz-name" id="bizName"></div>
+      <p class="scen-intro" id="scenIntro"></p>
       <div class="scenario" id="scenarioText">Loading&hellip;</div>
       <div class="prompt" id="promptText"></div>
       <div class="options" id="optionsWrap"></div>
@@ -341,6 +346,8 @@ const CARDS = [
   "area": "Lump-sum shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now charges a flat license for cartridge makers; Clearwell’s share works out to $16 a day, owed whether it makes one cartridge or a thousand.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The state now charges a flat license for cartridge makers; Clearwell’s share works out to $16 a day, owed whether it makes one cartridge or a thousand.",
   "prompt": "Which of Clearwell’s curves shift?",
   "key": "ATC only — MC, MR and demand all stay where they are",
   "keyWhy": "The license is owed whatever Clearwell produces, so the cost of making ONE MORE cartridge is still $4. Marginal cost does not move, and nothing about the license changes what buyers will pay, so demand and the MR derived from it do not move either. Only average total cost carries the fixed cost, and it rises from $6 to $8 at 8 cartridges.",
@@ -369,6 +376,8 @@ const CARDS = [
   "area": "Lump-sum shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now charges a flat license that costs Clearwell $16 a day, owed whatever it produces.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The state now charges a flat license that costs Clearwell $16 a day, owed whatever it produces.",
   "prompt": "What happens to the quantity, the price and the profit?",
   "key": "Q = 8 at P = $12, both unchanged; profit falls from $48 to $32",
   "keyWhy": "The rule is still MR = MC, and neither MR nor MC has moved, so the firm picks the same 8 cartridges and demand still puts the price at $12. Only the bottom line changes, and it changes by exactly the size of the license: $48 − $16 = $32. This is the single most common trap in the module — a cost rise that changes nothing the firm does.",
@@ -397,6 +406,8 @@ const CARDS = [
   "area": "Lump-sum shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Clearwell’s landlord raises the rent on the plant by $24 a day. Nothing about making a cartridge changes.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "Clearwell’s landlord raises the rent on the plant by $24 a day. Nothing about making a cartridge changes.",
   "prompt": "What happens to the quantity, the price and the profit?",
   "key": "Q = 8 at P = $12, both unchanged; profit falls from $48 to $24",
   "keyWhy": "Rent is owed on the building, not on the cartridges, so MC is still $4 and MR = MC still lands on 8. Profit falls by exactly the rent: $48 − $24 = $24. Note the pattern — whatever the size, a lump sum comes straight off profit and touches nothing else.",
@@ -425,6 +436,8 @@ const CARDS = [
   "area": "Lump-sum shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A state program now pays Clearwell a flat $8 a day toward the patent. The payment is the same whatever it produces.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A state program now pays Clearwell a flat $8 a day toward the patent. The payment is the same whatever it produces.",
   "prompt": "What happens to the quantity, the price and the profit?",
   "key": "Q = 8 at P = $12, both unchanged; profit rises from $48 to $56",
   "keyWhy": "A lump-sum subsidy is a lump-sum cost in reverse. It does not change the cost of the next cartridge, so MC is still $4, MR = MC still gives 8, and demand still gives $12. Profit rises by exactly the payment: $48 + $8 = $56.",
@@ -453,6 +466,8 @@ const CARDS = [
   "area": "Per-unit shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now puts an excise tax of $2 on every cartridge Clearwell sells.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The state now puts an excise tax of $2 on every cartridge Clearwell sells.",
   "prompt": "Which curves shift, and what does that do to the quantity?",
   "key": "MC rises from $4 to $6 and ATC rises with it; MR = MC now meets at 7 cartridges",
   "keyWhy": "A tax owed on each cartridge adds $2 to the cost of making one more, so MC itself moves up to $6. MR has not moved — demand has not moved — but MR = MC is where two curves cross, and moving either one moves the crossing. It slides back from 8 to 7.",
@@ -481,6 +496,8 @@ const CARDS = [
   "area": "Per-unit shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now puts an excise tax of $2 on every cartridge it sells.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The state now puts an excise tax of $2 on every cartridge it sells.",
   "prompt": "What happens to the price and the profit?",
   "key": "P rises from $12 to $13 and profit falls from $48 to $33",
   "keyWhy": "MC rises to $6, so MR = MC gives 7 cartridges, and demand reads $13 at that quantity. Profit is $13 × 7 less a cost of $58, which leaves $33.",
@@ -509,6 +526,8 @@ const CARDS = [
   "area": "Per-unit shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The state now pays Clearwell a subsidy of $2 on every cartridge it sells.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The state now pays Clearwell a subsidy of $2 on every cartridge it sells.",
   "prompt": "What happens to the quantity, the price and the profit?",
   "key": "Q rises to 9, P falls to $11, and profit rises from $48 to $65",
   "keyWhy": "A payment on each cartridge lowers the cost of making one more, so MC falls from $4 to $2. MR = MC slides out to 9 cartridges, and demand reads $11 there. A per-unit subsidy is a per-unit tax run backwards: more output, a lower price, more profit.",
@@ -537,6 +556,8 @@ const CARDS = [
   "area": "Per-unit shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The supplier of the filter medium raises its price, and the material that goes into each cartridge now costs $2 more.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The supplier of the filter medium raises its price, and the material that goes into each cartridge now costs $2 more.",
   "prompt": "Which curves shift?",
   "key": "MC and ATC both shift up; MR and demand stay where they are",
   "keyWhy": "The medium is bought for each cartridge, so it is part of the cost of making one more: MC rises from $4 to $6 and average total cost rises with it. Demand is about what buyers will pay and has not changed, so neither has the MR derived from it.",
@@ -565,6 +586,8 @@ const CARDS = [
   "area": "Per-unit shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new environmental rule charges $2 for every cartridge produced, to cover disposal.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A new environmental rule charges $2 for every cartridge produced, to cover disposal.",
   "prompt": "The firm complains that the fee costs it more than the state collects. Is it right?",
   "key": "Yes — the state collects $14 but profit falls by $15, because output falls as well",
   "keyWhy": "The fee is paid on 7 cartridges, so the state takes 7 × $2 = $14. But profit falls from $48 to $33, a drop of $15. The extra $1 is the surplus on the cartridge that no longer gets made at all — the fee changes behavior as well as transferring money.",
@@ -593,6 +616,8 @@ const CARDS = [
   "area": "Input prices: classify, then predict",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new contract raises the wage of the workers who assemble the cartridges, and the labor that goes into each one now costs $2 more.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A new contract raises the wage of the workers who assemble the cartridges, and the labor that goes into each one now costs $2 more.",
   "prompt": "Classify this shock, then say what happens to the quantity, the price and the profit.",
   "key": "It behaves exactly like a per-unit tax of $2: Q falls to 7, P rises to $13, profit falls to $33",
   "keyWhy": "Labor used on each cartridge is part of the cost of the next one, so this is a per-unit shock and MC rises from $4 to $6. From there every figure is the per-unit tax case over again: MR = MC at 7, demand puts the price at $13, and profit is $33.",
@@ -621,6 +646,8 @@ const CARDS = [
   "area": "Input prices: classify, then predict",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A new filter press lets Clearwell make each cartridge for $2 less than before. Nothing else changes.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A new filter press lets Clearwell make each cartridge for $2 less than before. Nothing else changes.",
   "prompt": "Classify this shock, then say what happens to the quantity, the price and the profit.",
   "key": "It behaves exactly like a per-unit subsidy of $2: Q rises to 9, P falls to $11, profit rises to $65",
   "keyWhy": "A saving on every cartridge lowers the cost of the next one, so MC falls from $4 to $2 — the same thing a $2 subsidy would do, and with the same consequences. MR = MC moves out to 9, demand reads $11 there, and profit rises to $65.",
@@ -649,6 +676,8 @@ const CARDS = [
   "area": "Input prices: classify, then predict",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Over the past quarter Clearwell’s output has fallen from 8 cartridges to 7, its price has risen to $13, and its profit has fallen to $33.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "Over the past quarter Clearwell’s output has fallen from 8 cartridges to 7, its price has risen to $13, and its profit has fallen to $33.",
   "prompt": "Which change most likely explains what happened?",
   "key": "The cost of an input bought for each cartridge went up",
   "keyWhy": "Output and price moved in opposite directions along an unmoved demand curve, which means the firm chose a different point on the SAME demand curve. Only a change in MC can do that, and only a RISE in MC pulls output back. A lump-sum cost would have left 8 cartridges at $12; a demand shift would have moved price and quantity the same way.",
@@ -677,6 +706,8 @@ const CARDS = [
   "area": "Demand-side shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Incomes in Clearwell’s region rise, and filtration cartridges are a normal good. Demand becomes P = 24 − Q. Costs are untouched.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "Incomes in Clearwell’s region rise, and filtration cartridges are a normal good. Demand becomes P = 24 − Q. Costs are untouched.",
   "prompt": "Which curves shift?",
   "key": "Demand and MR both shift right; MC and ATC stay where they are",
   "keyWhy": "MR is DERIVED from demand — same vertical intercept, twice the slope — so it cannot stay behind when demand moves. Demand goes from P = 20 − Q to P = 24 − Q, and MR goes from MR = 20 − 2Q to MR = 24 − 2Q, without the problem having to mention it. Costs are untouched, so MC and the ATC curve do not move at all.",
@@ -705,6 +736,8 @@ const CARDS = [
   "area": "Demand-side shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A large new development opens nearby and the number of households in the market goes up. Demand becomes P = 24 − Q. Costs are untouched.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A large new development opens nearby and the number of households in the market goes up. Demand becomes P = 24 − Q. Costs are untouched.",
   "prompt": "What happens to the quantity, the price and the profit?",
   "key": "Q rises to 10, P rises to $14, and profit rises from $48 to $84",
   "keyWhy": "With MR = 24 − 2Q against an unchanged MC of $4, MR = MC gives 10 cartridges, and the new demand curve reads $14 there. Profit is $14 × 10 less a cost of $56, which is $84. A demand shift is the one shock that moves quantity and price the SAME way.",
@@ -733,6 +766,8 @@ const CARDS = [
   "area": "Demand-side shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Tastes move away from home filtration and fewer buyers want cartridges at every price. Costs are untouched.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "Tastes move away from home filtration and fewer buyers want cartridges at every price. Costs are untouched.",
   "prompt": "Which curves shift, and in which direction do the quantity and the price move?",
   "key": "Demand and MR both shift left, so the quantity falls and the price falls too",
   "keyWhy": "A change in tastes is one of demand’s own determinants, so the demand curve itself moves left — and MR, being read off it, moves left by the same logic. Against an unchanged MC the new MR = MC sits further in, so output falls, and the lower demand curve reads a lower price there. Quantity and price fall together, which is the signature of a demand shock.",
@@ -761,6 +796,8 @@ const CARDS = [
   "area": "Demand-side shocks",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. The price of the rival whole-house filter system — a substitute for Clearwell’s cartridges — goes up sharply. Clearwell’s own costs are untouched.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "The price of the rival whole-house filter system — a substitute for Clearwell’s cartridges — goes up sharply. Clearwell’s own costs are untouched.",
   "prompt": "Which curves shift?",
   "key": "Demand and MR both shift right; MC and ATC stay where they are",
   "keyWhy": "When a substitute becomes more expensive, some of its buyers switch across, so more cartridges are wanted at every price: demand shifts right. MR is read off demand, so it shifts right too, automatically. The price of someone else’s product has nothing to do with what a cartridge costs Clearwell to make, so MC and the ATC curve hold still.",
@@ -788,10 +825,12 @@ const CARDS = [
   "id": "E1",
   "area": "Entry, exit and what a monopoly actually is",
   "biz": "Brightwater Filters",
-  "scen": "Brightwater sells a water filter it describes as “the only one of its kind.” Last year a second company began selling a close imitation, and Brightwater lost about a fifth of its customers to it.",
+  "scen": "Brightwater sells a water filter it describes as “the only one of its kind.” Last year a second company began selling a close imitation and took about a fifth of Brightwater’s customers. Brightwater’s lawyers confirm the imitation infringes no patent, trademark or trade secret of theirs: the rival is free to sell it, and to keep selling it.",
+  "intro": "",
+  "shock": "Brightwater sells a water filter it describes as “the only one of its kind.” Last year a second company began selling a close imitation and took about a fifth of Brightwater’s customers. Brightwater’s lawyers confirm the imitation infringes no patent, trademark or trade secret of theirs: the rival is free to sell it, and to keep selling it.",
   "prompt": "What does this tell you about Brightwater?",
   "key": "It was never a true monopoly: this market plainly has no barrier to entry",
-  "keyWhy": "Barriers to entry are not a side effect of monopoly; they are what makes something a monopoly in the first place. If a second firm can arrive and take customers, the barrier was not there. A market with many sellers of slightly different versions of the same thing, and free entry, is monopolistic competition — a structure the course gets to later. Clearwell, by contrast, holds a patent, and that is what keeps its rivals out.",
+  "keyWhy": "Barriers to entry are not a side effect of monopoly; they are what makes something a monopoly in the first place. Calling a product unique is not a barrier, and a rival that is free to keep selling is the proof: there was nothing stopping it. A market with several sellers of slightly different versions of the same thing, and free entry, is monopolistic competition — a structure the course gets to later.",
   "before": "base",
   "after": "base",
   "wrong": [
@@ -817,6 +856,8 @@ const CARDS = [
   "area": "Entry, exit and what a monopoly actually is",
   "biz": "A firm with close substitutes",
   "scen": "A firm spends heavily on advertising to persuade buyers that its product is different from, and better than, the close substitutes on the shelf beside it.",
+  "intro": "",
+  "shock": "A firm spends heavily on advertising to persuade buyers that its product is different from, and better than, the close substitutes on the shelf beside it.",
   "prompt": "What does this spending tell you about the market the firm is in?",
   "key": "There are close substitutes to be different from, so this is not a monopoly",
   "keyWhy": "A true monopolist has no close substitutes — that is what being the only seller means — so there is nothing for it to differentiate itself from. Advertising to stand out from rivals only makes sense where rivals exist, and product differentiation under free entry is the signature of monopolistic competition.",
@@ -845,9 +886,11 @@ const CARDS = [
   "area": "Entry, exit and what a monopoly actually is",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. It is making $48 a day, and the patent has twelve years left to run.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "It is making $48 a day, and the patent has twelve years left to run.",
   "prompt": "Can new firms enter and compete that profit away, the way they would in a competitive industry?",
-  "key": "No — the patent is a barrier to entry, so the profit can persist year after year",
-  "keyWhy": "In a competitive industry profit is a signal that draws firms in, and entry continues until it is gone. A monopoly is defined by something that stops that happening: a patent, a license, control of a scarce input, or a cost structure no second firm can match. While the barrier holds, $48 a day can go on indefinitely.",
+  "key": "No, so long as the patent remains in effect",
+  "keyWhy": "In a competitive industry profit is a signal that draws firms in, and entry continues until it is gone. A patent stops that happening: for its term, no one else may make the cartridge at all, so there is no entry to compete the $48 a day away. The qualifier matters — the barrier is the patent, not the firm, and it runs out. Once those twelve years are up the protection goes with it, and whether anything else keeps rivals out is a fresh question.",
   "before": "base",
   "after": "base",
   "wrong": [
@@ -857,9 +900,9 @@ const CARDS = [
     "why": "That is the long-run result for perfect competition and for monopolistic competition, both of which have free entry. Monopoly is the case where entry is blocked."
    },
    {
-    "text": "Yes, but only once the patent has expired, so the profit lasts exactly twelve more years",
+    "text": "Yes, a patent does not prevent entry",
     "trap": "entry-in-monopoly",
-    "why": "The first half is sound; the arithmetic is not the point. The question is whether entry can compete the profit away NOW, and while the barrier stands it cannot."
+    "why": "Preventing entry is exactly what a patent does. For its term it is unlawful for anyone else to make the patented cartridge, so no rival can arrive and no competition can drive the price down. That is what makes Clearwell a monopoly rather than one seller among several."
    },
    {
     "text": "No — the firm’s profit is protected because its ATC is below its price",
@@ -873,6 +916,8 @@ const CARDS = [
   "area": "Movement along, or a shift?",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. An excise tax of $2 a cartridge comes in, and Clearwell raises its price from $12 to $13.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "An excise tax of $2 a cartridge comes in, and Clearwell raises its price from $12 to $13.",
   "prompt": "Has Clearwell’s demand curve shifted?",
   "key": "No — MC shifted, and the higher price is the result of moving back along an unmoved demand curve",
   "keyWhy": "Two different things happened and only one of them is a shift. The tax moved MC from $4 to $6, which moved MR = MC from 8 cartridges to 7. The firm then read its price off the SAME demand curve at the new quantity: 20 − 7 = $13. Demand never moved; the firm moved along it.",
@@ -901,6 +946,8 @@ const CARDS = [
   "area": "Movement along, or a shift?",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A sales manager proposes dropping the price to $11 to move more cartridges. Nothing about costs, incomes, tastes or the number of buyers has changed.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A sales manager proposes dropping the price to $11 to move more cartridges. Nothing about costs, incomes, tastes or the number of buyers has changed.",
   "prompt": "What happens on the diagram if the firm does this?",
   "key": "Nothing shifts — the firm moves down its existing demand curve to a point it has chosen not to use",
   "keyWhy": "A price the firm picks is a point on its own demand curve, not a new curve. At $11 buyers would indeed take 9 cartridges, and the diagram shows the firm sliding down to that point. It is a worse point: MR = MC still says 8 is the profit-maximizing quantity, so the move costs the firm money without moving a single curve.",
@@ -929,6 +976,8 @@ const CARDS = [
   "area": "Movement along, or a shift?",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. A trade journal reports that “the going rate for filtration cartridges has risen,” and explains that household incomes in the region went up.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "A trade journal reports that “the going rate for filtration cartridges has risen,” and explains that household incomes in the region went up.",
   "prompt": "Is this a movement along Clearwell’s demand curve or a shift of it?",
   "key": "A shift — incomes are one of demand’s own determinants, so demand and MR both move right",
   "keyWhy": "The sentence describes a higher price, which sounds like a movement. The REASON given is what settles it: incomes rose, and income is one of the things that shifts demand. More cartridges are now wanted at every price, so demand moves right, MR moves right with it, and the higher going rate is the result.",
@@ -957,6 +1006,8 @@ const CARDS = [
   "area": "Movement along, or a shift?",
   "biz": "A sentence to correct",
   "scen": "A student writes: “When Clearwell raises its price, quantity demanded falls, so demand has gone down.”",
+  "intro": "",
+  "shock": "A student writes: “When Clearwell raises its price, quantity demanded falls, so demand has gone down.”",
   "prompt": "What is wrong with that sentence?",
   "key": "Quantity demanded falling as price rises is a movement along demand, not a fall in demand",
   "keyWhy": "The two halves describe different things. Quantity demanded is a point on the curve, and it moves whenever the price does — that is just what a downward-sloping curve means. Demand is the whole curve, and it falls only when buyers want less at EVERY price. The sentence uses the second phrase to describe the first.",
@@ -985,6 +1036,8 @@ const CARDS = [
   "area": "Movement along, or a shift?",
   "biz": "Clearwell Filtration",
   "scen": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day. Costs rise by $2 on every cartridge. A classmate looks at the result — the price has gone up and fewer cartridges are sold — and concludes that demand must have fallen.",
+  "intro": "Clearwell is the only seller of its patented filtration cartridge. Demand is P = 20 − Q, each cartridge costs $4 to make, and the patent and the plant cost $16 a day whatever it produces. Left alone it sells 8 at $12 and makes $48 a day.",
+  "shock": "Costs rise by $2 on every cartridge. A classmate looks at the result — the price has gone up and fewer cartridges are sold — and concludes that demand must have fallen.",
   "prompt": "Why is that the wrong conclusion?",
   "key": "A demand fall would have pushed the price DOWN too, not up",
   "keyWhy": "The two shocks are told apart by the DIRECTIONS, not by the story. A cost rise moves the firm back and up its unmoved demand curve: 7 at $13. A demand fall moves the curve itself in, so both figures drop: 6 at $10. Price up with quantity down can only be the first.",
@@ -1334,15 +1387,20 @@ function drawGraph(showAfter){
       el('path', { class: cls('atc'), 'clip-path': CLIP, d: atcPath(c) });
   };
 
+  /* The state the card is IN. Before the answer that is the firm as the
+     scenario describes it; the shock lands only once the answer is given, or
+     the drawing would be the answer. */
+  const live = showAfter ? after : before;
+
   /* the state the shock replaced, behind everything, only once it is over */
   if(showAfter && moved.length) drawState(before, true, moved);
-  drawState(after, false, null);
+  drawState(live, false, null);
 
   /* ---- labels on the live curves, out in the right-hand margin ---- */
-  label(X(after.qzero) + 5, Y(0) - 4, 'D', 'lab demand');
-  label(X(after.mrzero) + 5, Y(0) + 13, 'MR', 'lab mr');
-  label(X(FRAME.xmax) + 5, Y(after.mc) + 4, 'MC', 'lab mc');
-  label(X(FRAME.xmax) + 5, Y(after.mc + after.fc / FRAME.xmax) - 6, 'ATC', 'lab atc');
+  label(X(live.qzero) + 5, Y(0) - 4, 'D', 'lab demand');
+  label(X(live.mrzero) + 5, Y(0) + 13, 'MR', 'lab mr');
+  label(X(FRAME.xmax) + 5, Y(live.mc) + 4, 'MC', 'lab mc');
+  label(X(FRAME.xmax) + 5, Y(live.mc + live.fc / FRAME.xmax) - 6, 'ATC', 'lab atc');
   if(showAfter && moved.length){
     /* on whichever ghost is easiest to see: the demand pair are furthest apart,
        then the flat MC pair, and ATC is read at the quantity the firm chose */
@@ -1365,13 +1423,13 @@ function drawGraph(showAfter){
   };
   const movedPoint = showAfter && (after.q !== before.q || after.p !== before.p);
   if(movedPoint) point(before, true);
-  point(after, false);
+  point(live, false);
   if(movedPoint){
     el('line', { class: 'shiftarrow', 'marker-end': 'url(#arrowHead)',
                  x1: X(before.q), y1: Y(before.p), x2: X(after.q), y2: Y(after.p) });
   }
-  label(X(after.q), M.t + PH + 32, 'Q = ' + after.q, 'flag', 'middle');
-  label(M.l + 6, Y(after.p) - 8, 'P = ' + money(after.p), 'flag');
+  label(X(live.q), M.t + PH + 32, 'Q = ' + live.q, 'flag', 'middle');
+  label(M.l + 6, Y(live.p) - 8, 'P = ' + money(live.p), 'flag');
   if(movedPoint){
     /* beside the hollow point, on the side the new one did NOT go */
     const left = after.q > before.q;
@@ -1437,7 +1495,11 @@ function loadCard(){
   const card = currentCard();
   document.getElementById('areaTag').textContent = card.area;
   document.getElementById('bizName').textContent = card.biz;
-  document.getElementById('scenarioText').textContent = card.scen;
+  /* the shared opening is set quietly; the card's own sentence carries the box */
+  const intro = document.getElementById('scenIntro');
+  intro.textContent = card.intro || '';
+  intro.style.display = card.intro ? '' : 'none';
+  document.getElementById('scenarioText').textContent = card.shock;
   document.getElementById('promptText').textContent = card.prompt;
   document.getElementById('cardCount').textContent = `Card ${idx + 1} of ${CARDS.length}`;
   document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
