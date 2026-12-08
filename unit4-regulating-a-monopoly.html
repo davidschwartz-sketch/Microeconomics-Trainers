@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulating a Monopoly &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --atc: #B8872C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.effmr{stroke:var(--indigo);stroke-width:3;stroke-linejoin:round;}
+  .regline{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:9 4;}
+  .ceilline{stroke:var(--incorrect);stroke-width:2.4;}
+  .band{fill:var(--accent);fill-opacity:.17;stroke:none;}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  .marker.atc{fill:var(--atc);}
+  .marker.root{fill:var(--surface);stroke:var(--atc);stroke-width:2.4;}
+  .marker.pick{fill:var(--atc);stroke:var(--ink);stroke-width:2;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.flag.ceil{fill:var(--incorrect);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Regulating a Monopoly</h1>
+      <p>Nine problems in two halves. First a natural monopoly and the three prices a regulator
+      can set &mdash; none, the fair return, the socially optimal one &mdash; and what each costs
+      and buys. Then an ordinary monopoly under four familiar policies: a price ceiling, a
+      per-unit subsidy, a per-unit tax, and the lump-sum tax that changes nothing at all.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Unregulated</span>
+    the firm sets its own <b>MR = MC</b>. Smallest output, highest price, and a profit.
+    <br>
+    <span class="term">Fair return</span>
+    the regulator sets <b>P = ATC</b>, where demand meets average total cost. More output, and
+    exactly <b>zero</b> profit. Two quantities satisfy it &mdash; take the <b>larger</b>.
+    <br>
+    <span class="term">Socially optimal</span>
+    the regulator sets <b>P = MC</b>, where demand meets marginal cost. Most output, and a
+    natural monopoly takes a loss equal to its <b>fixed cost</b>, so it needs a subsidy.
+    <br>
+    <span class="term">Never</span> set the regulated price off <b>MR</b> &mdash; that is the
+    firm&rsquo;s own curve, not the regulator&rsquo;s target. And a <b>lump-sum</b> tax moves
+    neither quantity nor price: it never touches MC or MR.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 8</span>
+      <span class="step-count" id="stepCount">Step 1 of 5</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title">The firm, and the price a regulator sets</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legAtc"><i class="swatch" style="background:#B8872C"></i>ATC</span>
+        <span id="legReg"><i class="swatch dash" style="color:#2B2118"></i>Regulated price</span>
+        <span id="legCs"><i class="swatch area cs"></i>Consumer surplus</span>
+        <span id="legDwl"><i class="swatch area dwl"></i>Deadweight loss</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 560 430" role="img" aria-label="The firm's demand, marginal revenue, marginal cost and average total cost, with the regulated price and quantity marked"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const ORDER = [{"shuffle": ["R1", "R2", "R3", "R5"]}, {"fixed": "R4"}, {"fixed": "R6"}, {"shuffle": ["R7", "R8", "R9"]}];
+
+const PINNED_TAIL = [];
+
+const PROBLEMS = [
+ {
+  "id": "R1",
+  "title": "Left alone",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q.",
+  "setup": "D = 24 − 2Q · MC = $4 · FC = $32 · ATC = 4 + 32/Q",
+  "market": "nat",
+  "given": [],
+  "steps": [
+   {
+    "id": "1.1",
+    "review": "MR = 24 − 4Q, and the firm picks the quantity where MR meets MC. Where does Keystone pump, and what does it charge?",
+    "ap": "State the unregulated monopolist’s quantity and price.",
+    "key": "Q = 5 at P = $14",
+    "keyWhy": "24 − 4Q = 4 gives Q = 5, and the price is read UP to demand: 24 − 2(5) = $14. No regulator has said anything yet, so this is the firm choosing for itself — and it is the benchmark the two regulated outcomes will be measured against.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 10 at P = $4",
+      "trap": "atc-vs-mc",
+      "why": "That is where DEMAND meets MC, which is the socially optimal rule a regulator might impose. Left alone the firm sets its own MR against MC, and stops well short of it."
+     },
+     {
+      "text": "Q = 5 at P = $4",
+      "trap": "price-equals-mr",
+      "why": "The quantity is right and the price is not. $4 is MR at that quantity; the price is what BUYERS pay, read up to the demand curve, which is $14."
+     },
+     {
+      "text": "Q = 8 at P = $8",
+      "trap": "atc-vs-mc",
+      "why": "That is the fair-return outcome, where demand meets ATC. The firm would never choose it: at 8 thousand gallons it makes nothing at all."
+     }
+    ]
+   },
+   {
+    "id": "1.2",
+    "review": "ATC = 4 + 32/Q. What is average total cost at that quantity?",
+    "ap": "Calculate average total cost at the unregulated quantity.",
+    "key": "$10.40",
+    "keyWhy": "ATC = 4 + 32/5 = 4 + $6.40 = $10.40. The $4 is the cost of delivering one more thousand gallons; the rest is the pipe network, spread over however much is pumped. Pump more and that second piece shrinks — which is the whole of what makes this a natural monopoly.",
+    "reveal": "atc",
+    "wrong": [
+     {
+      "text": "$4",
+      "trap": "atc-vs-mc",
+      "why": "That is MARGINAL cost, which stays at $4 however much is pumped. Average total cost also carries the $32 network, so it is higher at every quantity."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is ATC at 8 thousand gallons, not at 5. The network is spread over more units there, so ATC is lower."
+     },
+     {
+      "text": "$6.40",
+      "trap": "figure-swap",
+      "why": "That is only the network’s share, $32 ÷ 5. Average TOTAL cost adds the $4 of marginal cost on top of it."
+     }
+    ]
+   },
+   {
+    "id": "1.3",
+    "review": "Price $14 against ATC $10.40, over 5 thousand gallons. What is the profit?",
+    "ap": "Calculate the unregulated monopolist’s profit.",
+    "key": "$18",
+    "keyWhy": "($14 − $10.40) × 5 = $18. Check it the other way: revenue is $70 and total cost is $52, which leaves the same $18.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "atc-vs-mc",
+      "why": "That uses MARGINAL cost as the height. (P − MC) × Q is producer surplus, not profit: it leaves the $32 network entirely unpaid."
+     },
+     {
+      "text": "$25",
+      "trap": "figure-swap",
+      "why": "That is consumer surplus at this outcome — what BUYERS keep. The firm’s own bottom line is $18."
+     },
+     {
+      "text": "$0",
+      "trap": "atc-vs-mc",
+      "why": "Zero profit is the FAIR-RETURN outcome, where a regulator pushes the price down onto ATC. Nobody has done that yet; left alone the firm clears $18."
+     }
+    ]
+   },
+   {
+    "id": "1.4",
+    "review": "Demand starts at $24 and the price is $14, out to 5 thousand gallons. What is consumer surplus?",
+    "ap": "Calculate consumer surplus at the unregulated outcome.",
+    "key": "$25",
+    "keyWhy": "½ × 5 × (24 − $14) = $25. Hold on to it: the three regulatory outcomes are compared on consumer surplus plus profit, and this is the first of the three.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "forgot-half",
+      "why": "That is base × height. Consumer surplus is a triangle — the gap between what a buyer would pay and what they do pay closes to nothing at the last unit sold."
+     },
+     {
+      "text": "$64",
+      "trap": "figure-swap",
+      "why": "That is consumer surplus under fair-return regulation, where the price is lower and more is pumped. Here buyers keep $25."
+     },
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is the firm’s profit. Consumer surplus is the buyers’ side of the same outcome."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2",
+  "title": "Fair return: P = ATC",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. The regulator now rules that Keystone may charge no more than its average total cost — a “fair return” that covers its costs and nothing beyond them.",
+  "setup": "D = 24 − 2Q · MC = $4 · FC = $32 · ATC = 4 + 32/Q · the rule: P = ATC",
+  "market": "nat",
+  "given": [],
+  "steps": [
+   {
+    "id": "2.1",
+    "review": "Setting demand equal to ATC gives 24 − 2Q = 4 + 32/Q. Multiply through by Q and tidy up. What equation are you solving?",
+    "ap": "State the equation that P = ATC reduces to.",
+    "key": "Q² − 10Q + 16 = 0",
+    "keyWhy": "24Q − 2Q² = 4Q + 32, so 2Q² − 20Q + 32 = 0, and dividing by 2 gives Q² − 10Q + 16 = 0. It is a QUADRATIC, which is the first sign that this rule has two answers — demand and ATC both slope down, and they cross twice.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Q² − 10Q − 16 = 0",
+      "trap": "figure-swap",
+      "why": "The sign on the constant is wrong. Moving 4Q + 32 to the left makes it −32 on that side, so after dividing through it is +16."
+     },
+     {
+      "text": "2Q − 10 = 0",
+      "trap": "price-equals-mr",
+      "why": "That is what setting MR equal to something would look like — a straight line, one answer. P = ATC involves 32/Q, so the Q never cancels out."
+     },
+     {
+      "text": "Q² − 10Q + 32 = 0",
+      "trap": "figure-swap",
+      "why": "The 32 has to be halved along with everything else when the equation is divided by 2, which leaves 16."
+     }
+    ]
+   },
+   {
+    "id": "2.2",
+    "review": "Q² − 10Q + 16 = 0 factors as (Q − 2)(Q − 8). What are the two quantities where demand sits exactly on ATC?",
+    "ap": "State both solutions to P = ATC.",
+    "key": "Q = 2 and Q = 8",
+    "keyWhy": "Both are genuine crossings: at 2 thousand gallons demand reads $20 and ATC reads $20, and at 8 both read $8. Two downward-sloping curves that cross at all generally cross twice, and this rule finds both.",
+    "reveal": "roots",
+    "wrong": [
+     {
+      "text": "Q = 5 only",
+      "trap": "atc-vs-mc",
+      "why": "That is where MR meets MC — the quantity the firm picks for itself. It is not a solution to P = ATC at all: at 5, demand is $14 and ATC is $10.40."
+     },
+     {
+      "text": "Q = 2 and Q = 10",
+      "trap": "atc-vs-mc",
+      "why": "10 is where demand meets MARGINAL cost, the socially optimal quantity. ATC is $7.20 there, well above the $4 price."
+     },
+     {
+      "text": "Q = 5 and Q = 8",
+      "trap": "figure-swap",
+      "why": "The larger root is right and the smaller one is not. 5 solves MR = MC; the smaller solution to P = ATC is 2."
+     }
+    ]
+   },
+   {
+    "id": "2.3",
+    "review": "Two quantities satisfy the rule. Which one does a regulator actually set, and why?",
+    "ap": "State which of the two P = ATC quantities the regulator chooses, and why.",
+    "key": "The LARGER, 8 — the regulator is pushing output out past the profitable stretch, not back behind it",
+    "keyWhy": "Between the two crossings, demand sits ABOVE ATC — that is the profitable stretch, and it is exactly where the unregulated firm parked itself at 5. A regulator holding the price down to ATC is trying to get MORE water pumped, not less, so it goes out to the far crossing at 8. The near one, 2, would mean less water at a HIGHER price than the firm chose on its own.",
+    "reveal": "pick",
+    "wrong": [
+     {
+      "text": "The SMALLER, 2 — it is the first quantity at which the firm breaks even",
+      "trap": "smaller-root",
+      "why": "It does break even there, but at a price of $20 — higher than the $14 the firm charged with no regulator at all, for less than half the water. No regulator imposes that."
+     },
+     {
+      "text": "Whichever of the two is closer to 5, since the firm has to be left able to keep operating at a price it can live with",
+      "trap": "smaller-root",
+      "why": "Staying near the unregulated quantity is the opposite of the point. The firm keeps operating at either crossing — it breaks even at both — so that is not what decides it."
+     },
+     {
+      "text": "Neither: the regulator sets the price where MR meets ATC",
+      "trap": "price-equals-mr",
+      "why": "MR is what the FIRM looks at when it is choosing output for itself. A regulator setting a price looks at the demand curve, because that is what buyers pay."
+     }
+    ]
+   },
+   {
+    "id": "2.4",
+    "review": "At 8 thousand gallons, what is the price, and what profit is left?",
+    "ap": "State the fair-return price and the profit it leaves.",
+    "key": "P = $8 and profit is $0",
+    "keyWhy": "Demand at 8 reads 24 − 2(8) = $8, and ATC there is 4 + 32/8 = $8 — the same figure, which is what P = ATC means. ($8 − $8) × 8 = $0. The firm covers every cost, including the network, and keeps nothing beyond that.",
+    "reveal": "reg",
+    "wrong": [
+     {
+      "text": "P = $8 and profit is $32",
+      "trap": "atc-vs-mc",
+      "why": "The price is right. The profit is not: that figure uses MARGINAL cost as the height and leaves the $32 network unpaid. Against ATC the margin is exactly zero."
+     },
+     {
+      "text": "P = $4 and profit is -$32",
+      "trap": "atc-vs-mc",
+      "why": "Those are the SOCIALLY OPTIMAL figures, from setting price equal to marginal cost. Fair return sets it equal to average total cost instead, which is higher."
+     },
+     {
+      "text": "P = $10.40 and profit is $0",
+      "trap": "figure-swap",
+      "why": "That is ATC at the UNREGULATED quantity of 5, not at the quantity the rule picks. Average total cost falls as more is pumped, so by 8 it has come down to $8."
+     }
+    ]
+   },
+   {
+    "id": "2.5",
+    "review": "Demand starts at $24 and the regulated price is $8, out to 8 thousand gallons. What is consumer surplus now?",
+    "ap": "Calculate consumer surplus under fair-return regulation.",
+    "key": "$64",
+    "keyWhy": "½ × 8 × (24 − $8) = $64, against $25 before the regulator stepped in. Buyers gain $39 — partly the firm’s old $18 of profit handed over, partly water that was never pumped before.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$128",
+      "trap": "forgot-half",
+      "why": "Base × height again. The triangle closes to a point at the last thousand gallons sold, so it is half of that rectangle."
+     },
+     {
+      "text": "$100",
+      "trap": "atc-vs-mc",
+      "why": "That is consumer surplus under MARGINAL-cost pricing, where the price falls all the way to $4. Fair return stops at $8."
+     },
+     {
+      "text": "$25",
+      "trap": "figure-swap",
+      "why": "That is what buyers kept BEFORE the regulator acted. The whole point of the rule is that this figure goes up."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3",
+  "title": "Socially optimal: P = MC",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. A second regulator argues for the efficiency benchmark instead: price should equal MARGINAL cost, so that the last thousand gallons pumped is worth exactly what it costs.",
+  "setup": "D = 24 − 2Q · MC = $4 · FC = $32 · ATC = 4 + 32/Q · the rule: P = MC",
+  "market": "nat",
+  "given": [],
+  "steps": [
+   {
+    "id": "3.1",
+    "review": "Where does the demand curve meet MC = $4?",
+    "ap": "Calculate the socially optimal quantity and price.",
+    "key": "Q = 10 at P = $4",
+    "keyWhy": "24 − 2Q = 4 gives Q = 10, and the price is the $4 marginal cost itself. This is the allocative benchmark: every thousand gallons worth more to a buyer than it costs to deliver gets delivered, and none beyond that.",
+    "reveal": "optimal",
+    "wrong": [
+     {
+      "text": "Q = 8 at P = $8",
+      "trap": "atc-vs-mc",
+      "why": "That is where demand meets AVERAGE TOTAL cost — the fair-return rule. Marginal cost is lower than ATC at every quantity here, so P = MC pushes further out."
+     },
+     {
+      "text": "Q = 5 at P = $14",
+      "trap": "atc-vs-mc",
+      "why": "That is the unregulated outcome, from MR = MC. The regulator is not asking what the firm wants; it is setting the price onto the demand curve at marginal cost."
+     },
+     {
+      "text": "Q = 5 at P = $4",
+      "trap": "price-equals-mr",
+      "why": "The price is right and the quantity is not: 5 comes from MR = MC, which is the firm’s own rule. Demand reaches $4 at 10."
+     }
+    ]
+   },
+   {
+    "id": "3.2",
+    "review": "Revenue is $4 × 10. Total cost is 4 × 10 plus the $32 network. What is the profit?",
+    "ap": "Calculate the firm’s profit under marginal-cost pricing.",
+    "key": "-$32",
+    "keyWhy": "$40 − $72 = -$32. A loss, and not a coincidental one: at P = MC the revenue covers the variable cost to the penny and contributes nothing at all toward the network.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$0",
+      "trap": "profit-at-mc",
+      "why": "Zero is the FAIR-RETURN result, where the price is set on ATC. Setting it on the lower MC curve cannot cover average total cost, so a loss is unavoidable."
+     },
+     {
+      "text": "-$3.20",
+      "trap": "figure-swap",
+      "why": "That is the network spread over the 10 thousand gallons, $32 ÷ 10. The firm owes the whole $32, not a share of it."
+     },
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is the profit the firm made when nobody was regulating it. Under P = MC it is losing $32."
+     }
+    ]
+   },
+   {
+    "id": "3.3",
+    "review": "The loss is $32 and the network costs $32 a day. Why are those the same number?",
+    "ap": "Explain why the loss under P = MC equals the fixed cost.",
+    "key": "Revenue covers the variable cost exactly, leaving the whole fixed cost unpaid",
+    "keyWhy": "Revenue is $4 × 10 = $40. Variable cost is $4 × 10 = $40 — the same figure. Nothing is left over, so the full $32 network is the loss. This holds for ANY natural monopoly with a flat MC: price it at marginal cost and the loss is the fixed cost, by construction.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Because average total cost happens to be $7.20 at this quantity",
+      "trap": "atc-vs-mc",
+      "why": "ATC is $7.20 there, and the gap below the $4 price does give the same loss — but the reason is the other way round. The loss is the fixed cost because revenue exactly covers variable cost."
+     },
+     {
+      "text": "Because the regulator sets the subsidy equal to the fixed cost",
+      "trap": "figure-swap",
+      "why": "A subsidy of that size is what WOULD fix it, and that is the next step. The loss is already $32 before any subsidy exists."
+     },
+     {
+      "text": "Because MR is zero at this quantity, so the firm earns nothing on the last unit",
+      "trap": "price-equals-mr",
+      "why": "MR is -$16 at 10, not zero. And MR is about the FIRM’s own choice of output; the regulator has taken that choice away."
+     }
+    ]
+   },
+   {
+    "id": "3.4",
+    "review": "A firm losing $32 a day will not keep pumping. What does marginal-cost pricing require if it is to be used at all?",
+    "ap": "State what marginal-cost pricing requires of the regulator.",
+    "key": "An ongoing subsidy of at least $32 a day, paid from somewhere outside the market",
+    "keyWhy": "Nothing about the rule is wrong — it is the efficiency benchmark. But a regulator who imposes it has to fund the loss year after year, out of taxes raised elsewhere. That standing bill is why the fair-return rule, which needs no subsidy at all, is the one most regulators actually use.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Nothing — the firm can make up the loss by charging more to some buyers than others",
+      "trap": "atc-vs-mc",
+      "why": "Charging different buyers different prices is a different policy altogether, and the rule as written sets ONE price at marginal cost. Under it the loss stands."
+     },
+     {
+      "text": "Nothing — the loss is only on paper, since the network is a sunk cost",
+      "trap": "profit-at-mc",
+      "why": "The network costs $32 a day to keep up, which is money going out whether or not it was sunk to begin with. A firm that cannot cover it closes."
+     },
+     {
+      "text": "A one-time payment of $32 to cover the network",
+      "trap": "figure-swap",
+      "why": "The $32 is owed EVERY day the network runs, so a single payment covers one day of it. The subsidy has to be ongoing."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R4",
+  "title": "Which rule is best, and which gets used",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. Three outcomes are now on the table: unregulated, fair return at P = ATC, and the socially optimal P = MC. Consumer surplus is $25, $64 and $100; profit is $18, $0 and -$32.",
+  "setup": "Unregulated $25 + $18 · fair return $64 + $0 · optimal $100 + -$32",
+  "market": "nat",
+  "given": [],
+  "steps": [
+   {
+    "id": "4.1",
+    "review": "Total surplus is consumer surplus plus profit. How do the three outcomes rank?",
+    "ap": "Rank the three outcomes by total surplus.",
+    "key": "Optimal $68, then fair return $64, then unregulated $43",
+    "keyWhy": "$25 + $18 = $43; $64 + $0 = $64; $100 + (-$32) = $68. More water pumped means more total surplus, every time — even though the third outcome is the one where the FIRM does worst.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "Fair return $64, then optimal $100, then unregulated $43",
+      "trap": "profit-at-mc",
+      "why": "That counts the optimal outcome’s surplus as $100, which treats its profit as zero. It is -$32, so the total is $68 — still the largest of the three."
+     },
+     {
+      "text": "Unregulated $68, then fair return $64, then optimal $68",
+      "trap": "figure-swap",
+      "why": "The order is upside down and the first figure is not one of them. Total surplus rises with output here: $43, $64, $68."
+     },
+     {
+      "text": "All three are equal, since the firm’s loss cancels the buyers’ gain",
+      "trap": "profit-at-mc",
+      "why": "They would be equal only if every dollar moved from one side to the other. It does not: more water gets pumped, and that creates surplus that did not exist before."
+     }
+    ]
+   },
+   {
+    "id": "4.2",
+    "review": "The best outcome reaches $68. How much does the UNREGULATED outcome give up, and what is that shortfall?",
+    "ap": "Calculate what the unregulated outcome gives up against the best, and name it.",
+    "key": "$25 — and that is exactly its deadweight-loss triangle",
+    "keyWhy": "$68 − $43 = $25. And the triangle between the two quantities, demand above and MC below, is ½ × (10 − 5) × ($14 − $4) = $25. The same number, because that is what deadweight loss MEANS: the surplus an outcome fails to create.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$50 — base × height between the two quantities",
+      "trap": "forgot-half",
+      "why": "That is base × height. The wedge between the two quantities is a triangle: the gap between demand and MC closes to nothing at 10, so it is half of that."
+     },
+     {
+      "text": "$18 — the profit the firm keeps at the unregulated outcome",
+      "trap": "figure-swap",
+      "why": "Profit is surplus the firm KEEPS, and it counts toward total surplus. Deadweight loss is surplus that reaches nobody at all."
+     },
+     {
+      "text": "$4 — the shortfall at the fair-return outcome",
+      "trap": "figure-swap",
+      "why": "That is what fair-return regulation gives up, which is a later step. The unregulated outcome gives up far more, because it pumps far less."
+     }
+    ]
+   },
+   {
+    "id": "4.3",
+    "review": "And the FAIR-RETURN outcome — how much does it give up against the best?",
+    "ap": "Calculate what fair-return regulation gives up against the best outcome.",
+    "key": "$4",
+    "keyWhy": "$68 − $64 = $4, and ½ × (10 − 8) × ($8 − $4) = $4 as well. Fair return recovers almost all of what the unregulated monopoly was destroying: $21 of the $25.",
+    "reveal": "dwl2",
+    "wrong": [
+     {
+      "text": "$8",
+      "trap": "forgot-half",
+      "why": "Base × height once more. The wedge from 8 to 10 thousand gallons is a triangle, so it is half of that."
+     },
+     {
+      "text": "$0",
+      "trap": "atc-vs-mc",
+      "why": "Zero would mean fair return IS the efficient outcome. It is not: it stops at 8 while the efficient quantity is 10, and the gap costs $4."
+     },
+     {
+      "text": "$25",
+      "trap": "figure-swap",
+      "why": "That is what the UNREGULATED outcome gives up. Fair return gives up far less, which is the point of imposing it."
+     }
+    ]
+   },
+   {
+    "id": "4.4",
+    "review": "P = MC produces the most surplus. So why do real regulators usually pick P = ATC instead?",
+    "ap": "Explain why fair-return regulation is the common choice in practice.",
+    "key": "Fair return pays for itself, while marginal-cost pricing needs an ongoing subsidy no regulator can simply conjure",
+    "keyWhy": "The ranking is real: $68 beats $64. But the $68 outcome leaves the firm losing $32 a day, which somebody has to fund out of taxes, year after year, with all the politics that involves. Fair return gets $64 of the available $68 with no subsidy at all — a worse outcome on paper that is far easier to actually run.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Because fair return produces more total surplus once the subsidy is counted as a cost the government has to carry out of taxes",
+      "trap": "figure-swap",
+      "why": "The subsidy is a transfer, not a resource cost, so counting it does not flip the ranking: $68 still beats $64. The objection to P = MC is practical, not arithmetic."
+     },
+     {
+      "text": "Because P = MC would leave consumers worse off than fair return",
+      "trap": "atc-vs-mc",
+      "why": "Consumers do best under P = MC: $100 against $64. It is the FIRM, and the taxpayer funding it, who make that rule hard to sustain."
+     },
+     {
+      "text": "Because a regulator is not allowed to set a price below average total cost",
+      "trap": "atc-vs-mc",
+      "why": "Regulators do set prices below ATC, with a subsidy alongside — some transit and postal systems run exactly that way. It is the subsidy that makes it rare, not a rule against it."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R5",
+  "title": "Why one firm and not two",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. A council member proposes splitting the valley between two identical utilities, each with its own network costing $32 a day, and each delivering 4 thousand gallons — the same 8 thousand in total.",
+  "setup": "D = 24 − 2Q · MC = $4 · FC = $32 · ATC = 4 + 32/Q · ATC at Q = 2, 4, 8, 16 is $20, $12, $8, $6",
+  "market": "nat",
+  "given": [],
+  "steps": [
+   {
+    "id": "5.1",
+    "review": "ATC = 4 + 32/Q. What does each of the two firms face, delivering 4 thousand gallons?",
+    "ap": "Calculate each firm’s average total cost at 4 thousand gallons.",
+    "key": "$12",
+    "keyWhy": "4 + 32/4 = 4 + $8 = $12. Each firm carries a whole network of its own and has only 4 thousand gallons to spread it over.",
+    "reveal": "two",
+    "wrong": [
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is ATC at 8 thousand gallons. Each of the two firms delivers only 4, and the network cost per unit is twice as heavy there."
+     },
+     {
+      "text": "$4",
+      "trap": "atc-vs-mc",
+      "why": "That is marginal cost, which is $4 at every quantity for both firms. Average TOTAL cost also carries the network."
+     },
+     {
+      "text": "$6",
+      "trap": "figure-swap",
+      "why": "Halving ATC because there are two firms is the wrong move: each firm’s OWN average cost is what $12 measures, and splitting the market does not lower it."
+     }
+    ]
+   },
+   {
+    "id": "5.2",
+    "review": "And one firm delivering all 8 thousand gallons?",
+    "ap": "Calculate a single firm’s average total cost at 8 thousand gallons.",
+    "key": "$8",
+    "keyWhy": "4 + 32/8 = 4 + $4 = $8. The same network, spread over twice the water, costs half as much per thousand gallons.",
+    "reveal": "two",
+    "wrong": [
+     {
+      "text": "$12",
+      "trap": "figure-swap",
+      "why": "That is what each firm faced at 4 thousand gallons. Doubling the output halves the network’s share, which brings ATC down to $8."
+     },
+     {
+      "text": "$4",
+      "trap": "atc-vs-mc",
+      "why": "That is the network’s share alone, $32 ÷ 8. Average TOTAL cost adds the $4 it costs to deliver the water on top of it, which gives $8."
+     },
+     {
+      "text": "$6",
+      "trap": "figure-swap",
+      "why": "That is ATC at 16 thousand gallons — further down the same falling curve, but not the quantity in question."
+     }
+    ]
+   },
+   {
+    "id": "5.3",
+    "review": "Total cost of 8 thousand gallons, each way. How much does one firm save?",
+    "ap": "Calculate the cost of 8 thousand gallons under each arrangement, and the saving.",
+    "key": "$96 for two firms against $64 for one — a saving of $32",
+    "keyWhy": "Two firms: 2 × (4 × 4 + 32) = $96, or $12 a thousand gallons. One firm: 4 × 8 + 32 = $64, or $8. Same water, same marginal cost, $32 cheaper.",
+    "reveal": "two",
+    "wrong": [
+     {
+      "text": "$96 for two firms against $96 for one — a saving of $0",
+      "trap": "figure-swap",
+      "why": "One firm pays for one network, not two: 4 × 8 + 32 = $64. The whole point is that the second $32 disappears."
+     },
+     {
+      "text": "They cost the same, since the two firms split the work evenly",
+      "trap": "figure-swap",
+      "why": "They split the WATER evenly. They do not split the network — each one needs its own, so the $32 is paid twice."
+     },
+     {
+      "text": "$64 for two firms against $32 for one — a saving of $32",
+      "trap": "atc-vs-mc",
+      "why": "Those are variable costs only. Delivering 8 thousand gallons costs $4 each either way; it is the network that makes the difference."
+     }
+    ]
+   },
+   {
+    "id": "5.4",
+    "review": "The saving is $32 and the network costs $32. What makes those the same number — and what does it tell you about this industry?",
+    "ap": "Explain what the saving shows about this industry.",
+    "key": "The saving is the second network that never has to be built, which is what makes this a natural monopoly",
+    "keyWhy": "Nothing about the water changes — 8 thousand gallons costs $4 a thousand to deliver either way. What changes is how many $32 networks the valley pays for. Because ATC keeps falling across the whole relevant range ($20 at 2, $12 at 4, $8 at 8, $6 at 16), one firm serving everybody is always cheaper per unit than two serving half each. That is the definition of a natural monopoly, in numbers rather than words.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "It shows the two firms would be inefficient producers, each wasting half its capacity",
+      "trap": "figure-swap",
+      "why": "Neither firm wastes anything — each delivers its water at the same $4 marginal cost as the single firm. The duplication is in the NETWORK, not in the pumping."
+     },
+     {
+      "text": "It shows that competition always raises costs",
+      "trap": "figure-swap",
+      "why": "Competition lowers costs in most industries. It raises them here only because the fixed cost is enormous relative to the market, which is the special case this whole problem is about."
+     },
+     {
+      "text": "It shows that the second firm would have to charge a higher price to break even, so buyers would all go to the first",
+      "trap": "atc-vs-mc",
+      "why": "Both firms face the same $12 in this arrangement, so neither undercuts the other. The comparison is between two firms TOGETHER and one firm alone."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R6",
+  "title": "An ordinary monopoly, left alone",
+  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost to speak of — so here ATC and MC are the same $4.",
+  "setup": "D = 24 − 2Q · MC = $4 · no fixed cost, so ATC = MC = $4",
+  "market": "ord",
+  "given": [],
+  "steps": [
+   {
+    "id": "6.1",
+    "review": "MR = 24 − 4Q against MC = $4. Where does Larkfield produce, and at what price?",
+    "ap": "State the unregulated monopolist’s quantity and price.",
+    "key": "Q = 5 at P = $14",
+    "keyWhy": "The rule has not changed: 24 − 4Q = 4 gives Q = 5, and demand puts the price at $14. Demand and marginal cost are the same as the water utility’s, so the OUTCOME is the same — what differs is the cost structure underneath it.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 10 at P = $4",
+      "trap": "atc-vs-mc",
+      "why": "That is where demand meets MC, which is what a regulator would impose. Nobody is regulating Larkfield."
+     },
+     {
+      "text": "Q = 5 at P = $4",
+      "trap": "price-equals-mr",
+      "why": "The quantity is right. $4 is MR at that quantity, not the price: buyers pay what the DEMAND curve says, which is $14."
+     },
+     {
+      "text": "Q = 8 at P = $8",
+      "trap": "atc-vs-mc",
+      "why": "That is the fair-return outcome for the WATER utility, which had a $32 network to cover. Larkfield has no fixed cost, and no regulator."
+     }
+    ]
+   },
+   {
+    "id": "6.2",
+    "review": "With no fixed cost, ATC is the same $4 as MC. What is the profit?",
+    "ap": "Calculate the profit.",
+    "key": "$50",
+    "keyWhy": "($14 − $4) × 5 = $50. Check it as totals: revenue is $70 and cost is 4 × 5 = $20, which leaves the same $50. With no fixed cost, ATC and MC are the same line, so the profit rectangle sits directly on marginal cost — which is not true of the water utility and is the next step.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is the WATER utility’s profit at the same quantity and price. It had a $32 network to cover first; Larkfield has nothing of the sort, so it keeps $50."
+     },
+     {
+      "text": "$25",
+      "trap": "forgot-half",
+      "why": "That halves a rectangle. Profit here is (P − ATC) × Q, and the region between a flat ATC and a flat price over 5 units is a rectangle, not a triangle."
+     },
+     {
+      "text": "$70",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $14 × 5, before anything is taken off for the cost of making the batches."
+     }
+    ]
+   },
+   {
+    "id": "6.3",
+    "review": "Same demand, same marginal cost, same 5 at $14 as the water utility — but $50 of profit against its $18. Why?",
+    "ap": "Explain why the profit differs from the water utility’s at the same quantity and price.",
+    "key": "The utility pays $32 for its network out of the same margin",
+    "keyWhy": "Both firms collect $70 and both pay $4 a unit to produce, so both clear ($14 − $4) × 5 = $50 before fixed costs. The utility then pays $32 for its network, leaving $18. Larkfield pays nothing, and keeps the lot. Fixed costs never touch the quantity — only what is left at the end of it.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Larkfield faces a different demand curve, so it can charge more",
+      "trap": "figure-swap",
+      "why": "The demand curve is identical, P = 24 − 2Q, and both firms charge $14. The difference is entirely on the cost side."
+     },
+     {
+      "text": "Larkfield produces more, because its average total cost is lower",
+      "trap": "lump-sum-changes-q",
+      "why": "Both produce 5. A fixed cost cannot change the quantity — it never touches MC or MR, which is the whole lesson of the last module."
+     },
+     {
+      "text": "The utility’s marginal cost is higher once the network is included",
+      "trap": "atc-vs-mc",
+      "why": "The network is a FIXED cost: it does not grow by a cent when one more thousand gallons is pumped. Marginal cost is $4 for both firms."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R7",
+  "title": "A price ceiling, on a rising marginal cost",
+  "scenario": "Thornbury Salt is the only producer of the specialist road salt the county buys. Demand is P = 24 − 2Q, in truckloads, and because the easy deposits are worked first, each extra truckload costs more than the last: MC = 2Q. There is no fixed cost. Left alone it sells 4 truckloads at $16 and clears $48. The county now caps the price at $14 a truckload.",
+  "setup": "D = 24 − 2Q · MC = 2Q (rising) · no fixed cost · ceiling at $14",
+  "market": "ceil",
+  "given": [],
+  "steps": [
+   {
+    "id": "7.1",
+    "review": "Thornbury was charging $16. Does a cap at $14 bind, and is the firm still willing to supply at it?",
+    "ap": "State whether the ceiling binds and whether the firm will still supply.",
+    "key": "Yes to both — $14 is below the $16 it was charging, and the 5th truckload still costs only $10 to cut",
+    "keyWhy": "A ceiling does something only if it sits BELOW the price the firm had chosen, and $14 is $2 below $16. Willingness is the second question, and with a RISING marginal cost it is a real one: the 5th truckload costs $10 to cut, comfortably under the cap, so the firm is glad to sell it. Somewhere further out that stops being true, and finding where is the heart of this problem.",
+    "reveal": "ceiling",
+    "wrong": [
+     {
+      "text": "No — a ceiling above marginal cost never binds, since the firm would charge that much anyway",
+      "trap": "ceiling-via-mc",
+      "why": "What a cap has to beat is the price the firm CHOSE, $16, not its marginal cost. A cap anywhere below $16 changes what the firm can do."
+     },
+     {
+      "text": "It binds, but Thornbury will shut down, since $14 is below the $16 it was charging and no firm operates for less than it used to earn",
+      "trap": "figure-swap",
+      "why": "Earning less than before is not the same as earning too little to continue. Under the cap the firm still clears $45, against $48 before."
+     },
+     {
+      "text": "It binds only past 7 truckloads, where marginal cost climbs above $14",
+      "trap": "ceiling-via-mc",
+      "why": "A cap applies to every truckload sold, at any quantity. What happens at 7 is that the firm would no longer WANT to supply — but it has already stopped before then, for a different reason."
+     }
+    ]
+   },
+   {
+    "id": "7.2",
+    "review": "Below the cap the firm can charge anything up to $14 but no more. What does its marginal revenue look like now?",
+    "ap": "Describe the monopolist’s effective marginal revenue under the ceiling.",
+    "key": "Flat at $14 for every truckload up to where demand reaches $14, and only then back to the old MR",
+    "keyWhy": "Up to that quantity the firm is a price-taker at the cap: it cannot charge more, and it has no reason to charge less, so each extra truckload brings in exactly $14. Past that point selling one more would mean dropping the price BELOW the cap on everything, and the old MR = 24 − 4Q takes over — which by then is only $4, well under the $10 that truckload costs to cut. That drop is the kink, and it is what stops the firm.",
+    "reveal": "kink",
+    "wrong": [
+     {
+      "text": "Unchanged at 24 − 4Q — a ceiling caps the price and not the revenue from one more truckload, so MR is the curve it always was",
+      "trap": "price-equals-mr",
+      "why": "MR = 24 − 4Q is built on the firm being free to lower its price as it sells more. Inside the cap it is lowering nothing: every truckload fetches the same $14."
+     },
+     {
+      "text": "Flat at the firm’s marginal cost, since that is what the last truckload is worth to it",
+      "trap": "ceiling-via-mc",
+      "why": "Marginal cost is what a truckload COSTS. What it brings IN under the cap is $14, and the gap between them is why the firm keeps cutting."
+     },
+     {
+      "text": "Flat at $14 for every truckload, at every quantity",
+      "trap": "ceiling-via-mc",
+      "why": "Only up to where demand reaches $14. Beyond that buyers will not pay the cap at all, so the firm is back to lowering its price to sell more."
+     }
+    ]
+   },
+   {
+    "id": "7.3",
+    "review": "The cap is $14 and demand is 24 − 2Q. How many truckloads does Thornbury cut?",
+    "ap": "Calculate the quantity sold under the ceiling.",
+    "key": "5 truckloads",
+    "keyWhy": "24 − 2Q = $14 gives Q = 5 — where the cap meets DEMAND, the last truckload buyers will take at $14. The firm cuts every one of them, because each brings in $14 against a marginal cost that has only reached $10. It stops there because the 6th would need a price below the cap.",
+    "reveal": "reg",
+    "wrong": [
+     {
+      "text": "7 truckloads",
+      "trap": "ceiling-via-mc",
+      "why": "That is where MARGINAL COST meets the cap: 2Q = $14. It is the competitive reflex — a price-TAKER facing $14 would cut until its marginal cost reached $14. This firm cannot, because buyers will only take 5 truckloads at $14, and the 6th would need a lower price."
+     },
+     {
+      "text": "4 truckloads",
+      "trap": "figure-swap",
+      "why": "That is what it cut BEFORE the cap. The cap binds, so the quantity moves — and it goes UP, to 5."
+     },
+     {
+      "text": "2.5 truckloads",
+      "trap": "price-equals-mr",
+      "why": "That comes from setting the OLD MR equal to the cap, 24 − 4Q = $14. Under the cap the firm is not working off that curve at all until it runs out of buyers."
+     }
+    ]
+   },
+   {
+    "id": "7.4",
+    "review": "Demand meets MC at 6 truckloads, which is the efficient quantity. What deadweight loss is left under the cap?",
+    "ap": "Calculate the deadweight loss remaining under the ceiling.",
+    "key": "$2",
+    "keyWhy": "½ × (6 − 5) × ($14 − $10) = $2. The cap cut the loss sharply — it was $8 before, from ½ × (6 − 4) × ($16 − $8) — but it does not close it, because at 5 truckloads the cap is still above the $10 that truckload costs, and the 6th is worth making and never gets made.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$4",
+      "trap": "forgot-half",
+      "why": "Base × height. The wedge from 5 to 6 truckloads is a triangle, so it is half of that."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the deadweight loss BEFORE the cap, when the firm cut only 4 truckloads. Capping the price cut it to $2."
+     },
+     {
+      "text": "$0",
+      "trap": "ceiling-via-mc",
+      "why": "Zero would need the cap set where demand meets marginal cost, $12, which would take the quantity out to 6. At $14 the market still stops a truckload short."
+     }
+    ]
+   },
+   {
+    "id": "7.5",
+    "review": "Revenue is $14 × 5. With MC = 2Q the cost of 5 truckloads is the area under that ray, ½ × 10 × 5. What is the profit?",
+    "ap": "Calculate the firm’s profit under the ceiling.",
+    "key": "$45",
+    "keyWhy": "$70 − $25 = $45, against $48 before the cap. With a rising MC the cost of a run is the AREA under the ray, not the last truckload’s cost times the number of them — that would be $50, and would overstate what the salt cost by $25.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$20",
+      "trap": "atc-vs-mc",
+      "why": "That uses the LAST truckload’s marginal cost, $10, as though every truckload cost that much. The earlier ones cost less — the first barely anything — so the real cost of the run is the area under the ray, $25."
+     },
+     {
+      "text": "$70",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $14 × 5, with nothing taken off for what the salt cost to cut."
+     },
+     {
+      "text": "$48",
+      "trap": "figure-swap",
+      "why": "That is the profit BEFORE the cap, at 4 truckloads and $16. Under the cap it is $45."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R8",
+  "title": "A subsidy, then a tax, on every batch",
+  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost to speak of — so here ATC and MC are the same $4. Left alone it sells 5 batches at $14. A health agency now tries two per-batch policies in turn: first a subsidy of $2 on every batch sold, then — a year later — a tax of $2 on every batch instead.",
+  "setup": "D = 24 − 2Q · MC = $4 · no fixed cost, so ATC = MC = $4 · per-batch subsidy $2, then per-batch tax $2",
+  "market": "ord",
+  "given": [],
+  "steps": [
+   {
+    "id": "8.1",
+    "review": "A $2 subsidy on each batch lowers the cost of making one more to $2. Where does MR = MC land now?",
+    "ap": "Calculate the quantity and price under the per-batch subsidy.",
+    "key": "Q = 5.5 at P = $13",
+    "keyWhy": "24 − 4Q = $2 gives Q = 5.5, and demand reads 24 − 2(5.5) = $13. A payment on every batch is a change in MARGINAL cost, so it moves where MR meets MC — more batches, at a lower price.",
+    "reveal": "shift",
+    "wrong": [
+     {
+      "text": "Q = 5 at P = $14",
+      "trap": "lump-sum-changes-q",
+      "why": "Unchanged is what a LUMP-SUM payment would give. This one is paid per batch, so it lowers MC and moves the quantity out to 5.5."
+     },
+     {
+      "text": "Q = 5.5 at P = $15",
+      "trap": "figure-swap",
+      "why": "The quantity is right and the price is not. Selling MORE means moving DOWN the demand curve: at 5.5 batches buyers pay $13, less than the $14 before."
+     },
+     {
+      "text": "Q = 4.5 at P = $15",
+      "trap": "figure-swap",
+      "why": "Those are the figures for the TAX, which pushes marginal cost the other way. A subsidy lowers it to $2 and pushes output out."
+     }
+    ]
+   },
+   {
+    "id": "8.2",
+    "review": "The subsidy ends and a $2 tax on each batch replaces it, so the cost of one more is $6. Where does MR = MC land?",
+    "ap": "Calculate the quantity and price under the per-batch tax.",
+    "key": "Q = 4.5 at P = $15",
+    "keyWhy": "24 − 4Q = $6 gives Q = 4.5, and demand reads $15. The mirror image of the subsidy: marginal cost up by $2, output in, price up.",
+    "reveal": "shift",
+    "wrong": [
+     {
+      "text": "Q = 4.5 at P = $13",
+      "trap": "figure-swap",
+      "why": "The quantity is right. The price is read UP to demand at 4.5, which is $15 — the firm does not hand buyers the tax, it moves along the demand curve."
+     },
+     {
+      "text": "Q = 5 at P = $16",
+      "trap": "lump-sum-changes-q",
+      "why": "That holds the quantity still and adds the tax to the price, which is what a firm would do if it could. It cannot: a higher price means fewer batches, and the two move together along demand."
+     },
+     {
+      "text": "Q = 5.5 at P = $13",
+      "trap": "figure-swap",
+      "why": "Those are the SUBSIDY figures. A tax pushes marginal cost up to $6, not down."
+     }
+    ]
+   },
+   {
+    "id": "8.3",
+    "review": "Put the three side by side: 5.5 batches at $13 with the subsidy, 5 at $14 with nothing, 4.5 at $15 with the tax. What is the pattern?",
+    "ap": "State the pattern a per-unit policy follows.",
+    "key": "Anything that moves marginal cost moves the quantity the other way and the price the same way",
+    "keyWhy": "Marginal cost $2, $4, $6 gives quantity 5.5, 5, 4.5 and price $13, $14, $15. Lower the cost of one more batch and the firm makes more and charges less; raise it and it makes fewer and charges more. The size of the move is what the per-unit policy sets.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "The price always moves by the full amount of the tax or subsidy",
+      "trap": "figure-swap",
+      "why": "The tax is $2 and the price moved $1; the subsidy is $2 and the price moved $1. A monopolist passes on only part of it, because moving the price means moving along demand."
+     },
+     {
+      "text": "Quantity and price always move in the same direction",
+      "trap": "figure-swap",
+      "why": "They move OPPOSITE ways here, because the firm is sliding along one unmoved demand curve: 5.5 at $13, 5 at $14, 4.5 at $15."
+     },
+     {
+      "text": "Only the tax changes anything; a per-batch subsidy is simply kept by the firm as extra profit on the same number of batches",
+      "trap": "lump-sum-changes-q",
+      "why": "A PER-BATCH subsidy lowers the cost of making one more, so it changes what the firm wants to make: 5.5 batches instead of 5. A lump-sum payment is the one that would simply be kept."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R9",
+  "title": "A lump-sum tax",
+  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost to speak of — so here ATC and MC are the same $4. Left alone it sells 5 batches at $14 and clears $50. A health agency now charges a flat license fee of $20 a year, owed whether Larkfield makes one batch or a thousand.",
+  "setup": "D = 24 − 2Q · MC = $4 · no fixed cost, so ATC = MC = $4 · lump-sum fee $20",
+  "market": "ord20",
+  "given": [],
+  "steps": [
+   {
+    "id": "9.1",
+    "review": "The fee is the same whatever Larkfield produces. What happens to the quantity and the price?",
+    "ap": "State the effect of the lump-sum fee on quantity and price.",
+    "key": "Neither moves: still Q = 5 at P = $14",
+    "keyWhy": "The fee is owed before a single batch is made and does not grow by a cent when one more is, so marginal cost is still $4 and MR is still 24 − 4Q. The rule MR = MC is untouched, so the answer to it is untouched: 5 batches at $14, exactly as before.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 4.5 at P = $15",
+      "trap": "lump-sum-changes-q",
+      "why": "Those are the figures for a PER-BATCH tax, which raises the cost of making one more and so moves the intersection. A flat fee leaves MC at $4."
+     },
+     {
+      "text": "The quantity holds at 5 but the price rises to $18 as the fee is passed on",
+      "trap": "lump-sum-changes-q",
+      "why": "Price and quantity sit together on the demand curve: at 5 batches buyers pay $14 and nothing else. To charge more the firm would have to sell fewer, and it has no reason to."
+     },
+     {
+      "text": "Both fall, since the firm cuts back to cover the fee",
+      "trap": "lump-sum-changes-q",
+      "why": "Cutting back would lower revenue by more than it lowers cost — the firm was already at its best point, and the fee has not changed which point that is."
+     }
+    ]
+   },
+   {
+    "id": "9.2",
+    "review": "Profit was $50. What is it now?",
+    "ap": "Calculate the profit after the lump-sum fee.",
+    "key": "$30",
+    "keyWhy": "$50 − $20 = $30. Everything the firm DOES is unchanged; only what is left at the end of it moves, and it moves by exactly the size of the fee.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "lump-sum-changes-q",
+      "why": "Unchanged behavior does not mean unchanged profit. The $20 is money going out, so the bottom line falls to $30."
+     },
+     {
+      "text": "$46",
+      "trap": "figure-swap",
+      "why": "That takes off the fee per batch, $20 ÷ 5 = $4. The firm owes the whole $20, not a share of it."
+     },
+     {
+      "text": "$29.50",
+      "trap": "lump-sum-changes-q",
+      "why": "That works from the per-batch tax’s quantity. Under a flat fee the firm still makes 5 batches, so it still clears $50 before the fee."
+     }
+    ]
+   },
+   {
+    "id": "9.3",
+    "review": "A $20 fee changes nothing the firm does; a $2 tax on each batch changed both the quantity and the price. What separates them?",
+    "ap": "Explain why a lump-sum tax leaves quantity and price alone when a per-unit tax does not.",
+    "key": "Only the per-batch tax touches the cost of making ONE MORE, and that is the only cost the MR = MC rule looks at",
+    "keyWhy": "Marginal cost is what changes when output changes. The $2 tax adds $2 to every batch, so it IS a change in marginal cost and moves the intersection to 4.5. The $20 fee is owed whatever happens, so marginal cost stays at $4, MR = MC still gives 5, and the fee comes straight off the bottom line. A regulator who wants to change BEHAVIOR has to use the per-unit tool; one who only wants revenue can use the flat fee and leave the market alone.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "The per-batch tax is larger, so it is the one big enough to change the firm’s plans",
+      "trap": "lump-sum-changes-q",
+      "why": "The flat fee is $20 and the per-batch tax collects $2 × 4.5 = $9. The bigger one is the one that changes nothing — size is not what decides it."
+     },
+     {
+      "text": "The lump-sum fee is sunk the moment it is paid, so it cannot affect anything the firm chooses to do from that point on",
+      "trap": "lump-sum-changes-q",
+      "why": "Sunk or not, it is money out of the door, and it does affect profit. What it cannot affect is the cost of one more batch, which is the only thing MR = MC weighs."
+     },
+     {
+      "text": "The per-batch tax shifts demand left, while the flat fee does not",
+      "trap": "atc-vs-mc",
+      "why": "Neither touches demand — buyers are unchanged by both. The per-batch tax works on the firm’s MARGINAL COST, and that is enough to move the outcome."
+     }
+    ]
+   }
+  ]
+ }
+];
+
+const MARKETS = {
+ "nat": {
+  "a": 24.0,
+  "b": 2.0,
+  "mc": 4.0,
+  "fc": 32.0
+ },
+ "ord": {
+  "a": 24.0,
+  "b": 2.0,
+  "mc": 4.0,
+  "fc": 0.0
+ },
+ "ord20": {
+  "a": 24.0,
+  "b": 2.0,
+  "mc": 4.0,
+  "fc": 20.0
+ },
+ "ceil": {
+  "a": 24.0,
+  "b": 2.0,
+  "mcSlope": 2.0,
+  "fc": 0.0
+ }
+};
+
+const GEO = {
+ "R1": {
+  "q": 5.0,
+  "p": 14.0,
+  "atcQ": 10.4,
+  "profit": 18.0,
+  "cs": 25.0
+ },
+ "R2": {
+  "q": 8.0,
+  "p": 8.0,
+  "atcQ": 8.0,
+  "profit": 0.0,
+  "cs": 64.0,
+  "roots": [
+   2.0,
+   8.0
+  ]
+ },
+ "R3": {
+  "q": 10.0,
+  "p": 4.0,
+  "atcQ": 7.2,
+  "profit": -32.0,
+  "cs": 100.0
+ },
+ "R4": {
+  "points": [
+   {
+    "q": 5.0,
+    "p": 14.0,
+    "label": "$43 total"
+   },
+   {
+    "q": 8.0,
+    "p": 8.0,
+    "label": "$64 total"
+   },
+   {
+    "q": 10.0,
+    "p": 4.0,
+    "label": "$68 total"
+   }
+  ],
+  "q": 5.0,
+  "p": 14.0,
+  "wedges": [
+   {
+    "key": "dwl",
+    "q": 5.0,
+    "p": 14.0,
+    "qEff": 10.0,
+    "pEff": 4.0,
+    "dwl": 25.0
+   },
+   {
+    "key": "dwl2",
+    "q": 8.0,
+    "p": 8.0,
+    "qEff": 10.0,
+    "pEff": 4.0,
+    "dwl": 4.0
+   }
+  ]
+ },
+ "R5": {
+  "twoQ": [
+   4.0,
+   8.0
+  ]
+ },
+ "R6": {
+  "q": 5.0,
+  "p": 14.0,
+  "atcQ": 4.0,
+  "profit": 50.0
+ },
+ "R7": {
+  "ceil": 14.0,
+  "q": 5.0,
+  "p": 14.0,
+  "atcQ": 5.0,
+  "profit": 45.0,
+  "qEff": 6.0,
+  "pEff": 12.0,
+  "qu": 4.0,
+  "pu": 16.0,
+  "mrAtQ": 4.0,
+  "wedges": [
+   {
+    "key": "dwl",
+    "q": 5.0,
+    "p": 14.0,
+    "qEff": 6.0,
+    "pEff": 12.0,
+    "dwl": 2.0
+   }
+  ]
+ },
+ "R8": {
+  "q": 5.0,
+  "p": 14.0,
+  "shifts": [
+   {
+    "mc": 2.0,
+    "q": 5.5,
+    "p": 13.0,
+    "label": "subsidy"
+   },
+   {
+    "mc": 6.0,
+    "q": 4.5,
+    "p": 15.0,
+    "label": "tax"
+   }
+  ]
+ },
+ "R9": {
+  "q": 5.0,
+  "p": 14.0,
+  "atcQ": 8.0,
+  "profit": 30.0
+ }
+};
+
+const TRAPS = {
+ "atc-vs-mc": "Confused P = ATC, the fair return, with P = MC, the socially optimal rule",
+ "price-equals-mr": "Set the regulated price equal to MR, which is neither rule",
+ "profit-at-mc": "Expected the firm to make a profit under P = MC pricing",
+ "smaller-root": "Took the smaller of the two P = ATC quantities",
+ "ceiling-via-mc": "Found the ceiling quantity from marginal cost instead of from demand",
+ "lump-sum-changes-q": "Assumed every tax changes the quantity and the price",
+ "figure-swap": "Reported one of the problem’s other figures",
+ "forgot-half": "Computed a triangle as base × height, without halving it"
+};
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "The three benchmarks are secure: which rule sets which price, what each leaves the firm, and why the self-sustaining one is the one regulators reach for."
+ },
+ {
+  "min": 75,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The rules are mostly apart. Look at the slip named below, then run it again at AP Exam Difficulty."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "P = ATC and P = MC are still running together somewhere. The tally below says where."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to the three benchmarks — the firm’s own MR = MC, then P = ATC, then P = MC — before drilling again."
+ }
+];
+
+const FRAME = {"xmax": 13.2, "ymax": 26.4};
+/* ================= STATE =================
+   mode 1 = Helpful Review: the three benchmarks stay on screen, the step
+   wording scaffolds, and a wrong answer buys one retry before the explanation.
+   mode 2 = AP Exam Difficulty: no strip, exam wording, first answer counts,
+   and no gridlines.
+   Switching restarts the module, which is why the note says so. */
+let mode = 1;
+let problemOrder = [], pIdx = 0, sIdx = 0;
+let optionOrder = [];
+let answered = false, retryUsed = false, scoredThisStep = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perProblem = {};
+let revealed = {};
+
+const MODE_NOTE = {
+  1: 'The three benchmarks stay on screen, the steps walk you through, and a wrong answer buys one more try.',
+  2: 'No reminders, no gridlines, exam wording, and the first answer counts. Switching restarts the module.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentProblem(){ return PROBLEMS[problemOrder[pIdx]]; }
+function currentStep(){ return currentProblem().steps[sIdx]; }
+function promptText(st){ return mode === 1 ? st.review : st.ap; }
+function market(){ return MARKETS[currentProblem().market]; }
+function geo(){ return GEO[currentProblem().id]; }
+
+/* ================= DIAGRAM =================
+   One frame for all nine, so the pictures can be compared. Nothing is drawn
+   until the step that works it out has been answered. */
+const GW = 560, GH = 430, M = { l: 56, r: 86, t: 20, b: 66 };
+const PW = GW - M.l - M.r, PH = GH - M.t - M.b;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function money(v){
+  const r = Math.round(v * 100) / 100;
+  const s = Number.isInteger(r) ? String(r) : r.toFixed(2);
+  return r < 0 ? '-$' + s.slice(1) : '$' + s;
+}
+
+function drawGraph(){
+  const mk = market(), g = geo();
+  const svg = document.getElementById('graph');
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  const X = q => M.l + (q / FRAME.xmax) * PW;
+  const Y = p => M.t + PH - (p / FRAME.ymax) * PH;
+  const el = (name, attrs, text, parent) => {
+    const n = document.createElementNS(SVGNS, name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  };
+  const show = k => !!revealed[k];
+  const dAt = q => mk.a - mk.b * q;
+  const mcAt = q => mk.mcSlope !== undefined ? mk.mcSlope * q : mk.mc;
+  const atcAt = q => mk.mcSlope !== undefined ? (mk.mcSlope / 2) * q
+                                              : mk.mc + mk.fc / q;
+  const hasAtcCurve = mk.fc > 0 || mk.mcSlope !== undefined;
+
+  const defs = el('defs', {});
+  const clip = el('clipPath', { id: 'plotClip' }, undefined, defs);
+  el('rect', { x: M.l, y: M.t, width: PW, height: PH }, undefined, clip);
+  const CLIP = 'url(#plotClip)';
+
+  /* labels are measured after drawing and moved afterwards, so the box a
+     label reserves is the box the browser actually paints */
+  const placed = [];
+  const measure = (t, chars) => {
+    let bb = null;
+    try { bb = t.getBBox(); } catch(e) { bb = null; }
+    if(bb && bb.width) return { x: bb.x, w: bb.width, top: bb.y, h: bb.height };
+    const w = chars * 6.8, lx = +t.getAttribute('x'), a = t.getAttribute('text-anchor');
+    return { x: a === 'end' ? lx - w : (a === 'middle' ? lx - w / 2 : lx), w: w,
+             top: +t.getAttribute('y') - 11, h: 14 };
+  };
+  const clash = b => placed.some(o =>
+    !(b.x2 <= o.x1 || b.x1 >= o.x2 || b.y2 <= o.y1 || b.y1 >= o.y2));
+  const inside = b => b.y1 >= 2 && b.y2 <= GH - 2 && b.x1 >= 0 && b.x2 <= GW;
+  const claim = t => { const m = measure(t, t.textContent.length);
+                       placed.push({ x1: m.x - 2, y1: m.top - 1,
+                                     x2: m.x + m.w + 2, y2: m.top + m.h + 1 }); };
+  const label = (lx, ly, text, cls, anchor) => {
+    const t = el('text', { class: cls, x: lx, y: ly, 'text-anchor': anchor || 'start' }, text);
+    t.setAttribute('stroke', '#FFFFFF');
+    t.setAttribute('stroke-width', '3');
+    t.setAttribute('paint-order', 'stroke fill');
+    const m = measure(t, String(text).length);
+    const lift = ly - m.top;
+    const boxAt = ty => ({ x1: m.x - 2, y1: ty - lift - 1,
+                           x2: m.x + m.w + 2, y2: ty - lift + m.h + 1 });
+    let chosen = null;
+    for(let k = 0; k < 12 && chosen === null; k++){
+      const ty = ly + (k === 0 ? 0 : (k % 2 ? -1 : 1) * 15 * Math.ceil(k / 2));
+      const b = boxAt(ty);
+      if(inside(b) && !clash(b)) chosen = ty;
+    }
+    if(chosen === null) chosen = ly;
+    placed.push(boxAt(chosen));
+    t.setAttribute('y', chosen);
+    return t;
+  };
+
+  /* ---- grid (Helpful Review only), then axes ---- */
+  if(mode === 1){
+    for(let v = 2; v < FRAME.xmax; v += 2){
+      el('line', { class: 'gridline', x1: X(v), y1: M.t, x2: X(v), y2: M.t + PH });
+      claim(el('text', { class: 'tick', x: X(v), y: M.t + PH + 16,
+                         'text-anchor': 'middle' }, String(v)));
+    }
+    for(let v = 4; v < FRAME.ymax; v += 4){
+      el('line', { class: 'gridline', x1: M.l, y1: Y(v), x2: M.l + PW, y2: Y(v) });
+      claim(el('text', { class: 'tick', x: M.l - 8, y: Y(v) + 4,
+                         'text-anchor': 'end' }, '$' + v));
+    }
+  }
+  el('line', { class: 'axis', x1: M.l, y1: M.t, x2: M.l, y2: M.t + PH });
+  el('line', { class: 'axis', x1: M.l, y1: M.t + PH, x2: M.l + PW, y2: M.t + PH });
+  claim(el('text', { class: 'lab', x: M.l + PW / 2, y: GH - 6,
+                     'text-anchor': 'middle' }, 'Quantity'));
+  el('text', { class: 'lab', x: 14, y: M.t + PH / 2, 'text-anchor': 'middle',
+               transform: `rotate(-90 14 ${M.t + PH / 2})` }, 'Price / cost ($)');
+
+  /* ---- shaded regions, under the curves ---- */
+  const poly = (pts, cls) =>
+    el('polygon', { class: cls, points: pts.map(([q, v]) => X(q) + ',' + Y(v)).join(' ') });
+  /* R2 shades the stretch where demand sits above ATC: the profitable region */
+  if(show('pick') && g.roots){
+    const pts = [];
+    for(let q = g.roots[0]; q <= g.roots[1] + 1e-9; q += 0.1) pts.push([q, dAt(q)]);
+    for(let q = g.roots[1]; q >= g.roots[0] - 1e-9; q -= 0.1) pts.push([q, atcAt(q)]);
+    poly(pts, 'band');
+  }
+  if(show('cs') && g.q !== undefined)
+    poly([[0, g.p], [0, mk.a], [g.q, g.p]], 'area cs');
+  if(show('profit') && g.atcQ !== undefined && g.q !== undefined){
+    const top = Math.max(g.p, g.atcQ), bot = Math.min(g.p, g.atcQ);
+    el('rect', { class: g.p >= g.atcQ ? 'rect-profit' : 'rect-loss',
+                 x: X(0), y: Y(top), width: X(g.q) - X(0), height: Y(bot) - Y(top) });
+  }
+  (g.wedges || []).forEach(w => {
+    if(!show(w.key)) return;
+    const pts = [[w.q, w.p], [w.qEff, w.pEff], [w.q, mcAt(w.q)]];
+    poly(pts, 'area dwl');
+    poly(pts, 'area dwl hatch');
+  });
+
+  /* ---- the curves ---- */
+  el('line', { class: 'curve demand', 'clip-path': CLIP,
+               x1: X(0), y1: Y(mk.a), x2: X(mk.a / mk.b), y2: Y(0) });
+  label(X(mk.a / mk.b) + 5, Y(0) - 4, 'D', 'lab demand');
+  el('line', { class: 'curve mr', 'clip-path': CLIP,
+               x1: X(0), y1: Y(mk.a), x2: X(mk.a / (2 * mk.b)), y2: Y(0) });
+  label(X(mk.a / (2 * mk.b)) + 5, Y(0) + 14, 'MR', 'lab mr');
+  if(mk.mcSlope !== undefined){
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(0), x2: X(FRAME.xmax), y2: Y(mk.mcSlope * FRAME.xmax) });
+    const qc = Math.min(FRAME.xmax * 0.78, (FRAME.ymax * 0.9) / mk.mcSlope);
+    label(X(qc) + 7, Y(mk.mcSlope * qc) - 6, 'MC', 'lab mc');
+  } else {
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(mk.mc), x2: X(FRAME.xmax), y2: Y(mk.mc) });
+    label(X(FRAME.xmax) + 5, Y(mk.mc) + 4, hasAtcCurve ? 'MC' : 'MC = ATC', 'lab mc');
+  }
+  if(hasAtcCurve){
+    const pts = [];
+    const qStart = mk.mcSlope !== undefined ? 0.1
+                 : Math.max(mk.fc / (FRAME.ymax - mk.mc), 0.1);
+    for(let q = qStart; q <= FRAME.xmax + 1e-9; q += 0.1) pts.push([q, atcAt(q)]);
+    el('path', { class: 'curve atc', 'clip-path': CLIP,
+                 d: pts.map(([q, v], i) => (i ? 'L' : 'M') + X(q) + ' ' + Y(v)).join(' ') });
+    label(X(FRAME.xmax) + 5, Y(atcAt(FRAME.xmax)) + 4, 'ATC', 'lab atc');
+  }
+
+  /* ---- marked points ---- */
+  const point = (q, v, cls, text, side) => {
+    el('line', { class: 'qline', x1: X(q), y1: M.t + PH, x2: X(q), y2: Y(v) });
+    el('circle', { class: cls, cx: X(q), cy: Y(v), r: 5 });
+    if(text) label(X(q) + (side === 'end' ? -8 : 8), Y(v) - 8, text, 'flag', side);
+  };
+  /* ONE point, drawn once. The line through it says who chose the price:
+     solid when the firm did, dashed when a regulator did. */
+  const regulated = show('reg') || show('optimal');
+  if((show('point') || regulated) && g.q !== undefined){
+    el('line', { class: regulated ? 'regline' : 'priceline',
+                 x1: X(0), y1: Y(g.p), x2: X(g.q), y2: Y(g.p) });
+    point(g.q, g.p, show('optimal') ? 'marker comp' : 'marker',
+          'Q = ' + g.q + ' at ' + money(g.p));
+  }
+  if(show('atc') && g.atcQ !== undefined){
+    el('line', { class: 'atcline', x1: X(0), y1: Y(g.atcQ), x2: X(g.q), y2: Y(g.atcQ) });
+    el('circle', { class: 'marker atc', cx: X(g.q), cy: Y(g.atcQ), r: 5 });
+    label(X(0) + 6, Y(g.atcQ) + (g.atcQ < g.p ? 15 : -7), 'ATC ' + money(g.atcQ), 'lab atc');
+  }
+  if(show('profit') && g.atcQ !== undefined){
+    const tall = Math.abs(Y(g.atcQ) - Y(g.p)) >= 24;
+    label(X(g.q / 2), tall ? Y((g.p + g.atcQ) / 2) + 4 : Y(Math.min(g.p, g.atcQ)) + 17,
+          (g.profit >= 0 ? 'Profit ' : 'Loss ') + money(Math.abs(g.profit)),
+          'flag ' + (g.profit >= 0 ? 'profit' : 'loss'), 'middle');
+  }
+  if(show('roots') && g.roots){
+    g.roots.forEach(q => {
+      el('circle', { class: 'marker root', cx: X(q), cy: Y(dAt(q)), r: 6 });
+      label(X(q), Y(dAt(q)) - 12, 'Q = ' + q, 'lab atc', 'middle');
+    });
+  }
+  if(show('pick') && g.roots)
+    el('circle', { class: 'marker pick', cx: X(g.q), cy: Y(g.p), r: 7 });
+  if(show('ceiling') && g.ceil !== undefined){
+    el('line', { class: 'ceilline', x1: X(0), y1: Y(g.ceil), x2: X(FRAME.xmax), y2: Y(g.ceil) });
+    label(X(FRAME.xmax) + 5, Y(g.ceil) + 4, 'cap ' + money(g.ceil), 'flag ceil');
+    if(g.qu !== undefined)
+      point(g.qu, g.pu, 'marker root', 'was ' + g.qu + ' at ' + money(g.pu), 'end');
+  }
+
+  /* ---- R7's kinked effective MR, ON TOP of the cap it follows ---- */
+  if(show('kink') && g.ceil !== undefined){
+    const drop = Math.max(0, g.mrAtQ);
+    el('polyline', { class: 'curve effmr', 'clip-path': CLIP,
+                     points: [[0, g.ceil], [g.q, g.ceil], [g.q, drop]]
+                       .map(([q, v]) => X(q) + ',' + Y(v)).join(' ') });
+    label(X(g.q / 2), Y(g.ceil) - 9, 'effective MR', 'lab mr', 'middle');
+  }
+  if(show('compare') && g.points){
+    g.points.forEach(pt => {
+      el('line', { class: 'regline', x1: X(0), y1: Y(pt.p), x2: X(pt.q), y2: Y(pt.p) });
+      point(pt.q, pt.p, 'marker', pt.label);
+    });
+  }
+  if(show('two') && g.twoQ){
+    g.twoQ.forEach(q => {
+      el('circle', { class: 'marker atc', cx: X(q), cy: Y(atcAt(q)), r: 5.5 });
+      label(X(q) + 8, Y(atcAt(q)) - 7, money(atcAt(q)) + ' at ' + q, 'lab atc');
+    });
+  }
+  if(show('shift') && g.shifts){
+    g.shifts.forEach(sh => {
+      el('line', { class: 'curve mc', 'clip-path': CLIP, 'stroke-dasharray': '5 4',
+                   x1: X(0), y1: Y(sh.mc), x2: X(FRAME.xmax), y2: Y(sh.mc) });
+      point(sh.q, sh.p, 'marker', sh.label);
+    });
+  }
+  (g.wedges || []).forEach((w, i) => {
+    if(!show(w.key)) return;
+    if(i === 0){
+      el('circle', { class: 'marker comp', cx: X(w.qEff), cy: Y(w.pEff), r: 5 });
+      label(X(w.qEff) + 8, Y(w.pEff) + 14, 'efficient ' + w.qEff, 'flag comp');
+    }
+    label(X((2 * w.q + w.qEff) / 3) + 4, Y((w.p + w.pEff + mcAt(w.q)) / 3) + 4,
+          'DWL ' + money(w.dwl), 'area-lab dwl');
+  });
+
+  ['legAtc:atcCurve', 'legReg:regLine', 'legCs:cs', 'legDwl:dwl'].forEach(pair => {
+    const [id, key] = pair.split(':');
+    const lit = key === 'atcCurve' ? hasAtcCurve
+              : key === 'regLine' ? (show('reg') || show('optimal') || show('compare') || show('ceiling'))
+              : show(key);
+    document.getElementById(id).classList.toggle('off', !lit);
+  });
+}
+
+function graphNote(){
+  const note = document.getElementById('graphNote');
+  const g = geo();
+  const bits = [];
+  if(revealed.point || revealed.reg || revealed.optimal)
+    bits.push((revealed.point ? 'the firm sells ' : 'the regulator sets ') + g.q + ' at ' + money(g.p));
+  if(revealed.atc && g.atcQ !== undefined) bits.push('ATC ' + money(g.atcQ) + ' at that quantity');
+  if(revealed.profit && g.profit !== undefined)
+    bits.push((g.profit >= 0 ? 'profit ' : 'a loss of ') + money(Math.abs(g.profit))
+              + ' as the rectangle');
+  if(revealed.cs) bits.push('consumer surplus ' + money(g.cs) + ' shaded above the price');
+  if(revealed.roots) bits.push('demand meets ATC at ' + g.roots.join(' and '));
+  if(revealed.pick) bits.push('the shaded stretch is where demand sits ABOVE ATC');
+  if(revealed.two) bits.push('ATC read at ' + g.twoQ.join(' and '));
+  if(revealed.ceiling) bits.push('the cap at ' + money(g.ceil) + ' drawn across');
+  if(revealed.kink) bits.push('effective MR flat at the cap, then dropping at ' + g.q);
+  if(revealed.shift) bits.push('MC moved, and MR = MC with it');
+  (g.wedges || []).forEach(w => {
+    if(revealed[w.key])          /* the note runs outside drawGraph, so no show() here */
+      bits.push('deadweight loss ' + money(w.dwl) + ' against the efficient ' + w.qEff);
+  });
+  if(revealed.compare) bits.push('all three regulated outcomes on one demand curve');
+  note.textContent = bits.length ? bits.join(' · ') + '.'
+    : 'Demand, marginal revenue and the cost curves are given. Everything else is drawn in as you work it out.';
+  note.classList.toggle('waiting', !bits.length);
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  /* ORDER is a list of groups: a group with `shuffle` reorders freely, a
+     group with `fixed` holds its place. Problem 4 weighs up the three
+     outcomes before it, so it cannot float; the rest of the first block can. */
+  problemOrder = [];
+  ORDER.forEach(grp => {
+    const ids = grp.shuffle || [grp.fixed];
+    const idx = ids.map(id => PROBLEMS.findIndex(p => p.id === id));
+    const take = grp.shuffle ? shuffledIndices(idx.length).map(i => idx[i]) : idx;
+    take.forEach(i => problemOrder.push(i));
+  });
+  pIdx = 0;
+  score = { correct: 0, total: 0 };
+  trapCounts = {};
+  perProblem = {};
+  PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainGrid').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadProblem();
+}
+
+function loadProblem(){
+  sIdx = 0;
+  revealed = {};
+  const p = currentProblem();
+  (p.given || []).forEach(k => revealed[k] = true);
+  document.getElementById('bizName').textContent = p.title;
+  document.getElementById('blurbText').textContent = p.scenario;
+  document.getElementById('setupText').textContent = p.setup;
+  document.getElementById('problemCount').textContent =
+    `Problem ${pIdx + 1} of ${PROBLEMS.length}`;
+  loadStep();
+}
+
+function loadStep(){
+  answered = false; retryUsed = false; scoredThisStep = false;
+  const p = currentProblem(), st = currentStep();
+  document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('promptText').textContent = promptText(st);
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  const lastStep = sIdx === p.steps.length - 1;
+  const lastProblem = pIdx === PROBLEMS.length - 1;
+  nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
+  document.getElementById('reshuffleBtn').disabled = false;
+
+  optionOrder = shuffledIndices(4);
+  renderOptions();
+  drawGraph();
+  graphNote();
+}
+
+function renderOptions(){
+  const st = currentStep();
+  const all = [st.key, ...st.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[idx];
+    btn.addEventListener('click', () => handleAnswer(idx, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const before = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === before && ++guard < 20);
+  renderOptions();
+}
+
+/* a piece cannot be drawn without the pieces it stands on */
+function revealWith(key){
+  revealed[key] = true;
+  if(key === 'atc' || key === 'cs') revealed.point = revealed.point || revealed.reg || revealed.optimal;
+  if(key === 'profit'){ revealed.atc = true; revealed.point = revealed.point || revealed.reg; }
+  if(key === 'reg') revealed.atc = true;   /* the price against ATC IS the profit */
+  if(key === 'pick') revealed.roots = true;
+  if(key === 'kink') revealed.ceiling = true;
+  if(key === 'dwl' || key === 'dwl2')
+    revealed.point = revealed.point || revealed.reg || revealed.ceiling;
+}
+
+function handleAnswer(idx, btn){
+  if(answered) return;
+  const p = currentProblem(), st = currentStep();
+  const right = idx === 0;
+
+  if(!right){
+    const w = st.wrong[idx - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+
+  if(!right && mode === 1 && !retryUsed){
+    retryUsed = true;
+    if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+    btn.classList.add('incorrect', 'spent');
+    btn.disabled = true;
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    document.getElementById('trapTag').textContent = '';
+    const v = document.getElementById('feedbackVerdict');
+    v.textContent = 'Not that one — you have one more try.';
+    v.className = 'feedback-verdict retry';
+    document.getElementById('feedbackExplain').textContent =
+      'That answer is already counted, so this try is for the understanding rather than the score. '
+      + 'Look again at which rule the question is asking you to apply, and to which curve.';
+    return;
+  }
+
+  answered = true;
+  if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+  if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[idx - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  if(st.reveal) revealWith(st.reveal);
+  drawGraph();
+  graphNote();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = currentProblem();
+  if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
+  else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
+  else showResults();
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainGrid').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const body = document.getElementById('trapBody');
+  body.innerHTML = '';
+  if(!entries.length){
+    body.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the module, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>
