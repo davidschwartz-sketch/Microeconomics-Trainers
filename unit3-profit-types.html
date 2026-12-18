@@ -221,6 +221,20 @@
     background:none;border:none;color:var(--ink-soft);font-size:13px;
     text-decoration:underline;cursor:pointer;
   }
+
+  /* --- Back a step ------------------------------------------------- */
+  #backBtn{
+    background:var(--surface); color:var(--ink-soft);
+    border:1px solid var(--border); border-radius:10px;
+    padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;
+    font-family:inherit; margin-right:auto;
+  }
+  #backBtn:hover:not(:disabled){border-color:var(--accent); color:var(--ink);}
+  #backBtn:disabled{opacity:.45; cursor:default;}
+  #backNote{
+    margin:10px 0 0; font-size:13px; font-style:italic; color:var(--ink-soft);
+  }
+  #backNote:empty{margin:0;}
 </style>
 </head>
 <body>
@@ -1900,5 +1914,114 @@ applyDifficulty();
 
 init();
 </script>
+
+<script>
+/* ===================== Back a step =====================================
+   A step is scored the first time it settles and never again. Going back
+   re-displays what was answered, with the options locked: it shows you where
+   you went wrong, it does not let you earn the mark a second time.
+
+   The restore works by snapshot. When a step settles -- which is exactly when
+   the Next button becomes available -- the rendered options, feedback and
+   diagram are stored, and coming back puts them back. Buttons rebuilt from
+   stored markup have no click handlers, so a revisited step cannot be
+   answered at all; the guard in handleAnswer is a second lock behind that.
+   ====================================================================== */
+(function(){
+  if(typeof loadStep !== 'function' || typeof handleAnswer !== 'function') return;
+  var $ = function(id){ return document.getElementById(id); };
+  var PANES = ['optionsWrap', 'feedback', 'graphWrap', 'graphPanel', 'graphNote', 'tableWrap'];
+  var NOTE = 'Looking back at a step you have already answered \u2014 the score for it is settled.';
+  var seen = Object.create(null);
+
+  function probId(){
+    try { var p = currentProblem(); return (p && (p.id || p.title)) || 'p'; }
+    catch(e){ return 'p'; }
+  }
+  function key(){ return probId() + '|' + sIndex; }
+
+  function snapshot(){
+    var s = {};
+    PANES.forEach(function(id){
+      var el = $(id);
+      if(el) s[id] = { html: el.innerHTML, cls: el.className };
+    });
+    return s;
+  }
+  function apply(s){
+    PANES.forEach(function(id){
+      var el = $(id);
+      if(el && s[id]){ el.innerHTML = s[id].html; el.className = s[id].cls; }
+    });
+    var opts = $('optionsWrap');
+    if(opts) [].forEach.call(opts.querySelectorAll('button'), function(b){ b.disabled = true; });
+    if($('nextBtn')) $('nextBtn').disabled = false;
+    if($('reshuffleBtn')) $('reshuffleBtn').disabled = true;
+  }
+
+  /* --- the controls ---------------------------------------------------- */
+  var next = $('nextBtn');
+  if(!next || !next.parentNode) return;
+  var bar = next.parentNode;
+  var back = document.createElement('button');
+  back.type = 'button'; back.id = 'backBtn';
+  back.innerHTML = '&larr; Back a step';
+  bar.insertBefore(back, bar.firstChild);
+  var note = document.createElement('p');
+  note.id = 'backNote';
+  bar.parentNode.insertBefore(note, bar);
+
+  /* --- scoring happens once per step, ever ----------------------------- */
+  var _handle = handleAnswer;
+  handleAnswer = function(){
+    if(seen[key()]) return;                     /* settled: never scored twice */
+    var out = _handle.apply(this, arguments);
+    var nb = $('nextBtn');
+    if(nb && !nb.disabled && !seen[key()]) seen[key()] = snapshot();
+    return out;
+  };
+
+  /* --- a revisited step comes back exactly as it was -------------------- */
+  var _load = loadStep;
+  loadStep = function(){
+    var out = _load.apply(this, arguments);
+    var k = key();
+    if(seen[k]){ apply(seen[k]); note.textContent = NOTE; }
+    else { note.textContent = ''; }
+    back.disabled = (pIndex === 0 && sIndex === 0);
+    return out;
+  };
+
+  back.addEventListener('click', function(){
+    if(sIndex > 0){ sIndex = sIndex - 1; loadStep(); }
+    else if(pIndex > 0){
+      pIndex = pIndex - 1;
+      if(typeof loadProblem === 'function') loadProblem();
+      var p = currentProblem();
+      sIndex = (p && p.steps ? p.steps.length : 1) - 1;
+      loadStep();
+    }
+  });
+
+  /* A restart -- a reshuffle, a mode switch, "start again" -- deals a fresh
+     run, and the record of what has been answered has to go with it. Without
+     this a second run restores the first run's answers onto it, locking steps
+     that have not been attempted. */
+  ['init', 'startRun', 'applyMode', 'applyDifficulty'].forEach(function(fn){
+    if(typeof window[fn] === 'function'){
+      var orig = window[fn];
+      window[fn] = function(){ seen = Object.create(null); return orig.apply(this, arguments); };
+    } else if(typeof eval('typeof ' + fn) === 'function'){
+      /* declared with `function f(){}` inside a script: reassignable by name */
+      eval(fn + ' = (function(o){ return function(){ seen = Object.create(null); ' +
+           'return o.apply(this, arguments); }; })(' + fn + ')');
+    }
+  });
+
+  /* the first step of the run has nowhere to go back to */
+  back.disabled = true;
+})();
+</script>
+
 </body>
 </html>

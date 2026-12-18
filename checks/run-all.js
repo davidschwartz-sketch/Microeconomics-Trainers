@@ -16,6 +16,7 @@ const steps = [
   ...(fast ? [] : [
     ['runtime   (all trainers)', 'check-runtime.js', here],
     ['hub       (index.html)', 'check-hub.js', here],
+    ['back      (every trainer with one)', 'check-back.js', here],
     ['module    monopoly: demand to profit', 'modules/check-mono.js', here],
     ['module    monopoly welfare', 'modules/check-welf.js', here],
     ['module    which curves move', 'modules/check-cm.js', here],
