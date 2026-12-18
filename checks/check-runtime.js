@@ -21,6 +21,13 @@ const PALETTE = {
   '--accent': '#D9A441', '--correct': '#2F7D4F', '--correct-soft': '#E5F2E9',
   '--incorrect': '#C23B3B', '--incorrect-soft': '#FBEAEA',
 };
+/* Three trainers are general-skills practice, not AP-topic drills, so the
+   AP(R) disclaimer does not apply to them. Everything else in this file does. */
+const GENERAL = new Set([
+  'comparative-advantage-trainer.html',
+  'marginal-analysis-trainer.html',
+  'shift-or-slide.html',
+]);
 const hex = s => (s || '').trim().toLowerCase().replace(/\s/g, '');
 const problems = [];
 let na = 0, passed = 0;
@@ -128,11 +135,17 @@ const fail = (f, m) => problems.push({ f, m });
     const text = await page.evaluate(() => document.body.innerText);
     const hasEnd = /\bscore\b|performance|you got|band/i.test(text) || /BANDS\s*=/.test(src);
     if (hasEnd) {
+      /* Collapse whitespace first. The phrase wraps across a source line in
+         several trainers ("not an\n    AP score prediction"), and testing the
+         raw source reported two files as missing a line they already carried.
+         Matching prose in HTML means matching it the way it renders. */
+      const flat = src.replace(/\s+/g, ' ');
       /* the trademark is written three ways across the library: the literal
          character, and both HTML entity forms. All three are the disclaimer. */
-      if (!/AP\u00ae|AP&reg;|AP&#174;/.test(src)) fail(f, 'no AP\u00ae trademark disclaimer');
-      /* and the practice-feedback line is worded differently by era */
-      if (!/not an AP score/i.test(src)) fail(f, 'missing the "not an AP score prediction" line');
+      if (!GENERAL.has(f) && !/AP\u00ae|AP&reg;|AP&#174;/.test(flat))
+        fail(f, 'no AP\u00ae trademark disclaimer');
+      if (!GENERAL.has(f) && !/not an AP score/i.test(flat))
+        fail(f, 'missing the "not an AP score prediction" line');
     } else na++;
 
     /* ---- 7. mode toggle wording (feature-detected) ---- */
@@ -173,6 +186,14 @@ const fail = (f, m) => problems.push({ f, m });
           let b; try { b = el.getBoundingClientRect(); } catch (e) { continue; }
           if (!b.width && !b.height) continue;
           if (!visible(el)) continue;
+          /* An element under a clip-path cannot paint outside it, whatever its
+             own geometry says -- these pages deliberately run a curve well past
+             the plot box and let the clip trim it. getBoundingClientRect()
+             reports the untrimmed bounds, so measuring one of these reports a
+             283px overhang for a line that renders exactly to the panel edge.
+             Whether the clip region itself is right is the module checkers'
+             job; it is not something this box can answer. */
+          if (el.getAttribute('clip-path') || getComputedStyle(el).clipPath !== 'none') continue;
           const pad = 2;
           if (b.left < host.left - pad || b.top < host.top - pad ||
               b.right > host.right + pad || b.bottom > host.bottom + pad)
