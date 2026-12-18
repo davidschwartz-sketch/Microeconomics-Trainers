@@ -397,26 +397,35 @@ process.on('unhandledRejection', e => {
     });
     if (r.err) fail(r.err);
     else {
+      /* The unregulated result is worked out before any regulation is
+         introduced, and the no-fixed-cost firm (R6) comes before the one
+         carrying a fixed cost (R1). Everything after that may shuffle, except
+         R4, which weighs up the three outcomes before it. */
       const pos = run => Object.fromEntries(run.map((id, i) => [id, i]));
       r.runs.forEach(run => {
         const at = pos(run);
-        ['R1', 'R2', 'R3', 'R5'].forEach(id => {
+        if (run[0] !== 'R6') fail(`a run opened with ${run[0]}, not the unregulated no-fixed-cost firm`);
+        if (run[1] !== 'R1') fail(`${run[1]} came second; the fixed-cost unregulated firm must`);
+        ['R2', 'R3', 'R5'].forEach(id => {
+          if (!(at.R1 < at[id])) fail(`${id} came before R1, the benchmark it is measured against`);
+        });
+        ['R1', 'R2', 'R3'].forEach(id => {
           if (!(at[id] < at.R4)) fail(`${id} came after R4, which weighs it up`);
         });
-        if (!(at.R4 < at.R6)) fail('the second half opened before the first was closed');
         ['R7', 'R8', 'R9'].forEach(id => {
           if (!(at.R6 < at[id])) fail(`${id} came before R6, which introduces its firm`);
         });
       });
-      const firsts = new Set(r.runs.map(run => run[0]));
+      const mid = new Set(r.runs.map(run => run[2]));
       const lasts = new Set(r.runs.map(run => run[run.length - 1]));
-      if (firsts.size < 3) fail(`over 16 deals only ${firsts.size} problems opened a run`);
+      if (mid.size < 2) fail(`over 16 deals the shuffling block always opened with the same problem`);
       if (lasts.size < 2) fail(`over 16 deals only ${lasts.size} problems closed a run`);
-      [...firsts].forEach(id => {
-        if (!['R1', 'R2', 'R3', 'R5'].includes(id)) fail(`${id} opened a run and should not`);
+      [...mid].forEach(id => {
+        if (!['R2', 'R3', 'R5'].includes(id)) fail(`${id} opened the shuffling block and should not`);
       });
-      okIfClean(`${firsts.size} different problems opened a run and ${lasts.size} closed one, `
-              + `with R4 always after the three it compares and R6 always before its own half`);
+      okIfClean(`R6 then R1 every time, then ${mid.size} different problems opening the `
+              + `shuffling block and ${lasts.size} closing a run, with R4 always after the three `
+              + `it compares`);
     }
   }
 
@@ -602,6 +611,113 @@ process.on('unhandledRejection', e => {
         }
     }
     okIfClean('every curve clipped to the plot box, and no label off the edge or overlapping');
+  }
+
+  /* ----------------------------------------------------------------- 16 */
+  sect(16, 'a staged reveal shows one piece per step, not the whole list');
+  {
+    /* Section 7 watches single-value reveals and passed happily while a step
+       that revealed a LIST -- two ATC readings, a subsidy and a tax -- drew
+       every element of it at once, handing the student the next step's answer.
+       This counts what is actually on the panel after each step and holds it
+       to the stage that step declares. */
+    const page16 = await open();
+    const r = await page16.evaluate(() => {
+      const out = [];
+      PROBLEMS.forEach((pr, idx) => {
+        const g = GEO[pr.id];
+        const listKey = ['twoQ', 'shifts', 'points'].find(k => Array.isArray(g && g[k]) && g[k].length > 1);
+        if (!listKey) return;
+        const base = listKey === 'twoQ' ? 'two' : listKey === 'shifts' ? 'shift' : 'compare';
+        problemOrder = [idx]; cur = 0; revealed = {};
+        (pr.given || []).forEach(k => revealed[k] = true);
+        pr.steps.forEach(st => {
+          if (st.reveal) revealed[st.reveal] = true;
+          drawGraph();
+          const drawn = listKey === 'twoQ'
+            ? document.querySelectorAll('svg .marker.atc').length
+            : listKey === 'shifts'
+            ? document.querySelectorAll('svg line.curve.mc[stroke-dasharray]').length
+            : document.querySelectorAll('svg line.regline').length;
+          const m = /^(.+):(\d+)$/.exec(st.reveal || '');
+          const want = m && m[1] === base ? +m[2]
+                     : st.reveal === base ? g[listKey].length : null;
+          out.push({ id: pr.id, step: st.id, reveal: st.reveal, drawn, want,
+                     total: g[listKey].length, base });
+        });
+      });
+      return out;
+    });
+    if (!r.length) fail('no problem has a list-valued reveal, so this guard tested nothing');
+    let staged = 0;
+    r.forEach(row => {
+      if (row.want === null) return;                 /* a step that reveals something else */
+      staged++;
+      if (row.drawn !== row.want)
+        fail(`${row.id} ${row.step} reveals ${row.reveal} but ${row.drawn} of ${row.total} `
+           + `pieces are on the panel, not ${row.want}`);
+      if (row.want < row.total && row.drawn === row.total)
+        fail(`${row.id} ${row.step} shows the whole list, giving away a later step`);
+    });
+    if (!staged) fail('every list reveal is unstaged, so nothing here was checked');
+    okIfClean(`${staged} staged reveal(s) across ${new Set(r.map(x => x.id)).size} problems, `
+            + `each showing exactly the pieces its own step has earned`);
+    await page16.close();
+  }
+
+  /* ----------------------------------------------------------------- 17 */
+  sect(17, 'going back shows the step but cannot move the score');
+  {
+    /* The back button exists so a student can see where they went wrong. It
+       must not be a way to earn the mark a second time, so this answers a step
+       wrong, steps forward, comes back, and then tries every way there is to
+       re-answer it -- including re-enabling the buttons and calling the
+       handler directly. The score has to sit still through all of it. */
+    for (const modeName of ['Helpful Review', 'AP Exam Difficulty']) {
+      const pg = await open();
+      await pg.evaluate(m => {
+        const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === m);
+        if (b) b.click();
+      }, modeName);
+      await pg.waitForTimeout(160);
+      const badge = () => pg.evaluate(() => document.getElementById('scoreBadge').textContent.trim());
+      const wrong = () => pg.evaluate(() => {
+        const bs = [...document.querySelectorAll('#optionsWrap button')].filter(b => !b.disabled);
+        const w = bs.find(b => b.textContent.trim() !== currentStep().key);
+        if (w) w.click();
+      });
+      await wrong(); await pg.waitForTimeout(90);
+      await wrong(); await pg.waitForTimeout(140);
+      const settled = await badge();
+      await pg.click('#nextBtn'); await pg.waitForTimeout(160);
+      await pg.click('#backBtn'); await pg.waitForTimeout(160);
+      const back = await pg.evaluate(() => ({
+        score: document.getElementById('scoreBadge').textContent.trim(),
+        locked: [...document.querySelectorAll('#optionsWrap button')].every(b => b.disabled),
+        note: document.getElementById('revisitNote').textContent.trim(),
+        shown: document.getElementById('feedback').classList.contains('show'),
+      }));
+      if (!back.locked) fail(`${modeName}: a revisited step left its options clickable`);
+      if (!back.shown) fail(`${modeName}: a revisited step does not show what was answered`);
+      if (!back.note) fail(`${modeName}: nothing on screen says the step is already settled`);
+      if (back.score !== settled) fail(`${modeName}: the score moved just by going back`);
+      await pg.evaluate(() => {
+        document.querySelectorAll('#optionsWrap button').forEach(b => { b.disabled = false; b.click(); });
+        handleAnswer(0, document.querySelector('#optionsWrap button'));
+      });
+      await pg.waitForTimeout(160);
+      const after = await badge();
+      if (after !== settled)
+        fail(`${modeName}: forcing the right answer on a revisited step moved the score `
+           + `from ${settled} to ${after}`);
+      await pg.close();
+    }
+    const fresh = await open();   /* `page` has been driven for 16 sections by now */
+    const first = await fresh.evaluate(() => document.getElementById('backBtn').disabled);
+    if (!first) fail('Back is live on the very first step, where there is nowhere to go');
+    await fresh.close();
+    okIfClean('a revisited step is locked and labelled, and the score holds in both modes '
+            + 'even when the answer is forced');
   }
 
   await page.close();

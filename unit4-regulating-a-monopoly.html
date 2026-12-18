@@ -153,6 +153,14 @@
     text-transform:uppercase;color:var(--orange);margin-bottom:6px;
   }
 
+  .revisit-note{
+    margin:10px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-soft);
+    min-height:0;
+  }
+  .revisit-note:empty{margin:0;}
   .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
   .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
   .btn-primary{background:var(--ink);color:var(--surface);}
@@ -284,10 +292,12 @@
   <header>
     <div class="title-block">
       <h1>Regulating a Monopoly</h1>
-      <p>Nine problems in two halves. First a natural monopoly and the three prices a regulator
-      can set &mdash; none, the fair return, the socially optimal one &mdash; and what each costs
-      and buys. Then an ordinary monopoly under four familiar policies: a price ceiling, a
-      per-unit subsidy, a per-unit tax, and the lump-sum tax that changes nothing at all.</p>
+      <p>Nine problems. First what a monopoly does when nobody regulates it &mdash; once with no
+      fixed cost, then with a large one &mdash; because that is the benchmark every policy here is
+      measured against. Then the three prices a regulator can set for a natural monopoly: the fair
+      return, the socially optimal one, and what each costs and buys. Then four familiar policies
+      on an ordinary monopoly: a price ceiling, a per-unit subsidy, a per-unit tax, and the
+      lump-sum tax that changes nothing at all.</p>
     </div>
   </header>
 
@@ -337,7 +347,10 @@
         <div class="feedback-verdict" id="feedbackVerdict"></div>
         <div class="feedback-explain" id="feedbackExplain"></div>
       </div>
+      <p class="revisit-note" id="revisitNote"></p>
+
       <div class="controls">
+        <button class="btn btn-ghost" id="backBtn" type="button">&larr; Back a step</button>
         <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
         <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
       </div>
@@ -390,7 +403,7 @@
 </div>
 
 <script>
-const ORDER = [{"shuffle": ["R1", "R2", "R3", "R5"]}, {"fixed": "R4"}, {"fixed": "R6"}, {"shuffle": ["R7", "R8", "R9"]}];
+const ORDER = [{"fixed": "R6"}, {"fixed": "R1"}, {"shuffle": ["R2", "R3", "R5"]}, {"fixed": "R4"}, {"shuffle": ["R7", "R8", "R9"]}];
 
 const PINNED_TAIL = [];
 
@@ -474,7 +487,7 @@ const PROBLEMS = [
      {
       "text": "$0",
       "trap": "atc-vs-mc",
-      "why": "Zero profit is the FAIR-RETURN outcome, where a regulator pushes the price down onto ATC. Nobody has done that yet; left alone the firm clears $18."
+      "why": "Zero profit is the FAIR-RETURN outcome, where a regulator pushes the price down onto ATC. Nobody has done that yet; left alone the firm earns a profit of $18."
      }
     ]
    },
@@ -643,7 +656,7 @@ const PROBLEMS = [
  {
   "id": "R3",
   "title": "Socially optimal: P = MC",
-  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. A second regulator argues for the efficiency benchmark instead: price should equal MARGINAL cost, so that the last thousand gallons pumped is worth exactly what it costs.",
+  "scenario": "Keystone Water is the only water utility in the valley: the pipe network costs $32 a day to keep up whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons, so average total cost is ATC = 4 + 32/Q. A regulator argues for the efficiency benchmark instead: price should equal MARGINAL cost, so that the last thousand gallons pumped is worth exactly what it costs.",
   "setup": "D = 24 − 2Q · MC = $4 · FC = $32 · ATC = 4 + 32/Q · the rule: P = MC",
   "market": "nat",
   "given": [],
@@ -870,11 +883,11 @@ const PROBLEMS = [
   "steps": [
    {
     "id": "5.1",
-    "review": "ATC = 4 + 32/Q. What does each of the two firms face, delivering 4 thousand gallons?",
+    "review": "ATC = 4 + 32/Q. What is each firm’s average total cost, delivering 4 thousand gallons?",
     "ap": "Calculate each firm’s average total cost at 4 thousand gallons.",
     "key": "$12",
     "keyWhy": "4 + 32/4 = 4 + $8 = $12. Each firm carries a whole network of its own and has only 4 thousand gallons to spread it over.",
-    "reveal": "two",
+    "reveal": "two:1",
     "wrong": [
      {
       "text": "$8",
@@ -895,11 +908,11 @@ const PROBLEMS = [
    },
    {
     "id": "5.2",
-    "review": "And one firm delivering all 8 thousand gallons?",
+    "review": "And what would the average total cost be for one firm delivering all 8 thousand gallons?",
     "ap": "Calculate a single firm’s average total cost at 8 thousand gallons.",
     "key": "$8",
     "keyWhy": "4 + 32/8 = 4 + $4 = $8. The same network, spread over twice the water, costs half as much per thousand gallons.",
-    "reveal": "two",
+    "reveal": "two:2",
     "wrong": [
      {
       "text": "$12",
@@ -924,7 +937,7 @@ const PROBLEMS = [
     "ap": "Calculate the cost of 8 thousand gallons under each arrangement, and the saving.",
     "key": "$96 for two firms against $64 for one — a saving of $32",
     "keyWhy": "Two firms: 2 × (4 × 4 + 32) = $96, or $12 a thousand gallons. One firm: 4 × 8 + 32 = $64, or $8. Same water, same marginal cost, $32 cheaper.",
-    "reveal": "two",
+    "reveal": "two:2",
     "wrong": [
      {
       "text": "$96 for two firms against $96 for one — a saving of $0",
@@ -937,9 +950,9 @@ const PROBLEMS = [
       "why": "They split the WATER evenly. They do not split the network — each one needs its own, so the $32 is paid twice."
      },
      {
-      "text": "$64 for two firms against $32 for one — a saving of $32",
-      "trap": "atc-vs-mc",
-      "why": "Those are variable costs only. Delivering 8 thousand gallons costs $4 each either way; it is the network that makes the difference."
+      "text": "$48 for two firms compared to $64 for one firm — a saving of $16",
+      "trap": "figure-swap",
+      "why": "That is what ONE of the two firms spends: 4 × 4 + 32 = $48. There are two of them, each paying for its own network, so the two-firm bill is $96 — and the saving runs the other way, $32 to the single firm."
      }
     ]
    },
@@ -983,13 +996,13 @@ const PROBLEMS = [
     "review": "MR = 24 − 4Q against MC = $4. Where does Larkfield produce, and at what price?",
     "ap": "State the unregulated monopolist’s quantity and price.",
     "key": "Q = 5 at P = $14",
-    "keyWhy": "The rule has not changed: 24 − 4Q = 4 gives Q = 5, and demand puts the price at $14. Demand and marginal cost are the same as the water utility’s, so the OUTCOME is the same — what differs is the cost structure underneath it.",
+    "keyWhy": "Set MR against MC: 24 − 4Q = 4 gives Q = 5. The price is then read UP to the DEMAND curve, not off MR: 24 − 2(5) = $14. Nobody is regulating Larkfield, so this is the firm choosing for itself, and it is the benchmark every policy later in this module is measured against.",
     "reveal": "point",
     "wrong": [
      {
       "text": "Q = 10 at P = $4",
       "trap": "atc-vs-mc",
-      "why": "That is where demand meets MC, which is what a regulator would impose. Nobody is regulating Larkfield."
+      "why": "That is where demand meets MARGINAL COST, the quantity a regulator aiming at efficiency would impose. Left alone the firm sets its own MR against MC and stops well short of it."
      },
      {
       "text": "Q = 5 at P = $4",
@@ -999,7 +1012,7 @@ const PROBLEMS = [
      {
       "text": "Q = 8 at P = $8",
       "trap": "atc-vs-mc",
-      "why": "That is the fair-return outcome for the WATER utility, which had a $32 network to cover. Larkfield has no fixed cost, and no regulator."
+      "why": "That is where demand meets AVERAGE total cost — the break-even point a regulator would impose on a firm carrying a fixed cost. Larkfield has no fixed cost and no regulator."
      }
     ]
    },
@@ -1008,13 +1021,13 @@ const PROBLEMS = [
     "review": "With no fixed cost, ATC is the same $4 as MC. What is the profit?",
     "ap": "Calculate the profit.",
     "key": "$50",
-    "keyWhy": "($14 − $4) × 5 = $50. Check it as totals: revenue is $70 and cost is 4 × 5 = $20, which leaves the same $50. With no fixed cost, ATC and MC are the same line, so the profit rectangle sits directly on marginal cost — which is not true of the water utility and is the next step.",
+    "keyWhy": "($14 − $4) × 5 = $50. Check it as totals: revenue is $70 and cost is 4 × 5 = $20, which leaves the same $50. With no fixed cost, ATC and MC are the same flat line, so the profit rectangle sits directly on marginal cost.",
     "reveal": "profit",
     "wrong": [
      {
-      "text": "$18",
+      "text": "$10",
       "trap": "figure-swap",
-      "why": "That is the WATER utility’s profit at the same quantity and price. It had a $32 network to cover first; Larkfield has nothing of the sort, so it keeps $50."
+      "why": "That is the margin on ONE batch, $14 − $4. Profit is that margin across all 5 of them, which is $50."
      },
      {
       "text": "$25",
@@ -1030,26 +1043,26 @@ const PROBLEMS = [
    },
    {
     "id": "6.3",
-    "review": "Same demand, same marginal cost, same 5 at $14 as the water utility — but $50 of profit against its $18. Why?",
-    "ap": "Explain why the profit differs from the water utility’s at the same quantity and price.",
-    "key": "The utility pays $32 for its network out of the same margin",
-    "keyWhy": "Both firms collect $70 and both pay $4 a unit to produce, so both clear ($14 − $4) × 5 = $50 before fixed costs. The utility then pays $32 for its network, leaving $18. Larkfield pays nothing, and keeps the lot. Fixed costs never touch the quantity — only what is left at the end of it.",
-    "reveal": null,
+    "review": "Demand starts at $24 when Q = 0, and Larkfield sells 5 batches at $14. What is consumer surplus?",
+    "ap": "Calculate consumer surplus at the unregulated outcome.",
+    "key": "$25",
+    "keyWhy": "½ × 5 × (24 − $14) = $25. It is the triangle between the demand curve and the price the firm charges: the first batch was worth nearly $24 to a buyer who pays $14, and that gap closes to nothing by the 5th.",
+    "reveal": "cs",
     "wrong": [
      {
-      "text": "Larkfield faces a different demand curve, so it can charge more",
+      "text": "$50",
+      "trap": "forgot-half",
+      "why": "That is base × height. Consumer surplus is a TRIANGLE, so it is half of that. (It also happens to match the profit you just worked out, which is a coincidence of these particular numbers and not a rule.)"
+     },
+     {
+      "text": "$35",
       "trap": "figure-swap",
-      "why": "The demand curve is identical, P = 24 − 2Q, and both firms charge $14. The difference is entirely on the cost side."
+      "why": "That is the triangle BELOW the price line, which is not anybody’s surplus. Consumer surplus sits ABOVE the price and under demand."
      },
      {
-      "text": "Larkfield produces more, because its average total cost is lower",
-      "trap": "lump-sum-changes-q",
-      "why": "Both produce 5. A fixed cost cannot change the quantity — it never touches MC or MR, which is the whole lesson of the last module."
-     },
-     {
-      "text": "The utility’s marginal cost is higher once the network is included",
+      "text": "$100",
       "trap": "atc-vs-mc",
-      "why": "The network is a FIXED cost: it does not grow by a cent when one more thousand gallons is pumped. Marginal cost is $4 for both firms."
+      "why": "That is what buyers would keep if the price were pushed all the way down to marginal cost and 10 batches sold. Larkfield is choosing for itself and stops at 5."
      }
     ]
    }
@@ -1058,7 +1071,7 @@ const PROBLEMS = [
  {
   "id": "R7",
   "title": "A price ceiling, on a rising marginal cost",
-  "scenario": "Thornbury Salt is the only producer of the specialist road salt the county buys. Demand is P = 24 − 2Q, in truckloads, and because the easy deposits are worked first, each extra truckload costs more than the last: MC = 2Q. There is no fixed cost. Left alone it sells 4 truckloads at $16 and clears $48. The county now caps the price at $14 a truckload.",
+  "scenario": "Thornbury Salt is the only producer of the specialist road salt the county buys. Demand is P = 24 − 2Q, in truckloads, and because the easy deposits are worked first, each extra truckload costs more than the last: MC = 2Q. There is no fixed cost. Left alone it sells 4 truckloads at $16 and earns a profit of $48. The county now caps the price at $14 a truckload.",
   "setup": "D = 24 − 2Q · MC = 2Q (rising) · no fixed cost · ceiling at $14",
   "market": "ceil",
   "given": [],
@@ -1067,8 +1080,8 @@ const PROBLEMS = [
     "id": "7.1",
     "review": "Thornbury was charging $16. Does a cap at $14 bind, and is the firm still willing to supply at it?",
     "ap": "State whether the ceiling binds and whether the firm will still supply.",
-    "key": "Yes to both — $14 is below the $16 it was charging, and the 5th truckload still costs only $10 to cut",
-    "keyWhy": "A ceiling does something only if it sits BELOW the price the firm had chosen, and $14 is $2 below $16. Willingness is the second question, and with a RISING marginal cost it is a real one: the 5th truckload costs $10 to cut, comfortably under the cap, so the firm is glad to sell it. Somewhere further out that stops being true, and finding where is the heart of this problem.",
+    "key": "Yes to both — $14 is below the $16 it was charging, and the 5th truckload still costs only $10 to produce",
+    "keyWhy": "A ceiling does something only if it sits BELOW the price the firm had chosen, and $14 is $2 below $16. Willingness is the second question, and with a RISING marginal cost it is a real one: the 5th truckload costs $10 to produce, comfortably under the cap, so the firm is glad to sell it. Somewhere further out that stops being true, and finding where is the heart of this problem.",
     "reveal": "ceiling",
     "wrong": [
      {
@@ -1079,7 +1092,7 @@ const PROBLEMS = [
      {
       "text": "It binds, but Thornbury will shut down, since $14 is below the $16 it was charging and no firm operates for less than it used to earn",
       "trap": "figure-swap",
-      "why": "Earning less than before is not the same as earning too little to continue. Under the cap the firm still clears $45, against $48 before."
+      "why": "Earning less than before is not the same as earning too little to continue. Under the cap the firm still earns a profit of $45, against $48 before."
      },
      {
       "text": "It binds only past 7 truckloads, where marginal cost climbs above $14",
@@ -1093,7 +1106,7 @@ const PROBLEMS = [
     "review": "Below the cap the firm can charge anything up to $14 but no more. What does its marginal revenue look like now?",
     "ap": "Describe the monopolist’s effective marginal revenue under the ceiling.",
     "key": "Flat at $14 for every truckload up to where demand reaches $14, and only then back to the old MR",
-    "keyWhy": "Up to that quantity the firm is a price-taker at the cap: it cannot charge more, and it has no reason to charge less, so each extra truckload brings in exactly $14. Past that point selling one more would mean dropping the price BELOW the cap on everything, and the old MR = 24 − 4Q takes over — which by then is only $4, well under the $10 that truckload costs to cut. That drop is the kink, and it is what stops the firm.",
+    "keyWhy": "Up to that quantity the firm is a price-taker at the cap: it cannot charge more, and it has no reason to charge less, so each extra truckload brings in exactly $14. Past that point selling one more would mean dropping the price BELOW the cap on everything, and the old MR = 24 − 4Q takes over — which by then is only $4, well under the $10 that truckload costs to produce. That drop is the kink, and it is what stops the firm.",
     "reveal": "kink",
     "wrong": [
      {
@@ -1104,7 +1117,7 @@ const PROBLEMS = [
      {
       "text": "Flat at the firm’s marginal cost, since that is what the last truckload is worth to it",
       "trap": "ceiling-via-mc",
-      "why": "Marginal cost is what a truckload COSTS. What it brings IN under the cap is $14, and the gap between them is why the firm keeps cutting."
+      "why": "Marginal cost is what a truckload COSTS. What it brings IN under the cap is $14, and the gap between them is why the firm keeps producing."
      },
      {
       "text": "Flat at $14 for every truckload, at every quantity",
@@ -1115,21 +1128,21 @@ const PROBLEMS = [
    },
    {
     "id": "7.3",
-    "review": "The cap is $14 and demand is 24 − 2Q. How many truckloads does Thornbury cut?",
+    "review": "The cap is $14 and demand is 24 − 2Q. How many truckloads does Thornbury produce?",
     "ap": "Calculate the quantity sold under the ceiling.",
     "key": "5 truckloads",
-    "keyWhy": "24 − 2Q = $14 gives Q = 5 — where the cap meets DEMAND, the last truckload buyers will take at $14. The firm cuts every one of them, because each brings in $14 against a marginal cost that has only reached $10. It stops there because the 6th would need a price below the cap.",
+    "keyWhy": "24 − 2Q = $14 gives Q = 5 — where the cap meets DEMAND, the last truckload buyers will take at $14. The firm produces every one of them, because each brings in $14 against a marginal cost that has only reached $10. It stops there because the 6th would need a price below the cap.",
     "reveal": "reg",
     "wrong": [
      {
       "text": "7 truckloads",
       "trap": "ceiling-via-mc",
-      "why": "That is where MARGINAL COST meets the cap: 2Q = $14. It is the competitive reflex — a price-TAKER facing $14 would cut until its marginal cost reached $14. This firm cannot, because buyers will only take 5 truckloads at $14, and the 6th would need a lower price."
+      "why": "That is where MARGINAL COST meets the cap: 2Q = $14. It is the competitive reflex — a price-TAKER facing $14 would produce until its marginal cost reached $14. This firm cannot, because buyers will only take 5 truckloads at $14, and the 6th would need a lower price."
      },
      {
       "text": "4 truckloads",
       "trap": "figure-swap",
-      "why": "That is what it cut BEFORE the cap. The cap binds, so the quantity moves — and it goes UP, to 5."
+      "why": "That is what it produced BEFORE the cap. The cap binds, so the quantity moves — and it goes UP, to 5."
      },
      {
       "text": "2.5 truckloads",
@@ -1143,7 +1156,7 @@ const PROBLEMS = [
     "review": "Demand meets MC at 6 truckloads, which is the efficient quantity. What deadweight loss is left under the cap?",
     "ap": "Calculate the deadweight loss remaining under the ceiling.",
     "key": "$2",
-    "keyWhy": "½ × (6 − 5) × ($14 − $10) = $2. The cap cut the loss sharply — it was $8 before, from ½ × (6 − 4) × ($16 − $8) — but it does not close it, because at 5 truckloads the cap is still above the $10 that truckload costs, and the 6th is worth making and never gets made.",
+    "keyWhy": "½ × (6 − 5) × ($14 − $10) = $2. The cap reduced the loss sharply — it was $8 before, from ½ × (6 − 4) × ($16 − $8) — but it does not close it, because at 5 truckloads the cap is still above the $10 that truckload costs, and the 6th is worth making and never gets made.",
     "reveal": "dwl",
     "wrong": [
      {
@@ -1154,7 +1167,7 @@ const PROBLEMS = [
      {
       "text": "$8",
       "trap": "figure-swap",
-      "why": "That is the deadweight loss BEFORE the cap, when the firm cut only 4 truckloads. Capping the price cut it to $2."
+      "why": "That is the deadweight loss BEFORE the cap, when the firm produced only 4 truckloads. Capping the price brought it down to $2."
      },
      {
       "text": "$0",
@@ -1165,7 +1178,7 @@ const PROBLEMS = [
    },
    {
     "id": "7.5",
-    "review": "Revenue is $14 × 5. With MC = 2Q the cost of 5 truckloads is the area under that ray, ½ × 10 × 5. What is the profit?",
+    "review": "Revenue is $14 × 5. With MC = 2Q, the total cost of producing 5 truckloads is the area under the MC curve between 0 and 5, which is ½ × 10 × 5. What is the profit?",
     "ap": "Calculate the firm’s profit under the ceiling.",
     "key": "$45",
     "keyWhy": "$70 − $25 = $45, against $48 before the cap. With a rising MC the cost of a run is the AREA under the ray, not the last truckload’s cost times the number of them — that would be $50, and would overstate what the salt cost by $25.",
@@ -1179,7 +1192,7 @@ const PROBLEMS = [
      {
       "text": "$70",
       "trap": "figure-swap",
-      "why": "That is total revenue, $14 × 5, with nothing taken off for what the salt cost to cut."
+      "why": "That is total revenue, $14 × 5, with nothing taken off for what the salt cost to produce."
      },
      {
       "text": "$48",
@@ -1204,7 +1217,7 @@ const PROBLEMS = [
     "ap": "Calculate the quantity and price under the per-batch subsidy.",
     "key": "Q = 5.5 at P = $13",
     "keyWhy": "24 − 4Q = $2 gives Q = 5.5, and demand reads 24 − 2(5.5) = $13. A payment on every batch is a change in MARGINAL cost, so it moves where MR meets MC — more batches, at a lower price.",
-    "reveal": "shift",
+    "reveal": "shift:1",
     "wrong": [
      {
       "text": "Q = 5 at P = $14",
@@ -1229,7 +1242,7 @@ const PROBLEMS = [
     "ap": "Calculate the quantity and price under the per-batch tax.",
     "key": "Q = 4.5 at P = $15",
     "keyWhy": "24 − 4Q = $6 gives Q = 4.5, and demand reads $15. The mirror image of the subsidy: marginal cost up by $2, output in, price up.",
-    "reveal": "shift",
+    "reveal": "shift:2",
     "wrong": [
      {
       "text": "Q = 4.5 at P = $13",
@@ -1278,7 +1291,7 @@ const PROBLEMS = [
  {
   "id": "R9",
   "title": "A lump-sum tax",
-  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost to speak of — so here ATC and MC are the same $4. Left alone it sells 5 batches at $14 and clears $50. A health agency now charges a flat license fee of $20 a year, owed whether Larkfield makes one batch or a thousand.",
+  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost to speak of — so here ATC and MC are the same $4. Left alone it sells 5 batches at $14 and earns a profit of $50. A health agency now charges a flat license fee of $20 a year, owed whether Larkfield makes one batch or a thousand.",
   "setup": "D = 24 − 2Q · MC = $4 · no fixed cost, so ATC = MC = $4 · lump-sum fee $20",
   "market": "ord20",
   "given": [],
@@ -1347,9 +1360,9 @@ const PROBLEMS = [
       "why": "The flat fee is $20 and the per-batch tax collects $2 × 4.5 = $9. The bigger one is the one that changes nothing — size is not what decides it."
      },
      {
-      "text": "The lump-sum fee is sunk the moment it is paid, so it cannot affect anything the firm chooses to do from that point on",
+      "text": "The lump-sum fee is larger, so the firm ignores it",
       "trap": "lump-sum-changes-q",
-      "why": "Sunk or not, it is money out of the door, and it does affect profit. What it cannot affect is the cost of one more batch, which is the only thing MR = MC weighs."
+      "why": "The fee IS the larger of the two — $20 against the $9 the per-batch tax collects — and the firm does not ignore it: it comes straight off the profit. What it does not do is change the cost of one more batch, which is the only cost MR = MC weighs. Size settles nothing here, in either direction."
      },
      {
       "text": "The per-batch tax shifts demand left, while the flat fee does not",
@@ -1464,7 +1477,8 @@ const GEO = {
   "q": 5.0,
   "p": 14.0,
   "atcQ": 4.0,
-  "profit": 50.0
+  "profit": 50.0,
+  "cs": 25.0
  },
  "R7": {
   "ceil": 14.0,
@@ -1568,6 +1582,28 @@ let trapCounts = {};
 let perProblem = {};
 let revealed = {};
 
+/* Every step that has been finally answered, keyed by problem and step id:
+   { picked, right, retryUsed }. This is what makes going BACK safe. The score
+   is added the first time a step is finally answered and never again, so
+   revisiting a step -- however many times, and whatever is clicked there --
+   cannot move it. A student may go back to see where they went wrong; they
+   cannot go back to earn the mark. */
+let seen = {};
+const stepKey = (p, st) => p.id + '|' + st.id;
+
+/* How far a staged reveal has got. The caption runs outside drawGraph and so
+   cannot borrow the one in there; without it a staged key reads as undefined
+   and the caption quietly drops the line instead of reporting it. */
+function stageOf(k){
+  if(revealed[k]) return Infinity;
+  let n = 0;
+  for(const r in revealed){
+    const m = /^(.+):(\d+)$/.exec(r);
+    if(m && m[1] === k && revealed[r]) n = Math.max(n, +m[2]);
+  }
+  return n;
+}
+
 const MODE_NOTE = {
   1: 'The three benchmarks stay on screen, the steps walk you through, and a wrong answer buys one more try.',
   2: 'No reminders, no gridlines, exam wording, and the first answer counts. Switching restarts the module.',
@@ -1611,7 +1647,20 @@ function drawGraph(){
     (parent || svg).appendChild(n);
     return n;
   };
-  const show = k => !!revealed[k];
+  /* A reveal key may be staged: 'two:1' then 'two:2'. Geometry that is a
+     LIST -- two ATC readings, a subsidy and then a tax -- is drawn up to the
+     stage reached, so a step never puts the next step's answer on the panel.
+     A bare key still means "all of it". */
+  const stage = k => {
+    if(revealed[k]) return Infinity;
+    let n = 0;
+    for(const r in revealed){
+      const m = /^(.+):(\d+)$/.exec(r);
+      if(m && m[1] === k && revealed[r]) n = Math.max(n, +m[2]);
+    }
+    return n;
+  };
+  const show = k => !!revealed[k] || stage(k) > 0;
   const dAt = q => mk.a - mk.b * q;
   const mcAt = q => mk.mcSlope !== undefined ? mk.mcSlope * q : mk.mc;
   const atcAt = q => mk.mcSlope !== undefined ? (mk.mcSlope / 2) * q
@@ -1787,14 +1836,14 @@ function drawGraph(){
       point(pt.q, pt.p, 'marker', pt.label);
     });
   }
-  if(show('two') && g.twoQ){
-    g.twoQ.forEach(q => {
+  if(g.twoQ && stage('two') > 0){
+    g.twoQ.slice(0, stage('two')).forEach(q => {
       el('circle', { class: 'marker atc', cx: X(q), cy: Y(atcAt(q)), r: 5.5 });
       label(X(q) + 8, Y(atcAt(q)) - 7, money(atcAt(q)) + ' at ' + q, 'lab atc');
     });
   }
-  if(show('shift') && g.shifts){
-    g.shifts.forEach(sh => {
+  if(g.shifts && stage('shift') > 0){
+    g.shifts.slice(0, stage('shift')).forEach(sh => {
       el('line', { class: 'curve mc', 'clip-path': CLIP, 'stroke-dasharray': '5 4',
                    x1: X(0), y1: Y(sh.mc), x2: X(FRAME.xmax), y2: Y(sh.mc) });
       point(sh.q, sh.p, 'marker', sh.label);
@@ -1832,10 +1881,13 @@ function graphNote(){
   if(revealed.cs) bits.push('consumer surplus ' + money(g.cs) + ' shaded above the price');
   if(revealed.roots) bits.push('demand meets ATC at ' + g.roots.join(' and '));
   if(revealed.pick) bits.push('the shaded stretch is where demand sits ABOVE ATC');
-  if(revealed.two) bits.push('ATC read at ' + g.twoQ.join(' and '));
+  if(stageOf('two') > 0 && g.twoQ)
+    bits.push('ATC read at ' + g.twoQ.slice(0, stageOf('two')).join(' and '));
   if(revealed.ceiling) bits.push('the cap at ' + money(g.ceil) + ' drawn across');
   if(revealed.kink) bits.push('effective MR flat at the cap, then dropping at ' + g.q);
-  if(revealed.shift) bits.push('MC moved, and MR = MC with it');
+  if(stageOf('shift') > 0 && g.shifts)
+    bits.push(g.shifts.slice(0, stageOf('shift')).map(sh => sh.label).join(' and ')
+              + ': MC moved, and MR = MC with it');
   (g.wedges || []).forEach(w => {
     if(revealed[w.key])          /* the note runs outside drawGraph, so no show() here */
       bits.push('deadweight loss ' + money(w.dwl) + ' against the efficient ' + w.qEff);
@@ -1860,6 +1912,7 @@ function init(){
   });
   pIdx = 0;
   score = { correct: 0, total: 0 };
+  seen = {};
   trapCounts = {};
   perProblem = {};
   PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
@@ -1886,6 +1939,16 @@ function loadProblem(){
 function loadStep(){
   answered = false; retryUsed = false; scoredThisStep = false;
   const p = currentProblem(), st = currentStep();
+  const done = seen[stepKey(p, st)];
+
+  /* Rebuild the diagram from the steps actually answered, so stepping back
+     rolls the panel back with it instead of leaving later work on screen. */
+  revealed = {};
+  (p.given || []).forEach(k => revealed[k] = true);
+  p.steps.forEach((s2, i) => {
+    if(i > sIdx || !seen[stepKey(p, s2)]) return;
+    if(s2.reveal) revealWith(s2.reveal);
+  });
   document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
   document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
   document.getElementById('promptText').textContent = promptText(st);
@@ -1893,6 +1956,7 @@ function loadStep(){
   document.getElementById('feedbackVerdict').textContent = '';
   document.getElementById('feedbackExplain').textContent = '';
   document.getElementById('trapTag').textContent = '';
+  document.getElementById('revisitNote').textContent = '';
 
   const nextBtn = document.getElementById('nextBtn');
   nextBtn.disabled = true;
@@ -1900,11 +1964,45 @@ function loadStep(){
   const lastProblem = pIdx === PROBLEMS.length - 1;
   nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
   document.getElementById('reshuffleBtn').disabled = false;
+  document.getElementById('backBtn').disabled = (pIdx === 0 && sIdx === 0);
 
-  optionOrder = shuffledIndices(4);
+  optionOrder = done ? done.order.slice() : shuffledIndices(4);
   renderOptions();
+  if(done) restoreAnswered(done, st);
   drawGraph();
   graphNote();
+}
+
+/* A step you have come back to. It shows what you picked and why it was right
+   or wrong, with the options locked: there is nothing to win here a second
+   time, and the score has already been written. */
+function restoreAnswered(done, st){
+  answered = true; retryUsed = done.retryUsed;
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(optionOrder[pos] === done.picked) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(done.right){
+    v.textContent = done.retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[done.picked - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('revisitNote').textContent =
+    'Looking back at a step you have already answered — the score for it is settled.';
 }
 
 function renderOptions(){
@@ -1947,6 +2045,10 @@ function revealWith(key){
 function handleAnswer(idx, btn){
   if(answered) return;
   const p = currentProblem(), st = currentStep();
+  /* A step already settled is never scored again, whatever is clicked on it.
+     loadStep locks a revisited step, so this is a second lock behind the
+     first: the score cannot be moved by going back. */
+  if(seen[stepKey(p, st)]) return;
   const right = idx === 0;
 
   if(!right){
@@ -1974,6 +2076,8 @@ function handleAnswer(idx, btn){
   answered = true;
   if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
   if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+  seen[stepKey(p, st)] = { picked: idx, right: right, retryUsed: retryUsed,
+                           order: optionOrder.slice() };
 
   [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
     b.disabled = true;
@@ -2011,6 +2115,16 @@ document.getElementById('nextBtn').addEventListener('click', () => {
   if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
   else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
   else showResults();
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  if(sIdx > 0){ sIdx--; loadStep(); }
+  else if(pIdx > 0){
+    pIdx--;
+    const prev = currentProblem();
+    loadProblem();
+    sIdx = prev.steps.length - 1;
+    loadStep();
+  }
 });
 document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
 
