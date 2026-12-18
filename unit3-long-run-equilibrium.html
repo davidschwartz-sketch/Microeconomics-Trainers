@@ -8499,7 +8499,11 @@ function drawFirm(problem, view){
       const ref = (atLeft ? pts[0] : pts[pts.length-1]).split(',');
       svg.appendChild(mk('text', halo({
         x: atLeft ? Math.max(+ref[0] - 2, p.x0 + 2) : Math.min(+ref[0] + 4, p.x1 - 2),
-        y: +ref[1] - 6 + (labelNudge || 0),
+        /* The x was already held inside the panel; the y was not, so a curve
+           that leaves through the TOP (MC does, steeply) put its label above
+           the panel edge, where the SVG clips it. Same clamp, other axis:
+           11px of room for the 11.5px cap height. */
+        y: Math.max(+ref[1] - 6 + (labelNudge || 0), p.y1 + 11),
         'text-anchor': atLeft ? 'start' : 'end',
         'font-size':11.5, 'font-weight':800, fill:color}), label));
     }
