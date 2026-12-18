@@ -95,11 +95,19 @@ process.on('unhandledRejection', e => {
   /* ------------------------------------------------------------------ 3 */
   sect(3, 'the deck is shuffled, and the key does not sit in one slot');
   {
-    const first = await page.evaluate(() => problemOrder.slice());
-    const p2 = await open();
-    const second = await p2.evaluate(() => problemOrder.slice());
-    await p2.close();
-    if (first.join() === second.join()) fail('two loads deal the problems in the same order');
+    /* Two loads are not evidence. Only part of the deck shuffles, so two runs
+       coincide often enough to fail a few percent of the time -- which is how
+       this check started reporting a shuffle bug that was not there. Deal
+       several and ask only that they are not ALL the same. */
+    const deals = [await page.evaluate(() => problemOrder.slice())];
+    for (let i = 0; i < 5; i++) {
+      const pN = await open();
+      deals.push(await pN.evaluate(() => problemOrder.slice()));
+      await pN.close();
+    }
+    if (new Set(deals.map(d => d.join())).size < 2)
+      fail(`${deals.length} loads all dealt the problems in the same order`);
+    const first = deals[0], second = deals[1];
     if (first.join() === [...Array(P.length).keys()].join()) fail('the deck opened unshuffled');
     const slots = await page.evaluate(() => {
       const seen = [0, 0, 0, 0];

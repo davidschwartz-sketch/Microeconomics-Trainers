@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price Discrimination &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --atc: #B8872C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .revisit-note{
+    margin:10px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-soft);
+    min-height:0;
+  }
+  .revisit-note:empty{margin:0;}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.profit{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.effmr{stroke:var(--indigo);stroke-width:3;stroke-linejoin:round;}
+  .regline{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:9 4;}
+  .ceilline{stroke:var(--incorrect);stroke-width:2.4;}
+  .band{fill:var(--accent);fill-opacity:.17;stroke:none;}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.profit{fill:var(--accent);fill-opacity:.40;stroke:#B8872C;stroke-width:1.6;}
+  /* the two side-by-side panels of a segmented market */
+  .panel-frame{fill:none;stroke:var(--border);stroke-width:1.2;}
+  .panel-name{font-size:12px;font-weight:800;fill:var(--ink-soft);letter-spacing:.04em;}
+  .cs-zero{font-size:12px;font-weight:800;fill:var(--teal);}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  .marker.atc{fill:var(--atc);}
+  .marker.root{fill:var(--surface);stroke:var(--atc);stroke-width:2.4;}
+  .marker.pick{fill:var(--atc);stroke:var(--ink);stroke-width:2;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.flag.ceil{fill:var(--incorrect);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Price Discrimination</h1>
+      <p>Eight problems. First the three conditions that have to hold before a firm can charge
+      two prices at all, and the rule for which group pays more. Then a cinema splitting its
+      queue in two, what that earns against the best single price it could post, and who gains
+      and who loses by it. Then perfect discrimination &mdash; every buyer charged their own
+      valuation &mdash; which turns out to be the one case in this unit where a monopolist
+      produces exactly what a competitive market would.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Market power</span>
+    the firm must be able to set a price at all. A price-taker has nothing to discriminate with.
+    <br>
+    <span class="term">Separate</span>
+    buyers must be sortable by something observable &mdash; age, student card, where or when they
+    buy &mdash; that travels with willingness to pay.
+    <br>
+    <span class="term">No resale</span>
+    the cheap group must not be able to sell on to the expensive one, or the two prices collapse
+    into one.
+    <br>
+    <span class="term">The rule</span>
+    charge the <b>less</b> elastic group <b>more</b>. Sensitive buyers walk away fastest, so they
+    get the lower price. Segmenting beats any single price; <b>perfect</b> discrimination takes
+    output all the way out to <b>demand = MC</b>, leaving <b>CS = $0</b> and <b>DWL = $0</b>.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 8</span>
+      <span class="step-count" id="stepCount">Step 1 of 5</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <p class="revisit-note" id="revisitNote"></p>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="backBtn" type="button">&larr; Back a step</button>
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title" id="panelTitle">The market, and what the firm keeps</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legProfit"><i class="swatch area profit"></i>Profit</span>
+        <span id="legCs"><i class="swatch area cs"></i>Consumer surplus</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 620 360" role="img" aria-label="Demand, marginal revenue and marginal cost, with the firm's profit shaded; two panels side by side when the market is split into two groups"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const ORDER = [{"fixed": "D1"}, {"fixed": "D2"}, {"fixed": "D3"}, {"fixed": "D4"}, {"shuffle": ["D5", "D6"]}, {"fixed": "D7"}, {"fixed": "D8"}];
+
+const PROBLEMS = [
+ {
+  "id": "D1",
+  "title": "Three conditions, and the rule",
+  "scenario": "Price discrimination means charging different buyers, or different units, different prices for the same good. Three conditions have to hold at once for it to work at all, and each scenario below breaks exactly one of them.",
+  "setup": "Market power · buyers can be separated · no resale between groups",
+  "geo": "none",
+  "steps": [
+   {
+    "id": "1.1",
+    "review": "A paper wholesaler charges small offices $40 a box and large offices $25. Within a month the large buyers are reselling boxes to the small ones at $30. Which condition has broken down?",
+    "ap": "Name the condition this scenario violates.",
+    "key": "No resale between groups, because the cheap boxes come back as competition",
+    "keyWhy": "The cheaper group has become a supplier to the expensive one. Every box resold at $30 is a box the wholesaler does not sell at $40, and the two prices are squeezed together until the gap is worth nobody’s trouble. This is why discrimination is rare for goods that travel easily and common for services that cannot be handed on.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Market power, because the wholesaler has to be a price-taker",
+      "trap": "wrong-condition",
+      "why": "It posted two different prices and made them stick for a month, which is exactly what a price-taker cannot do. Market power is the one condition clearly satisfied."
+     },
+     {
+      "text": "Separating buyers, because it cannot tell the two groups apart",
+      "trap": "wrong-condition",
+      "why": "It separated them perfectly well, by size of order. The sorting worked; what failed was keeping the two groups from trading with each other afterwards."
+     },
+     {
+      "text": "None of them, because this is still price discrimination working as intended",
+      "trap": "wrong-condition",
+      "why": "A scheme that collapses into a single middling price is not working. The resale traffic is the mechanism destroying it, which is why no-resale is a condition."
+     }
+    ]
+   },
+   {
+    "id": "1.2",
+    "review": "An online retailer knows some shoppers would pay far more than others, but every visitor arrives anonymously and looks identical to the site. Which condition fails?",
+    "ap": "Name the condition this scenario violates.",
+    "key": "Separating buyers into groups, because nothing tells one shopper from another",
+    "keyWhy": "There is willingness to pay to exploit and nothing to sort it by. Discrimination needs an observable trait that travels with the willingness to pay — age, student status, where the buyer is, when they book. Without one the firm knows the groups exist and still cannot tell who is in front of it.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "No resale, because anything bought online can be resold",
+      "trap": "wrong-condition",
+      "why": "Resale only becomes a problem once two prices exist. This firm never gets that far, because it cannot decide who to quote which price to."
+     },
+     {
+      "text": "Market power, because an online retailer is a price-taker",
+      "trap": "wrong-condition",
+      "why": "Nothing here says the retailer cannot set its price. The obstacle is that it has one undifferentiated queue of buyers, not that it is powerless over price."
+     },
+     {
+      "text": "The elasticity rule, because it cannot tell which group is more elastic",
+      "trap": "wrong-condition",
+      "why": "The elasticity rule says which group to charge more once they are separated. It is a pricing rule, not one of the three conditions."
+     }
+    ]
+   },
+   {
+    "id": "1.3",
+    "review": "A wheat farmer selling into the world commodity market tries to charge one buyer $8 a bushel and another $6. Which condition fails?",
+    "ap": "Name the condition this scenario violates.",
+    "key": "Market power, because a price-taker cannot make any price of its own stick",
+    "keyWhy": "A price-taker faces one going price and can sell all it wants at it, or nothing at all above it. The buyer quoted $8 simply buys from somebody else at the market price. Setting two prices requires being able to set one in the first place.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "No resale, because bushels of wheat are easy to resell",
+      "trap": "wrong-condition",
+      "why": "Wheat does resell easily, which would sink the scheme at the next stage. But the scheme never reaches that stage: the farmer cannot make either price stick."
+     },
+     {
+      "text": "Separating buyers, because the farmer cannot identify the two groups",
+      "trap": "wrong-condition",
+      "why": "The farmer can see exactly who the two buyers are. Identifying them is not the difficulty; having any power over the price they pay is."
+     },
+     {
+      "text": "None of them, because any seller may quote different buyers different prices",
+      "trap": "wrong-condition",
+      "why": "Quoting a price is not the same as getting it. In a commodity market a quote above the going price is simply refused."
+     }
+    ]
+   },
+   {
+    "id": "1.4",
+    "review": "A cinema can separate adults from students, and student demand is the more price-sensitive of the two. Which group should it charge more, and why?",
+    "ap": "State which group a price discriminator charges more, and why.",
+    "key": "Adults, because their demand is LESS elastic",
+    "keyWhy": "The less elastic group barely changes what it buys when the price rises, so the firm keeps nearly all of the sales and collects more on each. Push the price up on the more elastic group and the lost sales outrun the extra margin. Less elastic buyers pay more: that is the whole rule, and it is the one students most often invert.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Students, because more elastic demand means there is more to extract from them",
+      "trap": "elasticity-backwards",
+      "why": "This is the rule exactly backwards. More elastic means more sensitive: those buyers walk away fastest when the price rises, so they are the ones charged less."
+     },
+     {
+      "text": "Students, because raising the price on the larger group lifts revenue fastest",
+      "trap": "elasticity-backwards",
+      "why": "Group size is not what the rule turns on. What matters is how sharply each group cuts back when the price rises, which is elasticity, not headcount."
+     },
+     {
+      "text": "Neither, because the firm charges one price in both markets and lets quantity adjust",
+      "trap": "single-price-safer",
+      "why": "That is the no-discrimination case. The point of separating the groups is to set a different price in each, which earns more than any single price can."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D2",
+  "title": "The Roxy, one film and two queues",
+  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost.",
+  "setup": "Adults P = 12 − Q · students P = 8 − 0.5Q · MC = $2 · no fixed cost",
+  "geo": "two",
+  "steps": [
+   {
+    "id": "2.1",
+    "review": "Adult demand is P = 12 − Q, so MR = 12 − 2Q, against MC = $2. How many adult tickets does the Roxy sell, and at what price?",
+    "ap": "State the quantity and price in the adult market.",
+    "key": "Q = 5 at P = $7",
+    "keyWhy": "Treat the adult queue as its own little monopoly: 12 − 2Q = 2 gives Q = 5, and the price is read UP to the DEMAND curve, 12 − 5 = $7. That is the same MR = MC rule as an ordinary monopoly, applied to one group at a time.",
+    "reveal": "adult",
+    "wrong": [
+     {
+      "text": "Q = 5 at P = $2",
+      "trap": "price-off-mr",
+      "why": "$2 is marginal revenue at that quantity, not the price. Buyers pay what the demand curve says at 5 tickets, which is $7."
+     },
+     {
+      "text": "Q = 10 at P = $2",
+      "trap": "price-off-mr",
+      "why": "That is where DEMAND meets marginal cost, the quantity a competitive market would reach. A monopolist stops where MR meets MC, well short of it."
+     },
+     {
+      "text": "Q = 6 at P = $5",
+      "trap": "figure-swap",
+      "why": "That is the answer in the STUDENT market. Student demand is flatter and starts lower, so it gives a different quantity and a different price."
+     }
+    ]
+   },
+   {
+    "id": "2.2",
+    "review": "Adults pay $7 against a marginal cost of $2, over 5 hundred tickets. What is the profit from the adult queue?",
+    "ap": "Calculate the profit from the adult market.",
+    "key": "$25",
+    "keyWhy": "($7 − $2) × 5 = $25. Check it as totals: revenue $7 × 5 = $35, cost $2 × 5 = $10, and the difference is the same $25. With no fixed cost the whole margin is profit.",
+    "reveal": "adultProfit",
+    "wrong": [
+     {
+      "text": "$35",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $7 × 5, with nothing taken off for what the showings cost."
+     },
+     {
+      "text": "$12.50",
+      "trap": "figure-swap",
+      "why": "That halves a rectangle. The region between a flat marginal cost and a flat price over 5 hundred tickets is a rectangle, not a triangle."
+     },
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is the profit from the STUDENT queue. The adult queue is smaller but pays more, and comes to $25."
+     }
+    ]
+   },
+   {
+    "id": "2.3",
+    "review": "Student demand is P = 8 − 0.5Q, so MR = 8 − Q. Where does the Roxy land in the student market?",
+    "ap": "State the quantity and price in the student market.",
+    "key": "Q = 6 at P = $5",
+    "keyWhy": "8 − Q = 2 gives Q = 6, and demand puts the price at 8 − 0.5(6) = $5. Note what has happened: the same film, the same marginal cost, and a lower price — because this group walks away faster when the price rises.",
+    "reveal": "student",
+    "wrong": [
+     {
+      "text": "Q = 6 at P = $2",
+      "trap": "price-off-mr",
+      "why": "The quantity is right and the price is not. $2 is MR there; the price comes off the demand curve, at $5."
+     },
+     {
+      "text": "Q = 12 at P = $2",
+      "trap": "price-off-mr",
+      "why": "That is where student DEMAND meets marginal cost. The Roxy is not pricing at cost in either queue; it is setting MR against MC in each."
+     },
+     {
+      "text": "Q = 5 at P = $7",
+      "trap": "figure-swap",
+      "why": "That is the ADULT market’s answer. Running the adult numbers twice misses the whole point of separating the queues."
+     }
+    ]
+   },
+   {
+    "id": "2.4",
+    "review": "The adult queue brings in $25 and the student queue $18. What does the Roxy make in total?",
+    "ap": "Calculate the combined profit across both markets.",
+    "key": "$43",
+    "keyWhy": "$25 + $18 = $43. Each market is solved on its own and the profits are then ADDED: the two queues are separate sales, not two estimates of the same thing. That total is the figure any single price has to beat.",
+    "reveal": "both",
+    "wrong": [
+     {
+      "text": "$21.50",
+      "trap": "profit-join",
+      "why": "That averages the two markets. Averaging would be right if they were two guesses at one number; they are two separate streams of tickets, so they add."
+     },
+     {
+      "text": "$25",
+      "trap": "profit-join",
+      "why": "That is the adult queue alone. The student queue is sold at the same time and brings in another $18."
+     },
+     {
+      "text": "$45",
+      "trap": "profit-join",
+      "why": "Each group’s margin has been put against the other group’s quantity. Adults buy 5 at a margin of $5; students buy 6 at a margin of $3."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D3",
+  "title": "Which queue is more elastic",
+  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. It has settled on $7 for adults and $5 for students, selling 5 and 6 hundred tickets.",
+  "setup": "Adults P = 12 − Q · students P = 8 − 0.5Q · MC = $2 · no fixed cost · adults 5 at $7 · students 6 at $5",
+  "geo": "two",
+  "steps": [
+   {
+    "id": "3.1",
+    "review": "Adult demand written the other way round is Q = 12 − P, so a $1 rise costs one hundred tickets. At $7 and 5 hundred tickets, what is the absolute value of elasticity?",
+    "ap": "Calculate the absolute value of price elasticity of demand in the adult market.",
+    "key": "1.40",
+    "keyWhy": "Elasticity is the percentage change in quantity over the percentage change in price, which here is (1)(7/5) = 1.40. Quantity goes on top. The slope contributes the 1, and the ratio of price to quantity does the rest.",
+    "reveal": "adult",
+    "wrong": [
+     {
+      "text": "0.71",
+      "trap": "figure-swap",
+      "why": "That is the ratio upside down, 5 over 7. Elasticity puts the quantity change on top, never the price change."
+     },
+     {
+      "text": "2.80",
+      "trap": "figure-swap",
+      "why": "That uses the STUDENT curve’s slope against the adult price and quantity. Adult demand loses one hundred tickets per dollar, not two."
+     },
+     {
+      "text": "1.67",
+      "trap": "figure-swap",
+      "why": "That is the student figure. The two groups come out close but not equal, and which is larger is what the elasticity rule turns on."
+     }
+    ]
+   },
+   {
+    "id": "3.2",
+    "review": "Student demand the other way round is Q = 16 − 2P, so a $1 rise costs two hundred tickets. At $5 and 6 hundred tickets, what is the absolute value of elasticity?",
+    "ap": "Calculate the absolute value of price elasticity of demand in the student market.",
+    "key": "1.67",
+    "keyWhy": "(2)(5/6) = 1.67. The slope matters: students shed twice as many tickets per dollar as adults do, and that is what makes them the more sensitive group even though their price is lower.",
+    "reveal": "student",
+    "wrong": [
+     {
+      "text": "0.83",
+      "trap": "figure-swap",
+      "why": "That is 5 over 6 with the slope left out. Student demand loses two hundred tickets per dollar, so the ratio has to be doubled."
+     },
+     {
+      "text": "0.60",
+      "trap": "figure-swap",
+      "why": "That inverts the ratio and uses the wrong slope with it. Quantity on top, and two hundred tickets per dollar."
+     },
+     {
+      "text": "1.40",
+      "trap": "figure-swap",
+      "why": "That is the adult figure. Running one group’s numbers in both markets hides the difference the whole module turns on."
+     }
+    ]
+   },
+   {
+    "id": "3.3",
+    "review": "Adults come out at 1.40 and students at 1.67. Which group is more elastic, and does the Roxy’s pricing follow the rule?",
+    "ap": "State which group is more elastic and whether the pricing follows the elasticity rule.",
+    "key": "Students are more elastic, and they pay the lower price — the rule holds",
+    "keyWhy": "1.67 is above 1.40, so students are the more sensitive group, and they are charged $5 against the adults’ $7. Less elastic buyers pay more. The firm did not choose this out of kindness: it set MR = MC in each market and the elasticity rule fell out of the arithmetic.",
+    "reveal": "both",
+    "wrong": [
+     {
+      "text": "Adults are more elastic, since 1.40 belongs to the group paying more",
+      "trap": "elasticity-backwards",
+      "why": "Paying more does not make a group more elastic; it is the consequence of being LESS elastic. 1.40 is the smaller of the two figures."
+     },
+     {
+      "text": "Students are more elastic, so they should pay MORE — the Roxy has it backwards",
+      "trap": "elasticity-backwards",
+      "why": "This inverts the rule. Charging the sensitive group more drives them away faster than the extra margin can make up, which is why the firm does the opposite."
+     },
+     {
+      "text": "Both are above 1, so both are elastic and the rule does not pick between them",
+      "trap": "elasticity-backwards",
+      "why": "The rule compares the two groups with each other, not each against 1. What matters is which figure is larger, and 1.67 beats 1.40."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D4",
+  "title": "One price for everybody",
+  "scenario": "The town council rules that the Roxy must post one price to everybody. Adult demand is Q = 12 − P and student demand is Q = 16 − 2P, in hundreds of tickets, and a showing still costs $2 a ticket. Only whole-dollar prices are allowed.",
+  "setup": "Adults Q = 12 − P · students Q = 16 − 2P · MC = $2 · whole dollars only",
+  "geo": "combined",
+  "steps": [
+   {
+    "id": "4.1",
+    "review": "At a price of $5, how many hundred tickets does the Roxy sell in total?",
+    "ap": "Calculate the combined quantity demanded at that price.",
+    "key": "13",
+    "keyWhy": "Add the two demand curves ACROSS at that price: adults 12 − 5 = 7 and students 16 − 2(5) = 6, so 13 in total. Combining demand means adding quantities at a price, never averaging them.",
+    "reveal": "q5",
+    "wrong": [
+     {
+      "text": "7",
+      "trap": "figure-swap",
+      "why": "That is the adult queue alone. Under one price the students are in the same queue, and at $5 they want another 6 hundred."
+     },
+     {
+      "text": "6",
+      "trap": "figure-swap",
+      "why": "That is the student queue alone, 6 hundred of them. The adults are in the same queue under one price and want another 7 hundred at $5."
+     },
+     {
+      "text": "6.5",
+      "trap": "profit-join",
+      "why": "That averages the two groups. Averaging answers a different question: how many each buys on average, not how many are sold altogether."
+     }
+    ]
+   },
+   {
+    "id": "4.2",
+    "review": "At $6 the combined quantity is 10 hundred. What is the profit at that price?",
+    "ap": "Calculate the profit at that single price.",
+    "key": "$40",
+    "keyWhy": "($6 − $2) × 10 = $40. One price means one margin, applied to everyone who turns up: 6 hundred adults and 4 hundred students, all paying the same $6. In the segmented case each group carried a margin of its own.",
+    "reveal": "q6",
+    "wrong": [
+     {
+      "text": "$60",
+      "trap": "figure-swap",
+      "why": "That is revenue, $6 × 10, before the cost of the showings is taken off."
+     },
+     {
+      "text": "$52",
+      "trap": "figure-swap",
+      "why": "That uses the quantity from $5 with the margin from $6. At $6 only 10 hundred tickets sell."
+     },
+     {
+      "text": "$20",
+      "trap": "figure-swap",
+      "why": "That halves a rectangle again. With a flat marginal cost and one posted price the profit region has square corners."
+     }
+    ]
+   },
+   {
+    "id": "4.3",
+    "review": "The three candidates come out at $39, $40 and $35. Which single price does best?",
+    "ap": "State which single price earns the most, and how much.",
+    "key": "$6, earning $40",
+    "keyWhy": "At $5 the margin is thin and the crowd is large; at $7 the crowd has thinned faster than the margin grew. $6 sits at the top of that trade-off with $40. Going further out in either direction only makes it worse.",
+    "reveal": "best",
+    "wrong": [
+     {
+      "text": "$5, earning $39",
+      "trap": "figure-swap",
+      "why": "The biggest crowd is not the biggest profit. $5 sells 13 hundred tickets but on a margin of only $3."
+     },
+     {
+      "text": "$7, earning $35",
+      "trap": "figure-swap",
+      "why": "The fattest margin is not the biggest profit either. At $7 the student queue has nearly emptied, down to 2 hundred."
+     },
+     {
+      "text": "They are close enough that any of the three does about as well",
+      "trap": "single-price-safer",
+      "why": "They are not interchangeable: $40 against $35 is a real gap, and the point of the exercise is that even the best of them loses to segmenting."
+     }
+    ]
+   },
+   {
+    "id": "4.4",
+    "review": "Segmenting the two queues earned $43. The best single price earns $40. What does that tell you?",
+    "ap": "State what the comparison shows about segmenting against a single price.",
+    "key": "Segmenting beats the best single price, by $3 here",
+    "keyWhy": "A single price has to be a compromise: too high for the students, too low for the adults, and it leaves money on both sides. Segmenting takes $25 from adults and $18 from students for $43 against $40. The whole-dollar rule is not doing the work either — let the price be anything at all and the best single price is $5.67 at $40.33, still short.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "A single price is safer and earns at least as much, so one price is the better policy",
+      "trap": "single-price-safer",
+      "why": "The numbers say otherwise: $43 against $40, and segmenting wins at every whole-dollar price you try."
+     },
+     {
+      "text": "They come out equal once the students priced out at $40 are counted",
+      "trap": "single-price-safer",
+      "why": "The students priced out are already counted: at $6 only 4 hundred of them buy. Segmenting serves more of them AND earns more."
+     },
+     {
+      "text": "The single price wins, because $40 is collected from everyone while $43 is split between two groups",
+      "trap": "single-price-safer",
+      "why": "Splitting a total between groups does not shrink it. $43 is the sum of the two queues, and it is larger than $40."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D5",
+  "title": "Who gains and who loses",
+  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. Under the council’s single price everybody paid $6 and 10 hundred tickets sold. Segmented, adults pay $7 and students $5, and 11 hundred sell in all.",
+  "setup": "One price $6, 10 hundred sold · segmented $7 and $5, 11 hundred sold",
+  "geo": "none",
+  "steps": [
+   {
+    "id": "5.1",
+    "review": "Adults paid $6 under one price and pay $7 under segmentation. Which group is worse off, and why?",
+    "ap": "State which group is worse off under segmentation.",
+    "key": "Adults, who now pay $7 where they paid $6",
+    "keyWhy": "The group the firm identifies as less willing to walk away is the group it charges more. Adults lose $1 a ticket, and the surplus that gap represents moves to the Roxy. This is the real cost of discrimination, and it falls on the buyers who valued the film most.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Students, because being sorted into a cheaper queue marks them as the low-value group",
+      "trap": "only-harms",
+      "why": "Students pay $5 against $6 and are plainly better off in money terms. Being identified as price-sensitive is what wins them the discount."
+     },
+     {
+      "text": "Both groups, because price discrimination leaves every buyer worse off",
+      "trap": "only-harms",
+      "why": "Not every buyer: students pay less than they did, and some who could not afford $6 at all can afford $5. The losses are real but they are not universal."
+     },
+     {
+      "text": "Neither, because the Roxy’s profit rose and profit does not come out of buyers",
+      "trap": "only-harms",
+      "why": "Profit rose from $40 to $43, and a good part of that came from adults paying $1 more a ticket. It has to come from somewhere."
+     }
+    ]
+   },
+   {
+    "id": "5.2",
+    "review": "Which buyers are better off under segmentation than under the single $6?",
+    "ap": "State which buyers are better off under segmentation.",
+    "key": "Students, at $5 — including some who would not buy at $6 at all",
+    "keyWhy": "Two gains at once. Students who were buying anyway now pay $1 less a ticket. And students who valued a ticket between $5 and $6 were priced out before and are served now: the Roxy can afford to reach them because cutting their price no longer means cutting the adults’ price too.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Nobody, because discrimination only moves surplus from buyers to the firm",
+      "trap": "only-harms",
+      "why": "Some surplus does move. But the student price FELL, from $6 to $5, so that group is better off in the plainest sense."
+     },
+     {
+      "text": "Adults, because a higher price buys them a better screening",
+      "trap": "only-harms",
+      "why": "Nothing about the film changes. Adults pay more for exactly what they were getting before, which is the definition of being worse off."
+     },
+     {
+      "text": "Only the Roxy, since no buyer can gain when the firm earns more",
+      "trap": "only-harms",
+      "why": "Both can gain at once. The firm earns $3 more and students pay $1 less, because the extra tickets sold did not exist under one price."
+     }
+    ]
+   },
+   {
+    "id": "5.3",
+    "review": "At $6 the Roxy sold 10 hundred tickets. Segmented it sells 5 plus 6. What does the difference tell you?",
+    "ap": "State what the change in total tickets sold shows.",
+    "key": "More tickets sell in all — buyers priced out at $6 are served at $5",
+    "keyWhy": "11 hundred against 10. Output RISES. That is why the welfare story is not simply bad for buyers: discrimination lets the firm serve people a single price could not reach profitably, because serving them no longer requires giving the same discount to everybody else.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Fewer buyers are served, because the adult price went up",
+      "trap": "only-harms",
+      "why": "Adults do buy fewer: 5 hundred against 6. But students buy 6 hundred against 4, and the total rises."
+     },
+     {
+      "text": "The same buyers are served, just sorted into two prices",
+      "trap": "only-harms",
+      "why": "One hundred more tickets sell than before. Those are buyers who were not in the room under a single price."
+     },
+     {
+      "text": "Output does not bear on welfare here, since the firm captures all the surplus",
+      "trap": "cs-survives",
+      "why": "The firm does not capture all of it under segmentation — each group still keeps surplus above its own price. That is first-degree discrimination, which is later."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D6",
+  "title": "Charging every buyer their own price",
+  "scenario": "A consultant is the only person in the region qualified to sign off a particular safety audit. Every job is negotiated privately, and she can judge almost exactly what each client would pay rather than go without. Demand for her hours is P = 20 − Q, each hour costs $4 to deliver, and there is no fixed cost.",
+  "setup": "P = 20 − Q · MC = ATC = $4 · no fixed cost · each unit priced separately",
+  "geo": "perfect",
+  "steps": [
+   {
+    "id": "6.1",
+    "review": "Pricing every hour at exactly what that client will pay, how many hours does she sell?",
+    "ap": "State the quantity sold under perfect price discrimination.",
+    "key": "16",
+    "keyWhy": "Out to where demand meets marginal cost: 20 − Q = $4 gives Q = 16. A single-price monopolist holds back because selling one more means cutting the price on every hour before it. Pricing each hour separately removes that cost entirely, so every hour worth more than $4 to somebody is worth selling.",
+    "reveal": "quantity",
+    "wrong": [
+     {
+      "text": "8",
+      "trap": "price-off-mr",
+      "why": "That is MR = MC, the rule for a firm posting ONE price. It is exactly the restraint perfect discrimination gets rid of."
+     },
+     {
+      "text": "20",
+      "trap": "price-off-mr",
+      "why": "That is where demand runs out altogether, at a price of zero. She stops where the price a client will pay drops to $4, not to nothing."
+     },
+     {
+      "text": "12",
+      "trap": "figure-swap",
+      "why": "Splitting the difference between the monopoly and competitive quantities is not a rule. The firm goes all the way out to where demand meets MC."
+     }
+    ]
+   },
+   {
+    "id": "6.2",
+    "review": "She sells 16 hours, the first at nearly $20 and the last at $4. What is her profit?",
+    "ap": "Calculate the profit under perfect price discrimination.",
+    "key": "$128",
+    "keyWhy": "Every hour is sold at its own buyer’s valuation, so the firm keeps the whole area between demand and marginal cost: ½ × 16 × ($20 − $4) = $128. With one posted price she would have made $64, so pricing hour by hour is worth $64 more.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$64",
+      "trap": "figure-swap",
+      "why": "That is what she earns posting a single price: 8 hours at $12. The triangle is bigger than that rectangle."
+     },
+     {
+      "text": "$256",
+      "trap": "figure-swap",
+      "why": "That is base × height with the half left off. The region between a straight demand curve and a flat marginal cost is a triangle."
+     },
+     {
+      "text": "$320",
+      "trap": "figure-swap",
+      "why": "That charges every hour the choke price of $20. Only the first client pays near that; the last pays $4."
+     }
+    ]
+   },
+   {
+    "id": "6.3",
+    "review": "Every client has paid the most they were willing to pay. What is consumer surplus?",
+    "ap": "State consumer surplus under perfect price discrimination.",
+    "key": "$0",
+    "keyWhy": "Consumer surplus is the gap between what a buyer would have paid and what they did pay. Here that gap is closed on every single hour by construction, so it is $0. The entire triangle that would have been buyers’ surplus is now the firm’s profit — the same $128 worked out a moment ago.",
+    "reveal": "cs",
+    "wrong": [
+     {
+      "text": "$128",
+      "trap": "cs-survives",
+      "why": "That is the whole triangle, and it belongs to the firm now. Buyers keep none of it, which is what pricing each unit at its own valuation means."
+     },
+     {
+      "text": "$32",
+      "trap": "cs-survives",
+      "why": "That is the surplus buyers would keep if she posted the single price $12. Perfect discrimination takes exactly that and adds it to profit."
+     },
+     {
+      "text": "$16",
+      "trap": "cs-survives",
+      "why": "There is no partial version. Either a buyer pays less than their valuation, which leaves surplus, or they pay all of it, which leaves none."
+     }
+    ]
+   },
+   {
+    "id": "6.4",
+    "review": "The efficient quantity here is 16 hours, and she sells 16. What is deadweight loss, and what does that make total surplus?",
+    "ap": "State the deadweight loss and the size of total surplus.",
+    "key": "$0, and total surplus is as large as a competitive market would make it",
+    "keyWhy": "Deadweight loss is the value of trades that should happen and do not. Every hour worth more than $4 gets made here, so there are none: $0. Total surplus reaches the competitive maximum of $128. What changes is not its size but who holds it — all of it is profit, and none of it is buyers’.",
+    "reveal": "dwl",
+    "wrong": [
+     {
+      "text": "$0, but total surplus is smaller because buyers keep nothing",
+      "trap": "cs-survives",
+      "why": "Total surplus counts everybody’s gains together, the firm’s included. Moving surplus from buyers to the firm changes who holds it, not how much there is."
+     },
+     {
+      "text": "$32",
+      "trap": "cs-survives",
+      "why": "That is the deadweight loss she would create posting the single price $12, holding output down to 8. Pricing hour by hour removes it."
+     },
+     {
+      "text": "$64",
+      "trap": "cs-survives",
+      "why": "Deadweight loss would need output held BELOW 16. She is selling every hour worth making, so the wedge is gone entirely."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D7",
+  "title": "Perfect discrimination, with a fixed cost to cover",
+  "scenario": "Keystone Water is the only water utility in the valley. The pipe network costs $32 a day whatever it pumps, and each thousand gallons costs $4 more to deliver. Demand is P = 24 − 2Q, in thousands of gallons. Suppose it could meter every customer separately and bill each one exactly what that water is worth to them.",
+  "setup": "P = 24 − 2Q · MC = $4 · FC = $32 · every unit billed at its own valuation",
+  "geo": "perfectFc",
+  "steps": [
+   {
+    "id": "7.1",
+    "review": "Billing every thousand gallons at what that water is worth to its buyer, how much does Keystone pump?",
+    "ap": "State the quantity pumped under perfect price discrimination.",
+    "key": "10",
+    "keyWhy": "24 − 2Q = $4 gives Q = 10, where demand meets marginal cost. The fixed cost does not enter: it is the same $32 whether Keystone pumps nothing or floods the valley, so it cannot change which gallon is worth pumping.",
+    "reveal": "quantity",
+    "wrong": [
+     {
+      "text": "5",
+      "trap": "price-off-mr",
+      "why": "That is MR = MC, which is where this firm stops when it has to post ONE price. Billing each customer separately takes that restraint away."
+     },
+     {
+      "text": "8",
+      "trap": "figure-swap",
+      "why": "That is where demand meets AVERAGE total cost, the break-even point a regulator might impose. Marginal cost is what decides the last gallon."
+     },
+     {
+      "text": "12",
+      "trap": "price-off-mr",
+      "why": "That is where demand reaches zero. Keystone stops where the price a customer will pay falls to $4, not to nothing."
+     }
+    ]
+   },
+   {
+    "id": "7.2",
+    "review": "The area between demand and marginal cost out to 10 comes to $100, and the network still costs $32 a day. What is the profit?",
+    "ap": "Calculate the profit under perfect price discrimination.",
+    "key": "$68",
+    "keyWhy": "$100 − $32 = $68. The triangle is what the metering collects; the network is a fixed cost and comes off the bottom line afterwards. It never touched the quantity, only what is left at the end of it.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$100",
+      "trap": "figure-swap",
+      "why": "That is the water revenue over and above delivery cost, before the $32 network is paid for. Keystone still has to cover it."
+     },
+     {
+      "text": "$132",
+      "trap": "figure-swap",
+      "why": "The network has been added instead of subtracted. It is a cost, so it comes off."
+     },
+     {
+      "text": "$18",
+      "trap": "figure-swap",
+      "why": "That is what this same firm earns posting a single price: 5 at $14, less the network. Metering each customer is worth far more."
+     }
+    ]
+   },
+   {
+    "id": "7.3",
+    "review": "Posting one price this firm earned $18. Metering every customer it earns $68. Where did the extra $50 come from?",
+    "ap": "Explain where the additional profit comes from.",
+    "key": "From the old consumer surplus and the old deadweight loss",
+    "keyWhy": "Under one price buyers kept $25 of surplus and another $25 of value was destroyed outright, because gallons worth more than $4 were never pumped. Metering collects the first and creates the second: $25 + $25 = $50, exactly the gap. Nothing was invented; it was moved and recovered.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "From charging every customer a higher price than before",
+      "trap": "cs-survives",
+      "why": "Most customers pay LESS than the old $14: everyone past the fifth thousand gallons is billed below it. The gain comes from volume and from the surplus on the early units, not from one higher price."
+     },
+     {
+      "text": "From the network cost falling once more water is pumped",
+      "trap": "figure-swap",
+      "why": "The network costs $32 a day at any output. Average fixed cost falls, but the fixed cost itself does not, and profit is measured against the whole $32."
+     },
+     {
+      "text": "From buyers, who still keep some surplus but less of it",
+      "trap": "cs-survives",
+      "why": "Buyers keep none of it. Every gallon is billed at exactly what it is worth to its buyer, which leaves consumer surplus at $0."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D8",
+  "title": "Where all the surplus goes",
+  "scenario": "Larkfield Labs holds the only patent on a diagnostic reagent. Demand is P = 24 − 2Q, each batch costs $4 to make, and there is no fixed cost. Posting one price it sells 5 batches at $14. Suppose instead it could negotiate every batch separately and charge each buyer exactly what that batch is worth to them.",
+  "setup": "P = 24 − 2Q · MC = ATC = $4 · no fixed cost · single price 5 at $14",
+  "geo": "perfect0",
+  "steps": [
+   {
+    "id": "8.1",
+    "review": "Negotiating every batch at its own buyer’s valuation, what does Larkfield earn?",
+    "ap": "Calculate the profit under perfect price discrimination.",
+    "key": "$100",
+    "keyWhy": "Output runs out to where demand meets marginal cost, Q = 10, and the firm keeps the whole area between them: ½ × 10 × ($24 − $4) = $100. With no fixed cost to cover, every penny of that triangle is profit.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$50",
+      "trap": "figure-swap",
+      "why": "That is the single-price profit, 5 batches at $14. Negotiating batch by batch doubles it here."
+     },
+     {
+      "text": "$200",
+      "trap": "figure-swap",
+      "why": "That is base × height without the half. The area between a straight demand curve and a flat marginal cost is a triangle."
+     },
+     {
+      "text": "$68",
+      "trap": "figure-swap",
+      "why": "That is the figure for a version of this firm carrying a $32 fixed cost. Larkfield has none, so nothing comes off."
+     }
+    ]
+   },
+   {
+    "id": "8.2",
+    "review": "Posting one price Larkfield earned $50, buyers kept $25, and $25 of value was lost to deadweight loss. Negotiating each batch it earns $100. How do those figures line up?",
+    "ap": "Explain how the single-price figures account for the discriminating profit.",
+    "key": "$50 + $25 + $25 = $100 — the firm now takes the old profit, the old surplus and the old loss",
+    "keyWhy": "Three separate pieces end up in the same pocket. The $50 it already made; the $25 buyers used to keep, now billed away; and the $25 that used to be destroyed because batches worth making went unmade, now recovered by making them. That is the whole of the surplus, and it is the clearest statement of what first-degree discrimination does.",
+    "reveal": "decompose",
+    "wrong": [
+     {
+      "text": "$100 is simply double $50, because the firm sells twice as many batches",
+      "trap": "figure-swap",
+      "why": "Output does double, from 5 to 10, and the profit does double — but that is an accident of these particular numbers, not a rule. Change the demand curve and the two stop matching; the three pieces adding up never does."
+     },
+     {
+      "text": "$75, because deadweight loss is destroyed value and cannot be collected",
+      "trap": "cs-survives",
+      "why": "It cannot be collected while output is held at 5. Raising output to 10 is exactly how it gets recovered: those batches now get made."
+     },
+     {
+      "text": "$75, because buyers still keep their $25",
+      "trap": "cs-survives",
+      "why": "They keep none of it. Every batch is priced at what it is worth to its buyer, so consumer surplus is $0."
+     }
+    ]
+   },
+   {
+    "id": "8.3",
+    "review": "A competitive market facing this same demand and these same costs would reach Q = 10 as well. How does total surplus here compare with that?",
+    "ap": "Compare total surplus under perfect price discrimination with the competitive outcome.",
+    "key": "The same total, but all of it goes to the firm",
+    "keyWhy": "Both reach Q = 10, the quantity where demand meets marginal cost, so both create the same $100 of total surplus and neither wastes anything. The difference is entirely in who holds it: competition leaves it with buyers, perfect discrimination hands every penny to the seller.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "Lower, because a monopolist always restricts output below the competitive level",
+      "trap": "cs-survives",
+      "why": "Usually true, and not here: this is the one case in the unit where a monopolist produces the competitive quantity, 10."
+     },
+     {
+      "text": "Higher, because the firm captures surplus that would otherwise be lost",
+      "trap": "cs-survives",
+      "why": "Captured surplus is not created surplus. The $100 was already there under competition; discrimination moves it rather than adding to it."
+     },
+     {
+      "text": "Lower, because consumer surplus is $0 and total surplus counts buyers only",
+      "trap": "cs-survives",
+      "why": "Total surplus counts the firm’s gains alongside buyers’. A dollar of profit weighs the same in the total as a dollar of consumer surplus."
+     }
+    ]
+   },
+   {
+    "id": "8.4",
+    "review": "This is the only case in the unit where a monopolist produces the quantity a competitive market would. Why does pricing each unit separately do that?",
+    "ap": "Explain why perfect price discrimination reaches the competitive quantity.",
+    "key": "Selling one more no longer forces the price down on the units before it",
+    "keyWhy": "A single-price monopolist loses something on every batch it had already sold whenever it cuts the price to sell one more, which is why its MR falls below the demand curve and why it stops at 5. Price each batch on its own and that loss disappears: MR on each batch IS its own price. Every batch worth more than $4 to somebody is now worth making, which carries output out to 10.",
+    "reveal": "efficient",
+    "wrong": [
+     {
+      "text": "Because negotiating with each buyer separately costs the firm its market power",
+      "trap": "wrong-condition",
+      "why": "Market power is what makes the whole scheme possible — without it the firm could not set any price. Perfect discrimination is market power used to the fullest."
+     },
+     {
+      "text": "Because marginal revenue is zero on every batch once prices are individual",
+      "trap": "price-off-mr",
+      "why": "Marginal revenue is not zero; it equals that batch’s own price. That is precisely why the firm keeps going until the price falls to marginal cost."
+     },
+     {
+      "text": "Because a regulator has forced the price down to marginal cost",
+      "trap": "wrong-condition",
+      "why": "Nobody has regulated Larkfield. It reaches the efficient quantity by chasing profit, which is what makes the result surprising."
+     }
+    ]
+   }
+  ]
+ }
+];
+
+const GEO = {
+ "D1": {
+  "kind": "none"
+ },
+ "D2": {
+  "kind": "two",
+  "panels": [
+   {
+    "name": "Adults",
+    "a": 12.0,
+    "b": 1.0,
+    "mc": 2.0,
+    "q": 5.0,
+    "p": 7.0,
+    "profit": 25.0,
+    "areaValue": 25.0,
+    "pointKey": "adult",
+    "profitKey": "adultProfit",
+    "xmax": 13.0,
+    "ymax": 13.2,
+    "tick": 3.0,
+    "vtick": 3.0,
+    "xlab": "Hundred tickets",
+    "ylab": "Price ($)"
+   },
+   {
+    "name": "Students",
+    "a": 8.0,
+    "b": 0.5,
+    "mc": 2.0,
+    "q": 6.0,
+    "p": 5.0,
+    "profit": 18.0,
+    "areaValue": 18.0,
+    "pointKey": "student",
+    "profitKey": "both",
+    "xmax": 17.0,
+    "ymax": 13.2,
+    "tick": 4.0,
+    "vtick": 3.0,
+    "xlab": "Hundred tickets",
+    "ylab": "Price ($)"
+   }
+  ]
+ },
+ "D3": {
+  "kind": "two",
+  "panels": [
+   {
+    "name": "Adults",
+    "a": 12.0,
+    "b": 1.0,
+    "mc": 2.0,
+    "q": 5.0,
+    "p": 7.0,
+    "profit": 25.0,
+    "areaValue": 25.0,
+    "pointKey": "adult",
+    "profitKey": "both",
+    "xmax": 13.0,
+    "ymax": 13.2,
+    "tick": 3.0,
+    "vtick": 3.0,
+    "xlab": "Hundred tickets",
+    "ylab": "Price ($)"
+   },
+   {
+    "name": "Students",
+    "a": 8.0,
+    "b": 0.5,
+    "mc": 2.0,
+    "q": 6.0,
+    "p": 5.0,
+    "profit": 18.0,
+    "areaValue": 18.0,
+    "pointKey": "student",
+    "profitKey": "both",
+    "xmax": 17.0,
+    "ymax": 13.2,
+    "tick": 4.0,
+    "vtick": 3.0,
+    "xlab": "Hundred tickets",
+    "ylab": "Price ($)"
+   }
+  ]
+ },
+ "D4": {
+  "kind": "one",
+  "panels": [
+   {
+    "name": "Both queues at one price",
+    "a": 12.0,
+    "b": 1.0,
+    "mc": 2.0,
+    "noMr": true,
+    "dPts": [
+     [
+      0.0,
+      12.0
+     ],
+     [
+      4.0,
+      8.0
+     ],
+     [
+      28.0,
+      0.0
+     ]
+    ],
+    "xmax": 30.0,
+    "ymax": 13.2,
+    "tick": 6.0,
+    "vtick": 3.0,
+    "xlab": "Hundred tickets",
+    "ylab": "Price ($)",
+    "compareKey": "compare",
+    "compareText": "Best single price $40 — segmenting earns $43",
+    "marks": [
+     {
+      "p": 5.0,
+      "q": 13.0,
+      "profit": 39.0,
+      "key": "q5"
+     },
+     {
+      "p": 6.0,
+      "q": 10.0,
+      "profit": 40.0,
+      "key": "q6",
+      "best": true
+     },
+     {
+      "p": 7.0,
+      "q": 7.0,
+      "profit": 35.0,
+      "key": "best"
+     }
+    ]
+   }
+  ]
+ },
+ "D5": {
+  "kind": "none"
+ },
+ "D6": {
+  "kind": "one",
+  "panels": [
+   {
+    "name": null,
+    "a": 20.0,
+    "b": 1.0,
+    "mc": 4.0,
+    "q": 16.0,
+    "perfect": true,
+    "areaValue": 128.0,
+    "profit": 128.0,
+    "quantityKey": "quantity",
+    "profitKey": "profit",
+    "csKey": "cs",
+    "xmax": 18.0,
+    "ymax": 22.0,
+    "tick": 4.0,
+    "vtick": 4.0,
+    "xlab": "Quantity",
+    "ylab": "Price ($)"
+   }
+  ]
+ },
+ "D7": {
+  "kind": "one",
+  "panels": [
+   {
+    "name": null,
+    "a": 24.0,
+    "b": 2.0,
+    "mc": 4.0,
+    "q": 10.0,
+    "perfect": true,
+    "areaValue": 100.0,
+    "profit": 68.0,
+    "quantityKey": "quantity",
+    "profitKey": "profit",
+    "csKey": "cs",
+    "xmax": 13.0,
+    "ymax": 26.4,
+    "tick": 3.0,
+    "vtick": 6.0,
+    "xlab": "Quantity",
+    "ylab": "Price ($)",
+    "single": {
+     "q": 5.0,
+     "p": 14.0
+    },
+    "compareKey": "compare"
+   }
+  ]
+ },
+ "D8": {
+  "kind": "one",
+  "panels": [
+   {
+    "name": null,
+    "a": 24.0,
+    "b": 2.0,
+    "mc": 4.0,
+    "q": 10.0,
+    "perfect": true,
+    "areaValue": 100.0,
+    "profit": 100.0,
+    "quantityKey": "quantity",
+    "profitKey": "profit",
+    "csKey": "cs",
+    "xmax": 13.0,
+    "ymax": 26.4,
+    "tick": 3.0,
+    "vtick": 6.0,
+    "xlab": "Quantity",
+    "ylab": "Price ($)",
+    "single": {
+     "q": 5.0,
+     "p": 14.0
+    },
+    "compareKey": "compare",
+    "decomposeText": "$50 + $25 + $25"
+   }
+  ]
+ }
+};
+
+const TRAPS = {
+ "elasticity-backwards": "Charged the more elastic group the higher price",
+ "profit-join": "Joined the two markets’ profits wrongly",
+ "cs-survives": "Left consumer surplus alive under perfect discrimination",
+ "wrong-condition": "Named the wrong condition for discrimination",
+ "single-price-safer": "Took one price to be as good as segmenting",
+ "only-harms": "Took discrimination to harm every buyer",
+ "price-off-mr": "Read the price off MR or MC, not off demand",
+ "figure-swap": "Right method, wrong figure"
+};
+
+const BANDS = [[90, "Secure"], [75, "Nearly there"], [55, "Getting it"], [0, "Keep going"]];
+
+/* ================= STATE =================
+   mode 1 = Helpful Review: the conditions and the rule stay on screen, the step
+   wording scaffolds, and a wrong answer buys one retry before the explanation.
+   mode 2 = AP Exam Difficulty: no strip, exam wording, first answer counts,
+   and no gridlines.
+   Switching restarts the module, which is why the note says so. */
+let mode = 1;
+let problemOrder = [], pIdx = 0, sIdx = 0;
+let optionOrder = [];
+let answered = false, retryUsed = false, scoredThisStep = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perProblem = {};
+let revealed = {};
+
+/* Every step that has been finally answered, keyed by problem and step id:
+   { picked, right, retryUsed }. This is what makes going BACK safe. The score
+   is added the first time a step is finally answered and never again, so
+   revisiting a step -- however many times, and whatever is clicked there --
+   cannot move it. A student may go back to see where they went wrong; they
+   cannot go back to earn the mark. */
+let seen = {};
+const stepKey = (p, st) => p.id + '|' + st.id;
+
+/* How far a staged reveal has got. The caption runs outside drawGraph and so
+   cannot borrow the one in there; without it a staged key reads as undefined
+   and the caption quietly drops the line instead of reporting it. */
+function stageOf(k){
+  if(revealed[k]) return Infinity;
+  let n = 0;
+  for(const r in revealed){
+    const m = /^(.+):(\d+)$/.exec(r);
+    if(m && m[1] === k && revealed[r]) n = Math.max(n, +m[2]);
+  }
+  return n;
+}
+
+const MODE_NOTE = {
+  1: 'The conditions and the elasticity rule stay on screen, the steps walk you through, and a wrong answer buys one more try.',
+  2: 'No reminders, no gridlines, exam wording, and the first answer counts. Switching restarts the module.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentProblem(){ return PROBLEMS[problemOrder[pIdx]]; }
+function currentStep(){ return currentProblem().steps[sIdx]; }
+function promptText(st){ return mode === 1 ? st.review : st.ap; }
+function geo(){ return GEO[currentProblem().id]; }
+
+/* ================= DIAGRAM =================
+   Two shapes. A SEGMENTED market is two panels side by side, each its own
+   little monopoly with its own demand, MR and profit rectangle, because that
+   is exactly how the firm solves it. PERFECT discrimination is one panel in
+   which the entire area between demand and marginal cost is profit -- and the
+   point of drawing it that way is that the student can see consumer surplus
+   has nowhere left to be. */
+const VB = { w: 620, h: 360 };
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function money(v){
+  v = Number(v);
+  const s = Math.abs(v) % 1 > 1e-9 ? Math.abs(v).toFixed(2)
+                                   : Math.abs(v).toLocaleString('en-US');
+  return (v < 0 ? '-$' : '$') + s;
+}
+function num(v){
+  v = Number(v);
+  return Math.abs(v) % 1 > 1e-9 ? String(+v.toFixed(2)) : String(v);
+}
+
+function drawGraph(){
+  const svg = document.getElementById('graph');
+  svg.innerHTML = '';
+  const g = geo();
+  const show = k => !!revealed[k];
+  if(!g || g.kind === 'none'){
+    const t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('x', VB.w / 2); t.setAttribute('y', VB.h / 2);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'panel-name');
+    t.textContent = 'This one is about the ideas, not the arithmetic.';
+    svg.appendChild(t);
+    return;
+  }
+
+  const el = (name, attrs, text, parent) => {
+    const n = document.createElementNS(SVGNS, name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  };
+
+  const panels = g.panels || [g];
+  const M = { l: 44, r: 16, t: 26, b: 40 };
+  const gap = 24;
+  const boxW = (VB.w - gap * (panels.length - 1)) / panels.length;
+
+  panels.forEach((pn, i) => {
+    const x0 = i * (boxW + gap);
+    const P = { x0: x0 + M.l, x1: x0 + boxW - M.r, y0: VB.h - M.b, y1: M.t };
+    const xmax = pn.xmax || (pn.a / pn.b) * 1.1;
+    const ymax = pn.ymax || pn.a * 1.1;
+    const X = q => P.x0 + (q / xmax) * (P.x1 - P.x0);
+    const Y = v => P.y0 - (v / ymax) * (P.y0 - P.y1);
+    const dAt = q => pn.a - pn.b * q;
+
+    /* a clip so a curve run past the box is trimmed rather than escaping it */
+    const clipId = 'clip' + i;
+    const defs = el('defs', {});
+    const cp = el('clipPath', { id: clipId }, undefined, defs);
+    el('rect', { x: P.x0, y: P.y1, width: P.x1 - P.x0, height: P.y0 - P.y1 }, undefined, cp);
+    const CLIP = 'url(#' + clipId + ')';
+
+    if(panels.length > 1 || pn.name)
+      el('text', { x: (P.x0 + P.x1) / 2, y: M.t - 10, 'text-anchor': 'middle',
+                   class: 'panel-name' }, pn.name || '');
+
+    /* axes */
+    el('line', { class: 'axis', x1: P.x0, y1: P.y1, x2: P.x0, y2: P.y0 });
+    el('line', { class: 'axis', x1: P.x0, y1: P.y0, x2: P.x1, y2: P.y0 });
+    el('text', { x: (P.x0 + P.x1) / 2, y: VB.h - 8, 'text-anchor': 'middle',
+                 class: 'lab' }, pn.xlab || 'Quantity');
+    el('text', { x: x0 + 12, y: (P.y0 + P.y1) / 2, 'text-anchor': 'middle', class: 'lab',
+                 transform: 'rotate(-90 ' + (x0 + 12) + ' ' + ((P.y0 + P.y1) / 2) + ')' },
+       pn.ylab || 'Price ($)');
+
+    /* ticks */
+    const tick = pn.tick || Math.max(2, Math.round(xmax / 6));
+    for(let q = tick; q <= xmax; q += tick){
+      el('line', { class: 'grid', x1: X(q), y1: P.y0, x2: X(q), y2: P.y0 + 4 });
+      el('text', { x: X(q), y: P.y0 + 16, 'text-anchor': 'middle', class: 'tick' }, num(q));
+    }
+    const vt = pn.vtick || Math.max(2, Math.round(ymax / 5));
+    for(let v = vt; v <= ymax; v += vt){
+      el('line', { class: 'grid', x1: P.x0 - 4, y1: Y(v), x2: P.x0, y2: Y(v) });
+      el('text', { x: P.x0 - 7, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, money(v));
+    }
+
+    /* ---- the shaded regions, under the curves ---- */
+    const poly = (pts, cls) =>
+      el('polygon', { class: cls, 'clip-path': CLIP,
+                      points: pts.map(pt => X(pt[0]) + ',' + Y(pt[1])).join(' ') });
+
+    if(pn.profitKey && show(pn.profitKey)){
+      if(pn.perfect)
+        /* the whole triangle between demand and MC: every unit sold at its own
+           buyer's valuation, so all of it is the firm's */
+        poly([[0, pn.a], [0, pn.mc], [pn.q, pn.mc]], 'area profit');
+      else
+        poly([[0, pn.mc], [0, pn.p], [pn.q, pn.p], [pn.q, pn.mc]], 'area profit');
+    }
+    if(pn.csKey && show(pn.csKey) && !pn.perfect)
+      poly([[0, pn.a], [0, pn.p], [pn.q, pn.p]], 'area cs');
+
+    /* ---- the curves ---- */
+    if(pn.dPts)
+      el('polyline', { class: 'curve demand', 'clip-path': CLIP, fill: 'none',
+                       points: pn.dPts.map(pt => X(pt[0]) + ',' + Y(pt[1])).join(' ') });
+    else
+      el('line', { class: 'curve demand', 'clip-path': CLIP,
+                   x1: X(0), y1: Y(pn.a), x2: X(pn.a / pn.b), y2: Y(0) });
+    if(!pn.noMr)
+      el('line', { class: 'curve mr', 'clip-path': CLIP,
+                   x1: X(0), y1: Y(pn.a), x2: X(pn.a / (2 * pn.b)), y2: Y(0) });
+    el('line', { class: 'curve mc', 'clip-path': CLIP,
+                 x1: X(0), y1: Y(pn.mc), x2: X(xmax), y2: Y(pn.mc) });
+
+    /* Curve names, lifted clear of the axis. Both curves run down to the
+       x-axis, so a label hung at the intercept lands on the axis line with
+       the tick numbers just below it. Naming each curve part-way up instead
+       keeps the label on its own curve and off everything else. */
+    const name = (q, v, txt, cls, anchor) =>
+      el('text', { x: Math.max(P.x0 + 4, Math.min(X(q) + 6, P.x1 - 4)),
+                   y: Math.max(Y(v) - 7, P.y1 + 11),
+                   class: cls, 'text-anchor': anchor || 'start' }, txt);
+    name(pn.a / pn.b * 0.62, pn.a * 0.38, 'D', 'lab demand');
+    if(!pn.noMr) name(pn.a / (2 * pn.b) * 0.08, pn.a * 0.93, 'MR', 'lab mr');
+    el('text', { x: P.x1 - 2, y: Y(pn.mc) - 6, 'text-anchor': 'end', class: 'lab mc' }, 'MC');
+
+    /* candidate single prices, one per step that works one out */
+    (pn.marks || []).forEach(mk => {
+      if(!show(mk.key)) return;
+      el('line', { class: 'regline', x1: X(0), y1: Y(mk.p), x2: X(mk.q), y2: Y(mk.p) });
+      el('circle', { class: mk.best ? 'marker comp' : 'marker', cx: X(mk.q), cy: Y(mk.p),
+                     r: mk.best ? 5.5 : 4.5 });
+      el('text', { x: Math.min(X(mk.q) + 8, P.x1 - 2), y: Y(mk.p) - 8, 'text-anchor': 'end',
+                   class: mk.best ? 'flag comp' : 'flag' },
+         money(mk.p) + ' \u2192 ' + num(mk.q) + (mk.profit !== undefined
+           ? ', ' + money(mk.profit) : ''));
+    });
+
+    /* ---- the chosen point ---- */
+    if(pn.pointKey && show(pn.pointKey) && pn.q !== undefined){
+      el('line', { class: 'priceline', x1: X(0), y1: Y(pn.p), x2: X(pn.q), y2: Y(pn.p) });
+      el('line', { class: 'priceline', x1: X(pn.q), y1: Y(0), x2: X(pn.q), y2: Y(pn.p) });
+      el('circle', { class: 'marker', cx: X(pn.q), cy: Y(pn.p), r: 5.5 });
+      el('text', { x: Math.min(X(pn.q) + 9, P.x1 - 2), y: Math.max(Y(pn.p) - 9, P.y1 + 11),
+                   'text-anchor': 'end', class: 'flag' },
+         num(pn.q) + ' at ' + money(pn.p));
+    }
+    /* perfect discrimination: the quantity it runs out to */
+    if(pn.perfect && pn.quantityKey && show(pn.quantityKey)){
+      el('line', { class: 'priceline', x1: X(pn.q), y1: Y(0), x2: X(pn.q), y2: Y(pn.mc) });
+      el('circle', { class: 'marker comp', cx: X(pn.q), cy: Y(pn.mc), r: 5 });
+      el('text', { x: X(pn.q) - 7, y: Y(pn.mc) + 16,
+                   'text-anchor': 'end', class: 'flag comp' }, 'Q = ' + num(pn.q));
+    }
+    if(pn.perfect && show('efficient'))
+      el('text', { x: X(pn.q) - 7, y: Y(pn.mc) + 30,
+                   'text-anchor': 'end', class: 'flag comp' }, 'the competitive quantity');
+
+    /* and the single-price point it is being measured against */
+    if(pn.single && pn.compareKey && show(pn.compareKey)){
+      el('line', { class: 'regline', x1: X(0), y1: Y(pn.single.p),
+                   x2: X(pn.single.q), y2: Y(pn.single.p) });
+      el('circle', { class: 'marker', cx: X(pn.single.q), cy: Y(pn.single.p), r: 4.5 });
+      el('text', { x: Math.min(X(pn.single.q) + 8, P.x1 - 2), y: Y(pn.single.p) - 8,
+                   'text-anchor': 'end', class: 'flag' },
+         'one price ' + money(pn.single.p));
+    }
+    /* the segmented total set against the best single price, in words, because
+       the two cannot both be drawn on one set of axes */
+    if(pn.compareText && pn.compareKey && show(pn.compareKey))
+      el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 14, 'text-anchor': 'middle',
+                   class: 'cs-zero' }, pn.compareText);
+
+    /* CS = 0, said out loud on the diagram */
+    /* Once the WHOLE area between demand and MC is shaded as profit there is
+       nowhere left for consumer surplus to be, so the panel says so as soon as
+       the shading appears -- not only in the problems that happen to have a
+       step asking about it. That is the thing the diagram exists to show. */
+    if(pn.perfect && pn.profitKey && show(pn.profitKey))
+      el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 16, 'text-anchor': 'middle',
+                   class: 'cs-zero' },
+         'Consumer surplus = $0'
+         + (show('cs') ? ' \u2014 every dollar of it is profit' : '')
+         + (show('dwl') ? '   \u00b7   Deadweight loss = $0' : ''));
+
+    /* the profit figure, written on the shaded region */
+    if(pn.profitKey && show(pn.profitKey) && pn.areaValue !== undefined)
+      el('text', { x: X(pn.q * 0.30),
+                   y: Y(pn.perfect ? pn.mc + (pn.a - pn.mc) * 0.35
+                                   : pn.mc + (pn.p - pn.mc) * 0.34),
+                   'text-anchor': 'middle', class: 'area-lab ps' },
+         (pn.decomposeText && show('decompose')) ? pn.decomposeText : money(pn.areaValue));
+  });
+}
+
+function graphNote(){
+  const note = document.getElementById('graphNote');
+  const g = geo();
+  const bits = [];
+  if(g && g.kind !== 'none'){
+    (g.panels || [g]).forEach(pn => {
+      const who = pn.name ? pn.name.toLowerCase() + ': ' : '';
+      if(pn.pointKey && revealed[pn.pointKey])
+        bits.push(who + num(pn.q) + ' at ' + money(pn.p));
+      if(pn.quantityKey && revealed[pn.quantityKey])
+        bits.push(who + 'output out to ' + num(pn.q) + ', where demand meets MC');
+      if(pn.profitKey && revealed[pn.profitKey] && pn.profit !== undefined)
+        bits.push(who + (pn.areaValue !== pn.profit
+          ? money(pn.areaValue) + ' shaded, ' + money(pn.profit) + ' once the fixed cost is paid'
+          : 'profit ' + money(pn.profit) + ' shaded'));
+      if(pn.csKey && revealed[pn.csKey])
+        bits.push(pn.perfect ? 'consumer surplus nil, and no deadweight loss'
+                             : who + 'consumer surplus shaded above the price');
+      if(pn.single && pn.compareKey && revealed[pn.compareKey])
+        bits.push('the single-price outcome marked for comparison');
+      (pn.marks || []).forEach(mk => {
+        if(revealed[mk.key])
+          bits.push(money(mk.p) + ' sells ' + num(mk.q)
+                    + (mk.profit !== undefined ? ' for ' + money(mk.profit) : ''));
+      });
+      if(pn.compareText && pn.compareKey && revealed[pn.compareKey])
+        bits.push(pn.compareText.toLowerCase());
+    });
+  }
+  note.textContent = bits.length ? bits.join(' \u00b7 ') + '.'
+    : (g && g.kind === 'none'
+       ? 'No diagram for this one: it turns on the conditions and the welfare story, not a curve.'
+       : 'Demand, marginal revenue and marginal cost are given. Everything else is drawn in as you work it out.');
+  note.classList.toggle('waiting', !bits.length);
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  /* ORDER is a list of groups: a group with `shuffle` reorders freely, a
+     group with `fixed` holds its place. Problem 4 weighs up the three
+     outcomes before it, so it cannot float; the rest of the first block can. */
+  problemOrder = [];
+  ORDER.forEach(grp => {
+    const ids = grp.shuffle || [grp.fixed];
+    const idx = ids.map(id => PROBLEMS.findIndex(p => p.id === id));
+    const take = grp.shuffle ? shuffledIndices(idx.length).map(i => idx[i]) : idx;
+    take.forEach(i => problemOrder.push(i));
+  });
+  pIdx = 0;
+  score = { correct: 0, total: 0 };
+  seen = {};
+  trapCounts = {};
+  perProblem = {};
+  PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainGrid').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadProblem();
+}
+
+function loadProblem(){
+  sIdx = 0;
+  revealed = {};
+  const p = currentProblem();
+  (p.given || []).forEach(k => revealed[k] = true);
+  document.getElementById('bizName').textContent = p.title;
+  document.getElementById('blurbText').textContent = p.scenario;
+  document.getElementById('setupText').textContent = p.setup;
+  document.getElementById('problemCount').textContent =
+    `Problem ${pIdx + 1} of ${PROBLEMS.length}`;
+  loadStep();
+}
+
+function loadStep(){
+  answered = false; retryUsed = false; scoredThisStep = false;
+  const p = currentProblem(), st = currentStep();
+  const done = seen[stepKey(p, st)];
+
+  /* Rebuild the diagram from the steps actually answered, so stepping back
+     rolls the panel back with it instead of leaving later work on screen. */
+  revealed = {};
+  (p.given || []).forEach(k => revealed[k] = true);
+  p.steps.forEach((s2, i) => {
+    if(i > sIdx || !seen[stepKey(p, s2)]) return;
+    if(s2.reveal) revealWith(s2.reveal);
+  });
+  document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('promptText').textContent = promptText(st);
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+  document.getElementById('revisitNote').textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  const lastStep = sIdx === p.steps.length - 1;
+  const lastProblem = pIdx === PROBLEMS.length - 1;
+  nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
+  document.getElementById('reshuffleBtn').disabled = false;
+  document.getElementById('backBtn').disabled = (pIdx === 0 && sIdx === 0);
+
+  optionOrder = done ? done.order.slice() : shuffledIndices(4);
+  renderOptions();
+  if(done) restoreAnswered(done, st);
+  drawGraph();
+  graphNote();
+}
+
+/* A step you have come back to. It shows what you picked and why it was right
+   or wrong, with the options locked: there is nothing to win here a second
+   time, and the score has already been written. */
+function restoreAnswered(done, st){
+  answered = true; retryUsed = done.retryUsed;
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(optionOrder[pos] === done.picked) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(done.right){
+    v.textContent = done.retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[done.picked - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('revisitNote').textContent =
+    'Looking back at a step you have already answered — the score for it is settled.';
+}
+
+function renderOptions(){
+  const st = currentStep();
+  const all = [st.key, ...st.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[idx];
+    btn.addEventListener('click', () => handleAnswer(idx, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const before = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === before && ++guard < 20);
+  renderOptions();
+}
+
+/* a piece cannot be drawn without the pieces it stands on */
+/* A piece cannot be drawn without the pieces it stands on: a profit
+   rectangle needs its own price and quantity on the panel first, and the
+   second market's rectangle does not erase the first market's. */
+function revealWith(key){
+  revealed[key] = true;
+  if(key === 'adultProfit') revealed.adult = true;
+  if(key === 'both'){ revealed.adult = true; revealed.student = true;
+                      revealed.adultProfit = true; }
+  if(key === 'profit') revealed.quantity = true;
+  if(key === 'cs' || key === 'dwl'){ revealed.quantity = true; revealed.profit = true; }
+  if(key === 'decompose'){ revealed.profit = true; revealed.quantity = true; }
+  if(key === 'efficient'){ revealed.quantity = true; revealed.profit = true;
+                           revealed.compare = true; }
+  if(key === 'compare'){ revealed.quantity = true;
+                         revealed.q5 = true; revealed.q6 = true; revealed.best = true; }
+  if(key === 'q6') revealed.q5 = true;
+  if(key === 'best'){ revealed.q5 = true; revealed.q6 = true; }
+}
+
+function handleAnswer(idx, btn){
+  if(answered) return;
+  const p = currentProblem(), st = currentStep();
+  /* A step already settled is never scored again, whatever is clicked on it.
+     loadStep locks a revisited step, so this is a second lock behind the
+     first: the score cannot be moved by going back. */
+  if(seen[stepKey(p, st)]) return;
+  const right = idx === 0;
+
+  if(!right){
+    const w = st.wrong[idx - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+
+  if(!right && mode === 1 && !retryUsed){
+    retryUsed = true;
+    if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+    btn.classList.add('incorrect', 'spent');
+    btn.disabled = true;
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    document.getElementById('trapTag').textContent = '';
+    const v = document.getElementById('feedbackVerdict');
+    v.textContent = 'Not that one — you have one more try.';
+    v.className = 'feedback-verdict retry';
+    document.getElementById('feedbackExplain').textContent =
+      'That answer is already counted, so this try is for the understanding rather than the score. '
+      + 'Look again at which rule the question is asking you to apply, and to which curve.';
+    return;
+  }
+
+  answered = true;
+  if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+  if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+  seen[stepKey(p, st)] = { picked: idx, right: right, retryUsed: retryUsed,
+                           order: optionOrder.slice() };
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[idx - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  if(st.reveal) revealWith(st.reveal);
+  drawGraph();
+  graphNote();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = currentProblem();
+  if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
+  else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
+  else showResults();
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  if(sIdx > 0){ sIdx--; loadStep(); }
+  else if(pIdx > 0){
+    pIdx--;
+    const prev = currentProblem();
+    loadProblem();
+    sIdx = prev.steps.length - 1;
+    loadStep();
+  }
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainGrid').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const body = document.getElementById('trapBody');
+  body.innerHTML = '';
+  if(!entries.length){
+    body.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the module, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>

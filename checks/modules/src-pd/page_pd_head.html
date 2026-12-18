@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price Discrimination &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --atc: #B8872C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .revisit-note{
+    margin:10px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-soft);
+    min-height:0;
+  }
+  .revisit-note:empty{margin:0;}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.profit{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.effmr{stroke:var(--indigo);stroke-width:3;stroke-linejoin:round;}
+  .regline{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:9 4;}
+  .ceilline{stroke:var(--incorrect);stroke-width:2.4;}
+  .band{fill:var(--accent);fill-opacity:.17;stroke:none;}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.profit{fill:var(--accent);fill-opacity:.40;stroke:#B8872C;stroke-width:1.6;}
+  /* the two side-by-side panels of a segmented market */
+  .panel-frame{fill:none;stroke:var(--border);stroke-width:1.2;}
+  .panel-name{font-size:12px;font-weight:800;fill:var(--ink-soft);letter-spacing:.04em;}
+  .cs-zero{font-size:12px;font-weight:800;fill:var(--teal);}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  .marker.atc{fill:var(--atc);}
+  .marker.root{fill:var(--surface);stroke:var(--atc);stroke-width:2.4;}
+  .marker.pick{fill:var(--atc);stroke:var(--ink);stroke-width:2;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.flag.ceil{fill:var(--incorrect);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Price Discrimination</h1>
+      <p>Eight problems. First the three conditions that have to hold before a firm can charge
+      two prices at all, and the rule for which group pays more. Then a cinema splitting its
+      queue in two, what that earns against the best single price it could post, and who gains
+      and who loses by it. Then perfect discrimination &mdash; every buyer charged their own
+      valuation &mdash; which turns out to be the one case in this unit where a monopolist
+      produces exactly what a competitive market would.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Market power</span>
+    the firm must be able to set a price at all. A price-taker has nothing to discriminate with.
+    <br>
+    <span class="term">Separate</span>
+    buyers must be sortable by something observable &mdash; age, student card, where or when they
+    buy &mdash; that travels with willingness to pay.
+    <br>
+    <span class="term">No resale</span>
+    the cheap group must not be able to sell on to the expensive one, or the two prices collapse
+    into one.
+    <br>
+    <span class="term">The rule</span>
+    charge the <b>less</b> elastic group <b>more</b>. Sensitive buyers walk away fastest, so they
+    get the lower price. Segmenting beats any single price; <b>perfect</b> discrimination takes
+    output all the way out to <b>demand = MC</b>, leaving <b>CS = $0</b> and <b>DWL = $0</b>.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 8</span>
+      <span class="step-count" id="stepCount">Step 1 of 5</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <p class="revisit-note" id="revisitNote"></p>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="backBtn" type="button">&larr; Back a step</button>
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title" id="panelTitle">The market, and what the firm keeps</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legProfit"><i class="swatch area profit"></i>Profit</span>
+        <span id="legCs"><i class="swatch area cs"></i>Consumer surplus</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 620 360" role="img" aria-label="Demand, marginal revenue and marginal cost, with the firm's profit shaded; two panels side by side when the market is split into two groups"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>

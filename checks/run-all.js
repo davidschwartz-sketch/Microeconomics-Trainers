@@ -21,6 +21,7 @@ const steps = [
     ['module    monopoly welfare', 'modules/check-welf.js', here],
     ['module    which curves move', 'modules/check-cm.js', here],
     ['module    regulating a monopoly', 'modules/check-reg.js', here],
+    ['module    price discrimination', 'modules/check-pd.js', here],
   ]),
 ];
 
