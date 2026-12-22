@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monopolistic Competition &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --atc: #B8872C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .revisit-note{
+    margin:10px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-soft);
+    min-height:0;
+  }
+  .revisit-note:empty{margin:0;}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.profit{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.effmr{stroke:var(--indigo);stroke-width:3;stroke-linejoin:round;}
+  .regline{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:9 4;}
+  .ceilline{stroke:var(--incorrect);stroke-width:2.4;}
+  .band{fill:var(--accent);fill-opacity:.17;stroke:none;}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.profit{fill:var(--accent);fill-opacity:.40;stroke:#B8872C;stroke-width:1.6;}
+  .curve.atc{stroke:#B8872C;fill:none;stroke-width:2.6;}
+  .curve.avc{stroke:var(--ink-soft);fill:none;stroke-width:2;stroke-dasharray:5 4;}
+  .curve.ghost{opacity:.42;stroke-dasharray:6 5;}
+  .tangent{stroke:#2B2118;stroke-width:3.2;stroke-linecap:round;}
+  .bracket{stroke:var(--ink-soft);stroke-width:1.6;fill:none;}
+  .gapline{stroke:var(--incorrect);stroke-width:2.4;stroke-dasharray:4 3;}
+  /* the two side-by-side panels of a segmented market */
+  .panel-frame{fill:none;stroke:var(--border);stroke-width:1.2;}
+  .panel-name{font-size:12px;font-weight:800;fill:var(--ink-soft);letter-spacing:.04em;}
+  .cs-zero{font-size:12px;font-weight:800;fill:var(--teal);}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  .marker.atc{fill:var(--atc);}
+  .marker.root{fill:var(--surface);stroke:var(--atc);stroke-width:2.4;}
+  .marker.pick{fill:var(--atc);stroke:var(--ink);stroke-width:2;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.flag.ceil{fill:var(--incorrect);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Monopolistic Competition</h1>
+      <p>Eight problems following one juice bar from a profitable short run to its long run.
+      A firm with a product of its own prices exactly like a monopolist &mdash; until rivals copy
+      it, which they are free to do. Entry drags its demand curve left and flattens it until the
+      profit is gone and demand sits <em>tangent</em> to average total cost. The module then asks
+      what that outcome is worth: it leaves the firm with unused capacity, a price above marginal
+      cost, and costs above their own minimum &mdash; all of it while earning nothing at all.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP Exam Difficulty</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Short run</span>
+    it behaves as a monopolist: downward-sloping demand, <b>MR = MC</b>, price read up to demand.
+    Profit or loss are both possible.
+    <br>
+    <span class="term">Entry</span>
+    profit draws rivals with close substitutes. Each firm&rsquo;s demand shifts <b>left</b> and
+    gets <b>more elastic</b>. Losses do the reverse: exit shifts the survivors&rsquo; demand
+    <b>right</b>.
+    <br>
+    <span class="term">Long run</span>
+    demand is <b>tangent</b> to ATC &mdash; equal heights <em>and</em> equal slopes &mdash; so
+    profit is exactly <b>zero</b>.
+    <br>
+    <span class="term">Excess capacity</span>
+    the gap between least-cost scale and what the firm actually makes. It sits on the falling part
+    of ATC, so <b>P &gt; MC</b> and <b>ATC &gt; its minimum</b>: neither allocatively nor
+    productively efficient, despite the zero profit.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="problemCount">Problem 1 of 8</span>
+      <span class="step-count" id="stepCount">Step 1 of 5</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainGrid">
+    <div class="panel" id="quizPanel">
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="blurbText"></div>
+      <p class="setup" id="setupText"></p>
+      <div class="prompt" id="promptText">Loading&hellip;</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <p class="revisit-note" id="revisitNote"></p>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="backBtn" type="button">&larr; Back a step</button>
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next step</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title" id="panelTitle">The firm, its costs, and where it lands</div>
+      <div class="legend" id="legend">
+        <span id="legDemand"><i class="swatch" style="background:#2F6F62"></i>Demand</span>
+        <span id="legMr"><i class="swatch dash" style="color:#4A5FB0"></i>MR</span>
+        <span id="legMc"><i class="swatch" style="background:#C1542C"></i>MC</span>
+        <span id="legAtc"><i class="swatch" style="background:#B8872C"></i>ATC</span>
+        <span id="legAvc"><i class="swatch dash" style="color:#6B5D4C"></i>AVC</span>
+        <span id="legProfit"><i class="swatch area profit"></i>Profit</span>
+        <span id="legLoss"><i class="swatch area dwl"></i>Loss</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 600 400" role="img" aria-label="Demand, marginal revenue, marginal cost and the U-shaped average total cost curve, with the firm's chosen point and its profit or loss shaded"></svg>
+      </div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const ORDER = [{"fixed": "M1"}, {"fixed": "M2"}, {"shuffle": ["M3", "M4", "M5"]}, {"fixed": "M6"}, {"fixed": "M7"}, {"fixed": "M8"}];
+
+const PROBLEMS = [
+ {
+  "id": "M1",
+  "title": "A good year at the Pressery",
+  "scenario": "Fold Street Pressery is one of a dozen small juice bars in the district. Each sells a recipe of its own, so none of them is quite interchangeable with the others, and each faces a demand curve that slopes down. The Pressery’s is P = 22 − 2Q, in hundreds of bottles a week. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "D = 22 − 2Q · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "1.1",
+    "review": "Demand is P = 22 − 2Q, so MR = 22 − 4Q, against MC = 2 + Q. How much does the Pressery sell, and at what price?",
+    "ap": "State the quantity and price the firm chooses.",
+    "key": "Q = 4 at P = $14",
+    "keyWhy": "Set MR against MC: 22 − 4Q = 2 + Q gives 20 = 5Q, so Q = 4. The price comes off the DEMAND curve, not off MR: 22 − 2(4) = $14. A monopolistically competitive firm solves this exactly as a monopolist would — the difference between them shows up later, when other firms are free to copy it.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 4 at P = $6",
+      "trap": "price-off-mr",
+      "why": "$6 is what the last bottle COSTS to make at that quantity. What buyers pay is read up to the demand curve, which puts the price at $14."
+     },
+     {
+      "text": "Q = 5 at P = $12",
+      "trap": "figure-swap",
+      "why": "That solves 22 − 4Q = 2, treating marginal cost as a flat $2. MC here is 2 + Q: it rises with output, and at 4 units it has reached $6."
+     },
+     {
+      "text": "Q = 5.5 at P = $11",
+      "trap": "price-off-mr",
+      "why": "That is where MR reaches zero, which maximizes REVENUE. Profit stops growing earlier, where the last bottle’s revenue still covers its cost."
+     }
+    ]
+   },
+   {
+    "id": "1.2",
+    "review": "Total cost is 8 + 2Q + Q²/2. What is average total cost at 4 units?",
+    "ap": "Calculate average total cost at that quantity.",
+    "key": "$6",
+    "keyWhy": "Divide total cost by output: TC(4) = 8 + 8 + 8 = $24, and $24 ÷ 4 = $6. It is no accident that this is also the least ATC this firm can reach — 4 happens to be the quantity where MC cuts ATC from below.",
+    "reveal": "atc",
+    "wrong": [
+     {
+      "text": "$24",
+      "trap": "figure-swap",
+      "why": "That is TOTAL cost at 4 units. Average total cost spreads it over the units, which gives $6."
+     },
+     {
+      "text": "$4",
+      "trap": "figure-swap",
+      "why": "That is average VARIABLE cost, 2 + Q/2. Average TOTAL cost also carries the $8 of fixed cost, which adds $2 a unit here."
+     },
+     {
+      "text": "$2",
+      "trap": "figure-swap",
+      "why": "That is average FIXED cost alone, $8 spread over 4 units. The variable side adds another $4 on top."
+     }
+    ]
+   },
+   {
+    "id": "1.3",
+    "review": "The price is $14 and average total cost is $6, over 4 units. What is the profit?",
+    "ap": "Calculate the firm’s economic profit.",
+    "key": "$32",
+    "keyWhy": "($14 − $6) × 4 = $32. Check it as totals: revenue is $14 × 4 = $56 and total cost is $24, which leaves the same $32. This is economic profit, over and above what the owner could earn elsewhere, and that is exactly what makes it worth somebody else’s while to copy.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$56",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $14 × 4, with nothing taken off for the $24 it cost to make the bottles."
+     },
+     {
+      "text": "$8",
+      "trap": "figure-swap",
+      "why": "That is the margin on ONE unit. Profit is that margin across all 4 of them."
+     },
+     {
+      "text": "$16",
+      "trap": "figure-swap",
+      "why": "That halves a rectangle. The region between a flat price and a flat ATC over 4 units has square corners."
+     }
+    ]
+   },
+   {
+    "id": "1.4",
+    "review": "The Pressery is making $32 a week. Why will that not last?",
+    "ap": "Explain why this profit does not survive into the long run.",
+    "key": "Other firms will enter with close substitutes, because nothing stops them",
+    "keyWhy": "This is the one place monopolistic competition parts company with monopoly. A monopolist is protected by a barrier — a patent, a licence, control of an input. A juice bar is protected by nothing but its recipe, and $32 a week is ample reason for somebody to open a similar one two streets over. Entry carries on until the profit is gone.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "It will last, because the Pressery’s recipe is a barrier to entry",
+      "trap": "profit-persists",
+      "why": "A recipe makes the product different, which is what gives the firm its downward sloping demand curve. It does not stop anyone opening a juice bar of their own."
+     },
+     {
+      "text": "The Pressery will raise its price until the profit is competed away",
+      "trap": "profit-persists",
+      "why": "No firm competes away its own profit. $14 is already the price that maximizes it; moving off that price would lower profit, not raise it."
+     },
+     {
+      "text": "Nothing will change, since the firm is already maximizing profit",
+      "trap": "profit-persists",
+      "why": "It is maximizing profit given TODAY’S demand curve. What changes is the demand curve itself, once rivals arrive and take a share of the buyers."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M2",
+  "title": "Entry, and where it stops",
+  "scenario": "Two years on, four more juice bars have opened within a few streets of the Pressery. Its costs have not changed, but its demand curve has: it is now P = 10 − 1.5Q. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "D = 10 − 1.5Q after entry · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "2.1",
+    "review": "Rivals arrive selling close substitutes. What happens to the Pressery’s own demand curve?",
+    "ap": "State what entry does to the firm’s demand curve.",
+    "key": "It shifts LEFT, and it gets MORE elastic",
+    "keyWhy": "Two things at once, and students usually name only the first. The Pressery now shares the district with more sellers, so at any price it sells fewer bottles — the curve moves left. And buyers now have more places to go if it raises its price, so they walk away faster — the curve also gets flatter, which is to say more elastic. Both effects squeeze the profit.",
+    "reveal": "shift",
+    "wrong": [
+     {
+      "text": "It shifts left, keeping the same slope",
+      "trap": "figure-swap",
+      "why": "The shift is right and the slope is not. More substitutes means buyers are more willing to switch, and that shows up as a flatter, more elastic curve."
+     },
+     {
+      "text": "It shifts right, because the district now draws more buyers",
+      "trap": "figure-swap",
+      "why": "A larger district might draw more buyers in total, but this firm is now one of many splitting them. Its own share falls, which moves ITS curve left."
+     },
+     {
+      "text": "It stays where it is, and only the price falls",
+      "trap": "profit-persists",
+      "why": "If the curve did not move, the firm would simply keep choosing the same profitable point on it. The profit disappears precisely because the curve itself moves."
+     }
+    ]
+   },
+   {
+    "id": "2.2",
+    "review": "Entry has stopped, and demand is P = 10 − 1.5Q, so MR = 10 − 3Q. Where does the Pressery sell now, and at what price?",
+    "ap": "State the quantity and price after entry.",
+    "key": "Q = 2 at P = $7",
+    "keyWhy": "10 − 3Q = 2 + Q gives 8 = 4Q, so Q = 2, and demand puts the price at 10 − 1.5(2) = $7. Note how far both have fallen: from 4 units at $14 before the rivals arrived.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 2 at P = $4",
+      "trap": "price-off-mr",
+      "why": "$4 is marginal cost at 2 units, not the price. Buyers pay what the demand curve says, $7."
+     },
+     {
+      "text": "Q = 4 at P = $4",
+      "trap": "at-min-atc",
+      "why": "That is the quantity where ATC is least, and it does sit on the demand curve — but the firm does not choose it. It chooses where MR meets MC, which is 2 units."
+     },
+     {
+      "text": "Q = 3.33 at P = $5",
+      "trap": "price-off-mr",
+      "why": "That is where MR reaches zero, the revenue-maximizing quantity. Profit peaks earlier, where MR is still equal to MC."
+     }
+    ]
+   },
+   {
+    "id": "2.3",
+    "review": "Average total cost at 2 units is 8/2 + 2 + 1. What is the Pressery’s profit now?",
+    "ap": "Calculate economic profit after entry.",
+    "key": "$0",
+    "keyWhy": "ATC(2) = 4 + 2 + 1 = $7, and the price is also $7, so the margin is nothing at all and the profit is $0. That is not a coincidence of these numbers — it is where entry stops. While any economic profit is left, somebody else opens a juice bar; once it is gone, nobody does.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$6",
+      "trap": "figure-swap",
+      "why": "That uses MARGINAL cost, $4, in place of average total cost. The margin that matters for profit is price against ATC, and here they are both $7."
+     },
+     {
+      "text": "$2",
+      "trap": "at-min-atc",
+      "why": "That uses the LEAST ATC, $6, which the firm would reach only at 4 units. At the 2 it actually makes, ATC is $7."
+     },
+     {
+      "text": "$14",
+      "trap": "figure-swap",
+      "why": "That is total revenue, $7 × 2, before the $14 it cost to make those units is taken off. Revenue and profit coincide only when cost is nothing."
+     }
+    ]
+   },
+   {
+    "id": "2.4",
+    "review": "At 2 units the demand curve and the ATC curve are both at $7. What makes that a TANGENCY rather than just a crossing?",
+    "ap": "State what makes the long-run outcome a tangency.",
+    "key": "Their slopes match there as well — both are -1.5",
+    "keyWhy": "Equal heights alone would only mean the curves meet. What makes this a tangency is that they are going the same direction at that point: the demand curve’s slope is -1.5 everywhere, and the ATC curve’s slope is −8/Q² + ½, which at Q = 2 works out to −2 + ½ = -1.5. The curves touch and part again without ever crossing, which is why the firm can reach zero profit but never positive.",
+    "reveal": "tangency",
+    "wrong": [
+     {
+      "text": "They meet at exactly one point, which is what tangency means",
+      "trap": "figure-swap",
+      "why": "Meeting once is necessary and not sufficient — two curves can cross once at an angle. Tangency needs the slopes to agree too, and here they both come to -1.5."
+     },
+     {
+      "text": "The demand curve is flat at that point",
+      "trap": "figure-swap",
+      "why": "It is not flat anywhere: P = 10 − 1.5Q has the same slope of -1.5 all the way along. It is the ATC curve that has come round to match it."
+     },
+     {
+      "text": "ATC is at its minimum there",
+      "trap": "at-min-atc",
+      "why": "ATC is still falling at 2 units — its slope there is -1.5, not zero. It reaches its minimum at 4, which the firm never gets to."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M3",
+  "title": "The capacity it never uses",
+  "scenario": "The Pressery has settled into its long run: demand P = 10 − 1.5Q, 2 units a week at $7, and no economic profit. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "Long run: 2 at $7, zero profit · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "3.1",
+    "review": "ATC = 8/Q + 2 + Q/2 and MC = 2 + Q. At what quantity is average total cost lowest?",
+    "ap": "State the quantity at which average total cost is least.",
+    "key": "Q = 4, where MC cuts ATC",
+    "keyWhy": "A rising marginal cost cuts average total cost at exactly the bottom of ATC: below that quantity each extra unit costs less than the running average and pulls it down, above it each costs more and pushes it up. Here 2 + Q = 8/Q + 2 + Q/2 gives Q = 4, where both come to $6. That is the scale this firm is built for.",
+    "reveal": "minatc",
+    "wrong": [
+     {
+      "text": "Q = 2, the quantity it actually makes",
+      "trap": "at-min-atc",
+      "why": "That is where the firm operates, and it is NOT the bottom of ATC — at 2 units ATC is $7, a full $1 above its least. The difference between those two quantities is the whole point of this problem."
+     },
+     {
+      "text": "Q = 8, where fixed cost per unit has fallen to $1",
+      "trap": "figure-swap",
+      "why": "Average FIXED cost keeps falling for ever, but average TOTAL cost does not: past 4 the rising variable side outweighs it and ATC turns back up."
+     },
+     {
+      "text": "There is none — ATC falls for as long as output rises",
+      "trap": "figure-swap",
+      "why": "That would be true if cost were all fixed. Here the variable part grows as Q²/2, so ATC is U-shaped and has a bottom, at 4."
+     }
+    ]
+   },
+   {
+    "id": "3.2",
+    "review": "The least-cost scale is 4 units and the Pressery makes 2. What is its excess capacity?",
+    "ap": "Calculate the firm’s excess capacity.",
+    "key": "2 units",
+    "keyWhy": "4 − 2 = 2. Excess capacity is that gap and nothing else: the distance between the output at which this firm would make bottles most cheaply and the output it actually sells. Every monopolistically competitive firm ends up with some, because the tangency can only happen on the falling part of ATC.",
+    "reveal": "gap",
+    "wrong": [
+     {
+      "text": "0 units — in long-run equilibrium a firm is always at its least-cost scale",
+      "trap": "at-min-atc",
+      "why": "True of perfect competition, and false here. The zero-profit point is a tangency with a DOWNWARD sloping demand curve, which can only touch ATC where ATC is still falling."
+     },
+     {
+      "text": "6 units",
+      "trap": "figure-swap",
+      "why": "That adds the two quantities. Excess capacity is the gap between them, 4 − 2."
+     },
+     {
+      "text": "$1",
+      "trap": "figure-swap",
+      "why": "That is the gap in COST per unit, $7 against $6. Excess capacity is measured in units of output, not in dollars."
+     }
+    ]
+   },
+   {
+    "id": "3.3",
+    "review": "What does that excess capacity actually describe?",
+    "ap": "State what excess capacity means for this firm.",
+    "key": "It could make each bottle more cheaply at a larger scale, and does not",
+    "keyWhy": "The press is not sitting idle and nobody is standing about. The firm is simply operating at 2 units, where each bottle costs $7, when at 4 units each would cost $6. It does not go there because selling 2 more would mean dropping the price further than the extra bottles are worth. The waste is real, and it is the price of having a product of its own.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Machinery standing idle on the floor",
+      "trap": "idle-machinery",
+      "why": "Nothing is idle. The firm uses whatever it needs for 2 units; the point is that the same equipment would spread its cost better over 4."
+     },
+     {
+      "text": "Staff with nothing to do for part of the shift",
+      "trap": "idle-machinery",
+      "why": "Excess capacity is not about anybody being underworked. It is a statement about where the firm sits on its own ATC curve."
+     },
+     {
+      "text": "Output the firm is prevented from making by its rivals",
+      "trap": "idle-machinery",
+      "why": "Nobody prevents it. It could make 4 units tomorrow and chooses not to, because the price it would have to accept makes that unprofitable."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M4",
+  "title": "The same costs, without the differentiation",
+  "scenario": "Imagine the district’s juice were a commodity instead: one recipe, no brands, every seller interchangeable, and each one a price-taker. The costs stay exactly as they are. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it. The Pressery’s own long run, for comparison, is 2 units at $7 with no profit.",
+  "setup": "Perfect competition, same costs · against the Pressery at 2 and $7",
+  "steps": [
+   {
+    "id": "4.1",
+    "review": "Where does a perfectly competitive firm with these costs settle in the long run?",
+    "ap": "State the long-run quantity and price under perfect competition.",
+    "key": "4 at $6, where price equals both MC and the least ATC",
+    "keyWhy": "Free entry drives price down to the bottom of ATC, and a price-taker produces where price meets marginal cost. Both conditions land on the same point here, 4 units at $6, because MC cuts ATC exactly at its minimum. Zero profit AND least cost AND price equal to marginal cost, all at once.",
+    "reveal": "pc",
+    "wrong": [
+     {
+      "text": "2 at $7 — the same outcome, since both end with zero profit",
+      "trap": "calls-it-efficient",
+      "why": "Both do end at zero profit, and that is the only thing they share. The competitive firm gets there at 4 units and $6; the Pressery at 2 and $7."
+     },
+     {
+      "text": "4 at $14",
+      "trap": "figure-swap",
+      "why": "The quantity is right and the price is the Pressery’s old short-run one. A price-taker cannot hold a price above the bottom of ATC once entry is free."
+     },
+     {
+      "text": "8 at $6 — competition doubles the output",
+      "trap": "figure-swap",
+      "why": "Each FIRM still produces 4; it is the number of firms that grows. A single firm going to 8 would be pushing up its own ATC past the minimum."
+     }
+    ]
+   },
+   {
+    "id": "4.2",
+    "review": "Set the two long runs side by side. How does the Pressery’s differ?",
+    "ap": "Compare the two long-run outcomes.",
+    "key": "A higher price and a smaller quantity — $7 and 2 against $6 and 4",
+    "keyWhy": "$7 against $6 is $1 more a bottle, and 2 against 4 is 2 fewer bottles. Both firms earn nothing. The difference is not in the profit, which is zero either way, but in what buyers pay and how much gets made.",
+    "reveal": "compare",
+    "wrong": [
+     {
+      "text": "A lower price and a larger quantity, because variety draws buyers in",
+      "trap": "figure-swap",
+      "why": "Variety does draw buyers, and it does not lower the price. $7 against $6 runs the other way."
+     },
+     {
+      "text": "Identical on both counts, since both end with zero economic profit",
+      "trap": "calls-it-efficient",
+      "why": "Zero profit says revenue covers cost. It says nothing about the level of either, and here they differ: $7 and 2 units against $6 and 4."
+     },
+     {
+      "text": "A higher price at the same quantity",
+      "trap": "figure-swap",
+      "why": "The quantity falls as well, from 4 to 2. A firm facing a downward sloping demand curve restricts output to hold its price up."
+     }
+    ]
+   },
+   {
+    "id": "4.3",
+    "review": "Both firms end up earning nothing. What does the extra $1 a bottle, and the 2 bottles that never get made, buy?",
+    "ap": "State what the higher price and lower quantity buy.",
+    "key": "Variety — a choice of differentiated products instead of one identical good",
+    "keyWhy": "This is the trade the model is really about. Perfect competition is cheaper and makes more, and every seller is selling the same thing. Monopolistic competition costs $1 more a bottle and makes 2 fewer, and in exchange the district has a dozen recipes instead of one. Whether that is worth it is not something the diagram can settle.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Nothing at all — it is pure waste with no offsetting gain",
+      "trap": "calls-it-efficient",
+      "why": "The inefficiency is real, and so is what buyers get for it. A model that counts only the cost of variety and not its value is not finished."
+     },
+     {
+      "text": "Profit for the firm, which is why it bothers to differentiate",
+      "trap": "profit-persists",
+      "why": "The firm earns zero in the long run either way. Differentiation buys it profit only until the next rival opens."
+     },
+     {
+      "text": "Lower costs, since specializing in one recipe is cheaper",
+      "trap": "figure-swap",
+      "why": "Costs are identical by construction in this comparison — same TC, same MC, same ATC. What differs is where on those curves each firm ends up."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M5",
+  "title": "A bad year, and the way out of it",
+  "scenario": "A different juice bar in the same district, Caldwell’s, has had the opposite kind of year: too many rivals opened at once and its demand curve has fallen to P = 7 − 2Q. Its costs are the same as everybody’s. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "D = 7 − 2Q · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "5.1",
+    "review": "MR = 7 − 4Q against MC = 2 + Q. What does Caldwell’s sell, and at what price?",
+    "ap": "State the quantity and price.",
+    "key": "Q = 1 at P = $5",
+    "keyWhy": "7 − 4Q = 2 + Q gives 5 = 5Q, so Q = 1, and demand puts the price at 7 − 2(1) = $5. The rule does not change because the news is bad: a firm minimizing its loss uses the same MR = MC it uses to maximize a profit.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 1 at P = $3",
+      "trap": "price-off-mr",
+      "why": "$3 is what the unit COSTS to make at that quantity, not what it sells for. The price is read up to the demand curve, which puts it at $5."
+     },
+     {
+      "text": "Q = 1.25 at P = $4.50",
+      "trap": "figure-swap",
+      "why": "That treats marginal cost as a flat $2. MC = 2 + Q rises with output, and at 1 unit it has reached $3."
+     },
+     {
+      "text": "Q = 1.75 at P = $3.50",
+      "trap": "price-off-mr",
+      "why": "That is where MR hits zero. Selling that far would widen the loss, because every unit past 1 costs more to make than it brings in."
+     }
+    ]
+   },
+   {
+    "id": "5.2",
+    "review": "Average total cost at 1 unit is 8 + 2 + 0.5. What is Caldwell’s profit?",
+    "ap": "Calculate the firm’s economic profit.",
+    "key": "-$5.50",
+    "keyWhy": "ATC(1) = $10.50 against a price of $5, so the firm loses $5.50 on each of its 1 units: -$5.50. The fixed $8 is the whole trouble — spread over a single unit it is crushing, which is exactly the problem excess capacity describes from the other side.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "-$10.50",
+      "trap": "figure-swap",
+      "why": "That is total COST on its own, with the $5 of revenue not yet set against it. The loss is the difference between the two, not the whole of the cost."
+     },
+     {
+      "text": "$5",
+      "trap": "figure-swap",
+      "why": "That is total revenue, and it is also positive, which a loss cannot be. The $10.50 it cost to produce that unit still has to come off."
+     },
+     {
+      "text": "-$11",
+      "trap": "figure-swap",
+      "why": "That doubles the loss, as though the margin applied to two units. Caldwell’s sells one: ($5 − $10.50) × 1 comes to -$5.50."
+     }
+    ]
+   },
+   {
+    "id": "5.3",
+    "review": "Average variable cost at 1 unit is 2 + 0.5 = $2.50, and the price is $5. Should Caldwell’s shut its doors now?",
+    "ap": "State whether the firm should shut down in the short run.",
+    "key": "No — the price covers variable cost, so operating loses less than closing",
+    "keyWhy": "Shutting now would not escape the $8 of fixed cost; it would only give up the $2.50 a unit the price earns over variable cost. Operating loses $5.50; closing loses the full $8. The shutdown rule compares price with AVC, not with ATC, and $5 is comfortably above $2.50.",
+    "reveal": "avc",
+    "wrong": [
+     {
+      "text": "Yes, because the firm is losing money every week it stays open",
+      "trap": "figure-swap",
+      "why": "Losing money is why the question is worth asking, not the answer to it. What decides it is whether the price clears VARIABLE cost, and $5 clears $2.50."
+     },
+     {
+      "text": "Yes, because the price is below average total cost",
+      "trap": "figure-swap",
+      "why": "Price below ATC means a loss, which is already known. Price below AVC would mean each unit made the loss worse, and that is not the case here."
+     },
+     {
+      "text": "It makes no difference either way, since the loss is the same",
+      "trap": "figure-swap",
+      "why": "It makes a difference of $2.50 a week: $5.50 lost by operating against $8 lost by closing."
+     }
+    ]
+   },
+   {
+    "id": "5.4",
+    "review": "Caldwell’s and its neighbors are all losing money. What happens over the long run?",
+    "ap": "Explain what the long run does to firms making losses.",
+    "key": "Some close, and the survivors’ demand curves shift RIGHT until the losses are gone",
+    "keyWhy": "This is problem 2 run backwards. Entry shifts each firm’s demand left until profit reaches zero; exit shifts the survivors’ demand RIGHT, because the buyers of the closed bars have to go somewhere, until the losses reach zero. Either way the long run ends in the same place: demand tangent to ATC, and nothing left over.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Demand shifts further left as the district shrinks",
+      "trap": "figure-swap",
+      "why": "The district shrinks in the number of SELLERS, not buyers. Each survivor picks up a share of the trade the closures release, which moves its curve right."
+     },
+     {
+      "text": "Nothing changes, and the losses simply continue",
+      "trap": "profit-persists",
+      "why": "Nobody absorbs a loss for ever. Exit is what stops it, and it is as much a part of the model as entry."
+     },
+     {
+      "text": "The survivors raise their prices until they are profitable again",
+      "trap": "profit-persists",
+      "why": "Each is already charging the price that suits its own demand curve. What rescues them is the curve moving, not a decision to charge more on the curve they have."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M6",
+  "title": "Whether the advertising is worth it",
+  "scenario": "Back at the Pressery, sitting in its long run at 2 units and $7 with nothing left over. It takes out a campaign in the local paper. The campaign works: its demand curve becomes P = 12 − 2Q. Costs are unchanged apart from whatever the advertising itself costs. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "D = 12 − 2Q after the campaign · was 2 at $7, zero profit · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "6.1",
+    "review": "With demand now P = 12 − 2Q, MR = 12 − 4Q against MC = 2 + Q. Where does the Pressery sell?",
+    "ap": "State the quantity and price after the campaign.",
+    "key": "Q = 2 at P = $8",
+    "keyWhy": "12 − 4Q = 2 + Q gives 10 = 5Q, so Q = 2, and the price is 12 − 2(2) = $8. The quantity has not moved from the 2 it was selling before, which is an accident of these particular numbers and not a rule — what the campaign actually bought was the extra $1 a bottle.",
+    "reveal": "point",
+    "wrong": [
+     {
+      "text": "Q = 2 at P = $4",
+      "trap": "price-off-mr",
+      "why": "$4 is marginal cost at 2 units. The price comes off the demand curve, at $8."
+     },
+     {
+      "text": "Q = 2.5 at P = $7",
+      "trap": "figure-swap",
+      "why": "That treats MC as a flat $2 rather than 2 + Q, which at 2 units has reached $4."
+     },
+     {
+      "text": "Q = 3 at P = $6",
+      "trap": "price-off-mr",
+      "why": "That is the revenue-maximizing quantity, where MR reaches zero. Profit peaks at 2."
+     }
+    ]
+   },
+   {
+    "id": "6.2",
+    "review": "Revenue is $8 × 2 and total cost at 2 units is 8 + 4 + 2. What is the profit before the campaign is paid for?",
+    "ap": "Calculate profit before the cost of the campaign.",
+    "key": "$2",
+    "keyWhy": "$16 − $14 = $2. Set that against the $0 it was earning before: the campaign has created $2 of profit out of nothing but a shifted demand curve. Whether it was worth having is now a straight comparison between $2 and what the advertising cost.",
+    "reveal": "profit",
+    "wrong": [
+     {
+      "text": "$16",
+      "trap": "figure-swap",
+      "why": "That is revenue on its own, $8 × 2, with the $14 it cost to make those units still to come off."
+     },
+     {
+      "text": "$14",
+      "trap": "figure-swap",
+      "why": "That is total cost on its own. Revenue of $16 has to be set against it, which leaves $2."
+     },
+     {
+      "text": "$1",
+      "trap": "figure-swap",
+      "why": "That is the margin on one bottle, $8 − $7. Profit is that margin over all 2 units."
+     }
+    ]
+   },
+   {
+    "id": "6.3",
+    "review": "The campaign cost $1. Was it worth running?",
+    "ap": "State whether an advertising cost of that size is worth paying.",
+    "key": "Yes — $2 − $1 leaves $1, against the $0 it had before",
+    "keyWhy": "Advertising is a pure addition to cost: it makes nothing and sells nothing by itself. The test is only whether it raises profit by more than it costs. Here it raised profit from $0 to $2, a gain of $2, and cost $1 — so the firm is $1 better off than if it had never advertised.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "No, because advertising is a pure cost and adds nothing to output",
+      "trap": "figure-swap",
+      "why": "It is a pure cost, and that is not the test. It shifted the demand curve, which is worth $2 here — more than the $1 it cost."
+     },
+     {
+      "text": "Yes, but only because it pushed the price up to $8",
+      "trap": "figure-swap",
+      "why": "The higher price is how the gain arrives, not the reason it counts. What decides it is profit after the cost: $1 against the $0 before."
+     },
+     {
+      "text": "No, because profit falls from $2 to $1 once it is paid for",
+      "trap": "figure-swap",
+      "why": "The comparison is not with the $2 the campaign produced; it is with the $0 the firm had WITHOUT advertising at all."
+     }
+    ]
+   },
+   {
+    "id": "6.4",
+    "review": "Suppose the campaign had cost $3 instead. Worth running then?",
+    "ap": "State whether an advertising cost of that size is worth paying.",
+    "key": "No — $2 − $3 leaves -$1, worse than not advertising at all",
+    "keyWhy": "Same campaign, same $2 of extra profit, and now it costs $3 to get. The firm ends on -$1 where doing nothing would have left it on $0. Nothing about advertising is special: it is worth buying when it brings in more than it costs and not when it does not.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Yes, because advertising always pays for a differentiated product",
+      "trap": "figure-swap",
+      "why": "Nothing always pays. This same campaign was worth $1 and is not worth $3, and only the arithmetic says which."
+     },
+     {
+      "text": "Yes, because it still lifts revenue to $16",
+      "trap": "figure-swap",
+      "why": "Revenue is not the test, and neither is profit before the cost. What matters is what is left afterwards, which here is -$1."
+     },
+     {
+      "text": "It makes no difference, since $3 is still below the $8 price",
+      "trap": "figure-swap",
+      "why": "The campaign is not compared with the price of a bottle. It is compared with the $2 of extra profit it generates."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M7",
+  "title": "What the campaign did to the demand curve",
+  "scenario": "The campaign moved the Pressery from P = 10 − 1.5Q, where it sold 2 at $7, to P = 12 − 2Q, where it sells 2 at $8. The question is what that did to how sensitive its buyers are to price. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "Before: D = 10 − 1.5Q at 2, $7 · after: D = 12 − 2Q at 2, $8",
+  "steps": [
+   {
+    "id": "7.1",
+    "review": "After the campaign, demand P = 12 − 2Q is Q = 6 − P/2 the other way round, so a $1 rise costs half a unit. At 2 units and $8, what is the absolute value of elasticity?",
+    "ap": "Calculate the absolute value of elasticity after the campaign.",
+    "key": "2.00",
+    "keyWhy": "Elasticity is the percentage change in quantity over the percentage change in price, which comes to (½)(8/2) = 2.00. Quantity goes on top; the slope supplies the ½ and the ratio of price to quantity does the rest.",
+    "reveal": "elasAfter",
+    "wrong": [
+     {
+      "text": "4.00",
+      "trap": "figure-swap",
+      "why": "That is 8 over 2 with the slope left out. A $1 rise costs this firm half a unit, not a whole one."
+     },
+     {
+      "text": "0.50",
+      "trap": "figure-swap",
+      "why": "That is the ratio upside down. Elasticity puts the quantity change on top and the price change underneath, which is what makes a flatter curve give a larger figure."
+     },
+     {
+      "text": "2.33",
+      "trap": "figure-swap",
+      "why": "That is the figure for the demand curve the firm had BEFORE the campaign. Comparing the two is the point of this problem."
+     }
+    ]
+   },
+   {
+    "id": "7.2",
+    "review": "Before the campaign the Pressery sat on P = 10 − 1.5Q, selling 2 at $7. What was the absolute value of elasticity then?",
+    "ap": "Calculate the absolute value of elasticity before the campaign.",
+    "key": "2.33",
+    "keyWhy": "That curve is Q = (10 − P)/1.5, so a $1 rise costs 1 ÷ 1.5 = two-thirds of a unit, and the elasticity is (2/3)(7/2) = 2.33. Flatter curve, larger figure: before the campaign this firm’s buyers were quicker to walk away.",
+    "reveal": "elasBefore",
+    "wrong": [
+     {
+      "text": "3.50",
+      "trap": "figure-swap",
+      "why": "That is 7 over 2 with the slope left out. This curve loses two-thirds of a unit per dollar, not one."
+     },
+     {
+      "text": "0.43",
+      "trap": "figure-swap",
+      "why": "That inverts the ratio, putting the price change on top. Elasticity always measures how far QUANTITY moves for a given move in price, never the reverse."
+     },
+     {
+      "text": "2.00",
+      "trap": "figure-swap",
+      "why": "That is the AFTER figure. The whole question is whether the campaign moved it, so using the same number twice answers nothing."
+     }
+    ]
+   },
+   {
+    "id": "7.3",
+    "review": "Elasticity went from 2.33 to 2.00. What has the campaign done, and why would a firm want that?",
+    "ap": "State what the change in elasticity means for the firm.",
+    "key": "Made demand LESS elastic — buyers are now slower to leave when the price rises",
+    "keyWhy": "2.00 is the smaller figure, so demand is less elastic after the campaign than before. That is advertising’s deeper purpose: not just to sell more at today’s price, but to build enough attachment that the firm can raise its price without losing as many buyers. It is the same market power a monopolist has, bought a little at a time.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "Made demand MORE elastic, since 2.00 is the smaller number",
+      "trap": "figure-swap",
+      "why": "Smaller elasticity means LESS elastic. The figure measures how fast buyers run; a lower number means they run slower."
+     },
+     {
+      "text": "Left elasticity alone and simply moved the curve outward",
+      "trap": "figure-swap",
+      "why": "The curve moved out AND changed slope, from 1.5 to 2. The elasticity figures differ, 2.33 against 2.00, which is how you can tell."
+     },
+     {
+      "text": "Made demand less elastic, which is why the firm now has to charge less",
+      "trap": "figure-swap",
+      "why": "The first half is right and the conclusion is backwards. Less elastic buyers let the firm charge MORE, which is exactly what happened: $8 against $7."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "M8",
+  "title": "The verdict on the long run",
+  "scenario": "The Pressery’s long run, once more: demand P = 10 − 1.5Q, 2 units a week at $7, economic profit of exactly $0, and demand tangent to ATC at that point. The question is whether that outcome is a good one. Total cost is TC = 8 + 2Q + Q²/2 whatever the firm sells, so marginal cost is MC = 2 + Q and average total cost is ATC = 8/Q + 2 + Q/2. That ATC is at its lowest at Q = 4, where it equals $6 — the same place MC cuts it.",
+  "setup": "Long run 2 at $7, zero profit · TC = 8 + 2Q + Q²/2 · MC = 2 + Q · ATC = 8/Q + 2 + Q/2 · least ATC $6 at Q = 4",
+  "steps": [
+   {
+    "id": "8.1",
+    "review": "At 2 units marginal cost is 2 + 2 = $4, and the price is $7. What does that gap tell you?",
+    "ap": "State what the relationship between price and marginal cost shows.",
+    "key": "P is above MC, so the outcome is allocatively inefficient",
+    "keyWhy": "The last bottle cost $4 to make and sold for $7. There are buyers who would happily pay $5 or $6 for another one, more than it would cost to produce, and they do not get it — because selling to them would mean dropping the price on every bottle. That gap of $3 is the same restriction a monopolist imposes, and it survives entry untouched.",
+    "reveal": "mcgap",
+    "wrong": [
+     {
+      "text": "P equals MC, so allocation is efficient",
+      "trap": "p-equals-mc",
+      "why": "P = MC is the perfectly competitive benchmark. Here P is $7 and MC is $4 — they are not equal, and the whole point is that this firm never makes them so."
+     },
+     {
+      "text": "P is above MC, but zero profit makes the outcome efficient anyway",
+      "trap": "calls-it-efficient",
+      "why": "Zero profit and efficiency are different questions. Profit is about whether revenue covers cost; allocative efficiency is about whether the last unit was worth its marginal cost to somebody. Here it was, and it was not made."
+     },
+     {
+      "text": "P is above MC only in the short run; entry closes the gap",
+      "trap": "p-equals-mc",
+      "why": "Entry closed the PROFIT, not the gap. The demand curve still slopes down after entry, so MR still sits below price, so P still exceeds MC at the chosen quantity."
+     }
+    ]
+   },
+   {
+    "id": "8.2",
+    "review": "Average total cost at 2 units is $7, and the lowest this firm can reach is $6. What does that tell you?",
+    "ap": "State what the relationship between ATC and its minimum shows.",
+    "key": "It is producing above least cost, so the outcome is productively inefficient",
+    "keyWhy": "Each bottle costs $7 to make when the same firm could make them for $6 at 4 units. That is $1 of avoidable cost on every bottle, and it is the excess capacity from earlier wearing a different label. A perfectly competitive firm is pushed to the bottom of its ATC curve; this one is held $1 above it by its own downward sloping demand.",
+    "reveal": "atcgap",
+    "wrong": [
+     {
+      "text": "It is at least cost already, since economic profit is zero",
+      "trap": "at-min-atc",
+      "why": "Zero profit means price equals ATC, not that ATC is as low as it goes. Here both are $7, while the least ATC available is $6."
+     },
+     {
+      "text": "It is productively efficient, since $7 is the best it can do at 2 units",
+      "trap": "calls-it-efficient",
+      "why": "It is the best it can do AT that quantity, and the quantity is the problem. Productive efficiency asks whether the firm is at the bottom of its ATC curve, and this one is 2 short of it."
+     },
+     {
+      "text": "Productive efficiency does not apply to a firm earning zero profit",
+      "trap": "calls-it-efficient",
+      "why": "It applies to any firm with a cost curve. Zero profit is about the relationship between price and ATC; productive efficiency is about where ATC sits."
+     }
+    ]
+   },
+   {
+    "id": "8.3",
+    "review": "The Pressery earns exactly $0 in economic profit. How can an outcome with no profit in it be inefficient at the same time?",
+    "ap": "Explain how zero profit and inefficiency sit together.",
+    "key": "Zero profit only says revenue covers cost — not that cost is least, nor that price equals MC",
+    "keyWhy": "They answer different questions. Zero economic profit says the owner is earning exactly what the next best use of their money would pay, no more. Efficiency asks something else entirely: whether the last unit was worth making (P against MC) and whether it was made as cheaply as possible (ATC against its minimum). This firm fails both while passing the profit test, and nothing about that is contradictory.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "It cannot — zero economic profit is what long-run efficiency means",
+      "trap": "calls-it-efficient",
+      "why": "Zero profit is a condition on entry, not on efficiency. A perfectly competitive firm happens to satisfy both at once, which is where the confusion comes from."
+     },
+     {
+      "text": "It is efficient; the inefficiency belongs to the buyers, not the firm",
+      "trap": "calls-it-efficient",
+      "why": "Efficiency is a property of the outcome, not of anybody’s intentions. The $1 of avoidable cost per bottle is real whoever is held responsible for it."
+     },
+     {
+      "text": "The profit is only zero on paper; economically the firm is doing well",
+      "trap": "profit-persists",
+      "why": "Economic profit of $0 is the economically meaningful measure, and it is the one at zero. Accounting profit would be positive, because it does not charge the owner for their own capital."
+     }
+    ]
+   },
+   {
+    "id": "8.4",
+    "review": "Both failures trace back to a single feature of this firm. Which one?",
+    "ap": "Name the feature responsible for both inefficiencies.",
+    "key": "Its demand curve still slopes down — it keeps a sliver of market power",
+    "keyWhy": "A downward sloping demand curve does two things at once. It puts MR below price, which is why the firm stops where P exceeds MC. And it can only be tangent to ATC on the falling part of the curve, which is why the firm sits above least cost. Entry removes the profit and leaves the slope, and the slope is what differentiation buys. Both inefficiencies are the price of having a product of one’s own.",
+    "reveal": null,
+    "wrong": [
+     {
+      "text": "The $8 of fixed cost, which can never be spread thinly enough",
+      "trap": "figure-swap",
+      "why": "The same $8 is in the perfectly competitive firm’s costs, and it reaches least cost anyway, at 4 units. The fixed cost is not what differs between them."
+     },
+     {
+      "text": "Free entry, which pushed economic profit down to zero",
+      "trap": "profit-persists",
+      "why": "Free entry is what this firm has IN COMMON with perfect competition, and it is the reason profit is zero. It cannot be what makes the two outcomes differ."
+     },
+     {
+      "text": "The advertising, which raised costs without raising output",
+      "trap": "figure-swap",
+      "why": "The long-run outcome here involves no advertising at all. Both inefficiencies are present at 2 and $7 with no campaign anywhere near it."
+     }
+    ]
+   }
+  ]
+ }
+];
+
+const GEO = {
+ "M1": {
+  "a": 22.0,
+  "slope": 2.0,
+  "q": 4.0,
+  "p": 14.0,
+  "atcQ": 6.0,
+  "profit": 32.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 11.0,
+  "ymax": 24.0,
+  "tick": 2.0,
+  "vtick": 4.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": "profit"
+ },
+ "M2": {
+  "a": 10.0,
+  "slope": 1.5,
+  "q": 2.0,
+  "p": 7.0,
+  "atcQ": 7.0,
+  "profit": 0.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 13.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": "profit",
+  "ghost": {
+   "a": 22.0,
+   "slope": 2.0
+  },
+  "wide": {
+   "xmax": 11.5,
+   "ymax": 24.0,
+   "tick": 2.0,
+   "vtick": 4.0
+  }
+ },
+ "M3": {
+  "a": 10.0,
+  "slope": 1.5,
+  "q": 2.0,
+  "p": 7.0,
+  "atcQ": 7.0,
+  "profit": 0.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 13.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": null
+ },
+ "M4": {
+  "a": 10.0,
+  "slope": 1.5,
+  "q": 2.0,
+  "p": 7.0,
+  "atcQ": 7.0,
+  "profit": 0.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 13.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": null,
+  "profitKey": null
+ },
+ "M5": {
+  "a": 7.0,
+  "slope": 2.0,
+  "q": 1.0,
+  "p": 5.0,
+  "atcQ": 10.5,
+  "profit": -5.5,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 5.0,
+  "ymax": 13.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": "profit",
+  "showAvc": true
+ },
+ "M6": {
+  "a": 12.0,
+  "slope": 2.0,
+  "q": 2.0,
+  "p": 8.0,
+  "atcQ": 7.0,
+  "profit": 2.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 14.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": "profit"
+ },
+ "M7": {
+  "a": 12.0,
+  "slope": 2.0,
+  "q": 2.0,
+  "p": 8.0,
+  "atcQ": 7.0,
+  "profit": 2.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 14.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": null,
+  "profitKey": null,
+  "ghost": {
+   "a": 10.0,
+   "slope": 1.5
+  },
+  "elasAfter": 2.0,
+  "elasBefore": 2.3333333333333335
+ },
+ "M8": {
+  "a": 10.0,
+  "slope": 1.5,
+  "q": 2.0,
+  "p": 7.0,
+  "atcQ": 7.0,
+  "profit": 0.0,
+  "qmin": 4.0,
+  "atcmin": 6.0,
+  "xmax": 7.0,
+  "ymax": 13.0,
+  "tick": 1.0,
+  "vtick": 2.0,
+  "pointKey": "point",
+  "atcKey": "atc",
+  "profitKey": null
+ }
+};
+
+const TRAPS = {
+ "profit-persists": "Expected long-run profit to survive entry",
+ "p-equals-mc": "Took P = MC to hold in the long run",
+ "at-min-atc": "Put the long-run quantity at least-cost scale",
+ "calls-it-efficient": "Called the long-run outcome efficient",
+ "idle-machinery": "Read excess capacity as idle machinery",
+ "price-off-mr": "Read the price off MR or MC, not off demand",
+ "figure-swap": "Right method, wrong figure"
+};
+
+const BANDS = [[90, "Secure"], [75, "Nearly there"], [55, "Getting it"], [0, "Keep going"]];
+
+/* ================= STATE =================
+   mode 1 = Helpful Review: the entry story and the excess-capacity note stay on
+   wording scaffolds, and a wrong answer buys one retry before the explanation.
+   mode 2 = AP Exam Difficulty: no strip, exam wording, first answer counts,
+   and no gridlines.
+   Switching restarts the module, which is why the note says so. */
+let mode = 1;
+let problemOrder = [], pIdx = 0, sIdx = 0;
+let optionOrder = [];
+let answered = false, retryUsed = false, scoredThisStep = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perProblem = {};
+let revealed = {};
+
+/* Every step that has been finally answered, keyed by problem and step id:
+   { picked, right, retryUsed }. This is what makes going BACK safe. The score
+   is added the first time a step is finally answered and never again, so
+   revisiting a step -- however many times, and whatever is clicked there --
+   cannot move it. A student may go back to see where they went wrong; they
+   cannot go back to earn the mark. */
+let seen = {};
+const stepKey = (p, st) => p.id + '|' + st.id;
+
+/* How far a staged reveal has got. The caption runs outside drawGraph and so
+   cannot borrow the one in there; without it a staged key reads as undefined
+   and the caption quietly drops the line instead of reporting it. */
+function stageOf(k){
+  if(revealed[k]) return Infinity;
+  let n = 0;
+  for(const r in revealed){
+    const m = /^(.+):(\d+)$/.exec(r);
+    if(m && m[1] === k && revealed[r]) n = Math.max(n, +m[2]);
+  }
+  return n;
+}
+
+const MODE_NOTE = {
+  1: 'The entry story and the excess-capacity note stay on screen, the steps walk you through, and a wrong answer buys one more try.',
+  2: 'No reminders, no gridlines, exam wording, and the first answer counts. Switching restarts the module.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentProblem(){ return PROBLEMS[problemOrder[pIdx]]; }
+function currentStep(){ return currentProblem().steps[sIdx]; }
+function promptText(st){ return mode === 1 ? st.review : st.ap; }
+function geo(){ return GEO[currentProblem().id]; }
+
+/* ================= DIAGRAM =================
+   One panel per problem: demand, MR, the rising MC, and the U-shaped ATC.
+
+   ATC is SAMPLED FROM ITS OWN FUNCTION, 8/Q + 2 + Q/2, not drawn as a
+   convenient arc. That matters for problem 2: the long-run outcome is a
+   tangency, and a tangency has to be a property of the geometry rather than
+   something nudged into place by hand. If the curves were faked the slopes
+   would not agree and the picture would quietly lie. */
+const VB = { w: 600, h: 400 };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const FCOST = 8;
+
+function money(v){
+  v = Number(v);
+  const s = Math.abs(v) % 1 > 1e-9 ? Math.abs(v).toFixed(2)
+                                   : Math.abs(v).toLocaleString('en-US');
+  return (v < 0 ? '-$' : '$') + s;
+}
+function num(v){
+  v = Number(v);
+  return Math.abs(v) % 1 > 1e-9 ? String(+v.toFixed(2)) : String(v);
+}
+const mcAt  = q => 2 + q;
+const atcAt = q => FCOST / q + 2 + q / 2;
+const avcAt = q => 2 + q / 2;
+
+function drawGraph(){
+  const svg = document.getElementById('graph');
+  svg.innerHTML = '';
+  const g = geo();
+  if(!g) return;
+  const show = k => !!revealed[k];
+
+  const M = { l: 54, r: 20, t: 24, b: 48 };
+  const P = { x0: M.l, x1: VB.w - M.r, y0: VB.h - M.b, y1: M.t };
+  /* Step 2.1 sets the old demand curve against the new one, and that curve
+     runs far above the frame the tangency needs. So the panel opens wide
+     enough to hold both and zooms in once the firm's own point arrives. */
+  const wide = g.wide && show('shift') && !show('point');
+  const xmax = wide ? g.wide.xmax : g.xmax;
+  const ymax = wide ? g.wide.ymax : g.ymax;
+  const tickX = wide ? g.wide.tick : g.tick;
+  const tickY = wide ? g.wide.vtick : g.vtick;
+  const X = q => P.x0 + (q / xmax) * (P.x1 - P.x0);
+  const Y = v => P.y0 - (v / ymax) * (P.y0 - P.y1);
+
+  const el = (name, attrs, text, parent) => {
+    const n = document.createElementNS(SVGNS, name);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  };
+  const defs = el('defs', {});
+  const cp = el('clipPath', { id: 'plot' }, undefined, defs);
+  el('rect', { x: P.x0, y: P.y1, width: P.x1 - P.x0, height: P.y0 - P.y1 }, undefined, cp);
+  const CLIP = 'url(#plot)';
+
+  /* axes and ticks */
+  el('line', { class: 'axis', x1: P.x0, y1: P.y1, x2: P.x0, y2: P.y0 });
+  el('line', { class: 'axis', x1: P.x0, y1: P.y0, x2: P.x1, y2: P.y0 });
+  el('text', { x: (P.x0 + P.x1) / 2, y: VB.h - 10, 'text-anchor': 'middle', class: 'lab' },
+     'Quantity (hundreds of bottles)');
+  el('text', { x: 14, y: (P.y0 + P.y1) / 2, 'text-anchor': 'middle', class: 'lab',
+               transform: 'rotate(-90 14 ' + ((P.y0 + P.y1) / 2) + ')' }, 'Price / cost ($)');
+  for(let q = tickX; q <= xmax + 1e-9; q += tickX){
+    el('line', { class: 'grid', x1: X(q), y1: P.y0, x2: X(q), y2: P.y0 + 4 });
+    el('text', { x: X(q), y: P.y0 + 17, 'text-anchor': 'middle', class: 'tick' }, num(q));
+  }
+  for(let v = tickY; v <= ymax + 1e-9; v += tickY){
+    el('line', { class: 'grid', x1: P.x0 - 4, y1: Y(v), x2: P.x0, y2: Y(v) });
+    el('text', { x: P.x0 - 7, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, money(v));
+  }
+
+  /* ---- the shaded rectangle: profit above ATC, loss below ---- */
+  if(g.profitKey && show(g.profitKey) && Math.abs(g.profit) > 1e-9){
+    const top = Math.max(g.p, g.atcQ), bot = Math.min(g.p, g.atcQ);
+    el('rect', { class: 'area ' + (g.profit > 0 ? 'profit' : 'dwl'), 'clip-path': CLIP,
+                 x: X(0), y: Y(top), width: X(g.q) - X(0), height: Y(bot) - Y(top) });
+    el('text', { x: X(g.q / 2), y: (Y(top) + Y(bot)) / 2 + 4, 'text-anchor': 'middle',
+                 class: 'area-lab ps' }, money(g.profit));
+  }
+
+  /* ---- the curves ---- */
+  const sampled = (fn, cls, from) => {
+    const pts = [];
+    for(let q = from; q <= xmax + 1e-9; q += xmax / 240){
+      const v = fn(q);
+      if(v >= 0 && v <= ymax * 1.6) pts.push(X(q).toFixed(1) + ',' + Y(v).toFixed(1));
+    }
+    return el('polyline', { class: 'curve ' + cls, 'clip-path': CLIP, fill: 'none',
+                            points: pts.join(' ') });
+  };
+  const straight = (a, slope, cls) =>
+    el('line', { class: 'curve ' + cls, 'clip-path': CLIP,
+                 x1: X(0), y1: Y(a), x2: X(a / slope), y2: Y(0) });
+
+  if(g.ghost && show('shift') && !show('point')){
+    straight(g.ghost.a, g.ghost.slope, 'demand ghost');
+    el('text', { x: X(g.ghost.a / g.ghost.slope * 0.55) + 6,
+                 y: Y(g.ghost.a * 0.45) - 6, class: 'lab demand', opacity: .55 }, 'D before');
+  }
+  straight(g.a, g.slope, 'demand');
+  straight(g.a, 2 * g.slope, 'mr');
+  el('line', { class: 'curve mc', 'clip-path': CLIP,
+               x1: X(0), y1: Y(mcAt(0)), x2: X(xmax), y2: Y(mcAt(xmax)) });
+  sampled(atcAt, 'atc', xmax / 240);
+  if(g.showAvc) sampled(avcAt, 'avc', 0);
+
+  /* curve names, each on its own curve and clear of the others */
+  const name = (q, v, txt, cls, anchor) =>
+    el('text', { x: Math.max(P.x0 + 4, Math.min(X(q) + 6, P.x1 - 4)),
+                 y: Math.max(Y(v) - 7, P.y1 + 11), class: cls,
+                 'text-anchor': anchor || 'start' }, txt);
+  name(g.a / g.slope * 0.60, g.a * 0.40, 'D', 'lab demand');
+  name(g.a / (2 * g.slope) * 0.10, g.a * 0.90, 'MR', 'lab mr');
+  el('text', { x: P.x1 - 3, y: Y(Math.min(mcAt(xmax), ymax)) + 14, 'text-anchor': 'end',
+               class: 'lab mc' }, 'MC');
+  el('text', { x: X(xmax * 0.86), y: Y(atcAt(xmax * 0.86)) - 8, 'text-anchor': 'middle',
+               class: 'lab atc' }, 'ATC');
+  if(g.showAvc)
+    el('text', { x: X(xmax * 0.5), y: Y(avcAt(xmax * 0.5)) + 15, 'text-anchor': 'middle',
+                 class: 'lab' }, 'AVC');
+
+  /* ---- the tangency, shown as the one slope both curves share ---- */
+  if(show('tangency')){
+    const half = xmax * 0.13;
+    el('line', { class: 'tangent', 'clip-path': CLIP,
+                 x1: X(g.q - half), y1: Y(g.p + g.slope * half),
+                 x2: X(g.q + half), y2: Y(g.p - g.slope * half) });
+    el('text', { x: X(g.q) + 12, y: Y(g.p) - 34, class: 'cs-zero' },
+       'one slope, ' + num(-g.slope) + ', shared');
+  }
+
+  /* ---- the firm's chosen point ---- */
+  if(g.pointKey && show(g.pointKey)){
+    el('line', { class: 'priceline', x1: X(0), y1: Y(g.p), x2: X(g.q), y2: Y(g.p) });
+    el('line', { class: 'priceline', x1: X(g.q), y1: Y(0), x2: X(g.q), y2: Y(g.p) });
+    el('circle', { class: 'marker', cx: X(g.q), cy: Y(g.p), r: 5.5 });
+    el('text', { x: X(g.q) + 9, y: Y(g.p) - 9, class: 'flag' },
+       num(g.q) + ' at ' + money(g.p));
+  }
+  if(g.atcKey && show(g.atcKey) && Math.abs(g.atcQ - g.p) > 1e-6){
+    el('circle', { class: 'marker atc', cx: X(g.q), cy: Y(g.atcQ), r: 5 });
+    el('text', { x: X(g.q) + 9, y: Y(g.atcQ) + 15, class: 'lab atc' },
+       'ATC ' + money(g.atcQ));
+  } else if(g.atcKey && show(g.atcKey)){
+    /* price and ATC coincide: say so once, rather than stack two labels */
+    el('text', { x: X(g.q) - 10, y: Y(g.p) + 22, 'text-anchor': 'end', class: 'lab atc' },
+       'ATC ' + money(g.atcQ) + ', the same');
+  }
+  if(g.showAvc && show('avc')){
+    el('circle', { class: 'marker', cx: X(g.q), cy: Y(avcAt(g.q)), r: 4.5 });
+    el('text', { x: X(g.q) + 9, y: Y(avcAt(g.q)) + 15, class: 'lab' },
+       'AVC ' + money(avcAt(g.q)));
+  }
+
+  /* ---- least-cost scale, and the gap to it ---- */
+  if(show('minatc') || show('gap') || show('pc') || show('compare') || show('atcgap')){
+    el('circle', { class: 'marker comp', cx: X(g.qmin), cy: Y(g.atcmin), r: 5 });
+    el('text', { x: X(g.qmin) + 9, y: Y(g.atcmin) - 9, class: 'flag comp' },
+       'least ATC ' + money(g.atcmin) + ' at ' + num(g.qmin));
+  }
+  if(show('gap')){
+    const y = Y(g.atcmin) + 30;
+    el('path', { class: 'bracket', d: 'M' + X(g.q) + ',' + (y - 6) + ' L' + X(g.q) + ',' + y
+                 + ' L' + X(g.qmin) + ',' + y + ' L' + X(g.qmin) + ',' + (y - 6) });
+    el('text', { x: X((g.q + g.qmin) / 2), y: y + 15, 'text-anchor': 'middle',
+                 class: 'cs-zero' }, 'excess capacity ' + num(g.qmin - g.q));
+  }
+  if(show('pc') || show('compare')){
+    el('line', { class: 'regline', x1: X(0), y1: Y(g.atcmin), x2: X(g.qmin), y2: Y(g.atcmin) });
+    el('text', { x: X(g.qmin) + 9, y: Y(g.atcmin) + 16, class: 'flag comp' },
+       'perfect competition');
+  }
+  /* the two long runs set against each other, which is what the step asks */
+  if(show('compare'))
+    el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 14, 'text-anchor': 'middle', class: 'cs-zero' },
+       money(g.p) + ' and ' + num(g.q) + '   against   '
+       + money(g.atcmin) + ' and ' + num(g.qmin));
+
+  /* ---- the two gaps the verdict turns on ---- */
+  if(show('mcgap')){
+    el('line', { class: 'gapline', x1: X(g.q), y1: Y(g.p), x2: X(g.q), y2: Y(mcAt(g.q)) });
+    el('text', { x: X(g.q) + 10, y: (Y(g.p) + Y(mcAt(g.q))) / 2 + 4, class: 'cs-zero' },
+       'P \u2212 MC = ' + money(g.p - mcAt(g.q)));
+  }
+  if(show('atcgap')){
+    el('line', { class: 'gapline', x1: X(g.qmin), y1: Y(g.atcQ), x2: X(g.qmin), y2: Y(g.atcmin) });
+    el('text', { x: X(g.qmin) - 10, y: (Y(g.atcQ) + Y(g.atcmin)) / 2 + 4,
+                 'text-anchor': 'end', class: 'cs-zero' },
+       'ATC \u2212 least = ' + money(g.atcQ - g.atcmin));
+  }
+
+  /* a legend entry for something this panel does not draw is dimmed, so the
+     key never promises a curve that is not there */
+  const leg = (id, on) => {
+    const e = document.getElementById(id);
+    if(e) e.classList.toggle('off', !on);
+  };
+  leg('legAvc', !!g.showAvc);
+  leg('legProfit', !!(g.profitKey && show(g.profitKey) && g.profit > 1e-9));
+  leg('legLoss', !!(g.profitKey && show(g.profitKey) && g.profit < -1e-9));
+
+  /* ---- elasticity, written where the step works it out ---- */
+  if(g.elasAfter !== undefined && show('elasAfter'))
+    el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 14, 'text-anchor': 'middle', class: 'cs-zero' },
+       'after the campaign  |PED| = ' + g.elasAfter.toFixed(2));
+  if(g.elasBefore !== undefined && show('elasBefore'))
+    el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 30, 'text-anchor': 'middle', class: 'cs-zero' },
+       'before  |PED| = ' + g.elasBefore.toFixed(2) + '  \u2014  less elastic now');
+}
+
+function graphNote(){
+  const note = document.getElementById('graphNote');
+  const g = geo();
+  const bits = [];
+  if(g){
+    if(revealed.shift) bits.push('the demand curve before entry, dashed');
+    if(g.pointKey && revealed[g.pointKey]) bits.push(num(g.q) + ' at ' + money(g.p));
+    if(g.atcKey && revealed[g.atcKey]) bits.push('ATC ' + money(g.atcQ) + ' at that quantity');
+    if(revealed.avc) bits.push('AVC ' + money(avcAt(g.q)) + ', below the price');
+    if(g.profitKey && revealed[g.profitKey] && Math.abs(g.profit) > 1e-9)
+      bits.push((g.profit > 0 ? 'profit ' : 'a loss of ') + money(Math.abs(g.profit))
+                + ' as the rectangle');
+    if(g.profitKey && revealed[g.profitKey] && Math.abs(g.profit) <= 1e-9)
+      bits.push('no rectangle at all: price and ATC are the same ' + money(g.p));
+    if(revealed.tangency) bits.push('demand and ATC sharing one slope at the touching point');
+    if(revealed.minatc) bits.push('least ATC ' + money(g.atcmin) + ' at ' + num(g.qmin));
+    if(revealed.gap) bits.push('excess capacity of ' + num(g.qmin - g.q));
+    if(revealed.pc || revealed.compare) bits.push('the competitive long run marked for comparison');
+    if(revealed.mcgap) bits.push('price above marginal cost by ' + money(g.p - mcAt(g.q)));
+    if(revealed.atcgap) bits.push('ATC above its own least by ' + money(g.atcQ - g.atcmin));
+    if(revealed.elasAfter) bits.push('|PED| ' + g.elasAfter.toFixed(2) + ' after the campaign');
+    if(revealed.elasBefore) bits.push('|PED| ' + g.elasBefore.toFixed(2) + ' before it');
+  }
+  note.textContent = bits.length ? bits.join(' \u00b7 ') + '.'
+    : 'Demand, marginal revenue, marginal cost and average total cost are given. Everything else is drawn in as you work it out.';
+  note.classList.toggle('waiting', !bits.length);
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  /* ORDER is a list of groups: a group with `shuffle` reorders freely, a
+     group with `fixed` holds its place. Problem 4 weighs up the three
+     outcomes before it, so it cannot float; the rest of the first block can. */
+  problemOrder = [];
+  ORDER.forEach(grp => {
+    const ids = grp.shuffle || [grp.fixed];
+    const idx = ids.map(id => PROBLEMS.findIndex(p => p.id === id));
+    const take = grp.shuffle ? shuffledIndices(idx.length).map(i => idx[i]) : idx;
+    take.forEach(i => problemOrder.push(i));
+  });
+  pIdx = 0;
+  score = { correct: 0, total: 0 };
+  seen = {};
+  trapCounts = {};
+  perProblem = {};
+  PROBLEMS.forEach(p => perProblem[p.id] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainGrid').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadProblem();
+}
+
+function loadProblem(){
+  sIdx = 0;
+  revealed = {};
+  const p = currentProblem();
+  (p.given || []).forEach(k => revealed[k] = true);
+  document.getElementById('bizName').textContent = p.title;
+  document.getElementById('blurbText').textContent = p.scenario;
+  document.getElementById('setupText').textContent = p.setup;
+  document.getElementById('problemCount').textContent =
+    `Problem ${pIdx + 1} of ${PROBLEMS.length}`;
+  loadStep();
+}
+
+function loadStep(){
+  answered = false; retryUsed = false; scoredThisStep = false;
+  const p = currentProblem(), st = currentStep();
+  const done = seen[stepKey(p, st)];
+
+  /* Rebuild the diagram from the steps actually answered, so stepping back
+     rolls the panel back with it instead of leaving later work on screen. */
+  revealed = {};
+  (p.given || []).forEach(k => revealed[k] = true);
+  p.steps.forEach((s2, i) => {
+    if(i > sIdx || !seen[stepKey(p, s2)]) return;
+    if(s2.reveal) revealWith(s2.reveal);
+  });
+  document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('promptText').textContent = promptText(st);
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+  document.getElementById('revisitNote').textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  const lastStep = sIdx === p.steps.length - 1;
+  const lastProblem = pIdx === PROBLEMS.length - 1;
+  nextBtn.textContent = !lastStep ? 'Next step' : (lastProblem ? 'See your results' : 'Next problem');
+  document.getElementById('reshuffleBtn').disabled = false;
+  document.getElementById('backBtn').disabled = (pIdx === 0 && sIdx === 0);
+
+  optionOrder = done ? done.order.slice() : shuffledIndices(4);
+  renderOptions();
+  if(done) restoreAnswered(done, st);
+  drawGraph();
+  graphNote();
+}
+
+/* A step you have come back to. It shows what you picked and why it was right
+   or wrong, with the options locked: there is nothing to win here a second
+   time, and the score has already been written. */
+function restoreAnswered(done, st){
+  answered = true; retryUsed = done.retryUsed;
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(optionOrder[pos] === done.picked) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(done.right){
+    v.textContent = done.retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[done.picked - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('revisitNote').textContent =
+    'Looking back at a step you have already answered — the score for it is settled.';
+}
+
+function renderOptions(){
+  const st = currentStep();
+  const all = [st.key, ...st.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[idx];
+    btn.addEventListener('click', () => handleAnswer(idx, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const before = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === before && ++guard < 20);
+  renderOptions();
+}
+
+/* a piece cannot be drawn without the pieces it stands on */
+/* A piece cannot be drawn without the pieces it stands on: a profit
+   rectangle needs its own price and quantity on the panel first, and the
+   second market's rectangle does not erase the first market's. */
+/* A piece cannot be drawn without the pieces it stands on: a profit rectangle
+   needs its own point first, and every verdict needs the point it is about. */
+function revealWith(key){
+  revealed[key] = true;
+  if(key === 'atc') revealed.point = true;
+  if(key === 'profit'){ revealed.point = true; revealed.atc = true; }
+  if(key === 'avc'){ revealed.point = true; revealed.profit = true; }
+  if(key === 'tangency'){ revealed.point = true; revealed.profit = true; }
+  if(key === 'gap') revealed.minatc = true;
+  if(key === 'compare'){ revealed.pc = true; revealed.point = true; }
+  if(key === 'mcgap') revealed.point = true;
+  if(key === 'atcgap'){ revealed.point = true; revealed.minatc = true; }
+  if(key === 'elasBefore') revealed.elasAfter = true;
+}
+
+function handleAnswer(idx, btn){
+  if(answered) return;
+  const p = currentProblem(), st = currentStep();
+  /* A step already settled is never scored again, whatever is clicked on it.
+     loadStep locks a revisited step, so this is a second lock behind the
+     first: the score cannot be moved by going back. */
+  if(seen[stepKey(p, st)]) return;
+  const right = idx === 0;
+
+  if(!right){
+    const w = st.wrong[idx - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+
+  if(!right && mode === 1 && !retryUsed){
+    retryUsed = true;
+    if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+    btn.classList.add('incorrect', 'spent');
+    btn.disabled = true;
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    document.getElementById('trapTag').textContent = '';
+    const v = document.getElementById('feedbackVerdict');
+    v.textContent = 'Not that one — you have one more try.';
+    v.className = 'feedback-verdict retry';
+    document.getElementById('feedbackExplain').textContent =
+      'That answer is already counted, so this try is for the understanding rather than the score. '
+      + 'Look again at which rule the question is asking you to apply, and to which curve.';
+    return;
+  }
+
+  answered = true;
+  if(!scoredThisStep){ score.total++; perProblem[p.id].total++; scoredThisStep = true; }
+  if(right && !retryUsed){ score.correct++; perProblem[p.id].correct++; }
+  seen[stepKey(p, st)] = { picked: idx, right: right, retryUsed: retryUsed,
+                           order: optionOrder.slice() };
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = retryUsed ? 'Right on the second try.' : 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = st.keyWhy;
+  } else {
+    const w = st.wrong[idx - 1];
+    v.textContent = `Not quite — the answer is "${st.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  if(st.reveal) revealWith(st.reveal);
+  drawGraph();
+  graphNote();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = currentProblem();
+  if(sIdx < p.steps.length - 1){ sIdx++; loadStep(); }
+  else if(pIdx < PROBLEMS.length - 1){ pIdx++; loadProblem(); }
+  else showResults();
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  if(sIdx > 0){ sIdx--; loadStep(); }
+  else if(pIdx > 0){
+    pIdx--;
+    const prev = currentProblem();
+    loadProblem();
+    sIdx = prev.steps.length - 1;
+    loadStep();
+  }
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainGrid').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const body = document.getElementById('trapBody');
+  body.innerHTML = '';
+  if(!entries.length){
+    body.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      body.appendChild(tr);
+    });
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the module, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>
