@@ -26,7 +26,22 @@ def d(x):
     x = abs(x)
     if x.denominator == 1:
         return '%s$%s' % (sign, '{:,}'.format(x.numerator))
-    return '%s$%.2f' % (sign, float(x))
+    return '%s$%s' % (sign, '{:,.2f}'.format(float(x)))
+
+# The Roxy's demand curves count tickets in HUNDREDS, so a quantity of 5 is 500
+# tickets and the money that goes with it has to be scaled to match. Prices and
+# per-ticket margins are already in dollars and are NOT scaled; totals are.
+TPH = F(100)
+def dm(x):
+    """A total (profit, revenue, cost) where Q counts hundreds of tickets."""
+    return d(F(x) * TPH)
+
+
+def tix(q):
+    """A quantity written out as actual tickets, so the arithmetic on screen
+    multiplies by the number it really multiplies by."""
+    return '{:,}'.format(int(F(q) * TPH))
+
 
 def qp(q, price):
     return 'Q = %s at P = %s' % (n(q), d(price))
@@ -122,10 +137,11 @@ assert (PR6, PR6M, CS6M, DWL6M) == (100, 50, 25, 25)
 assert PR6 == PR6M + CS6M + DWL6M
 
 # ===================================================================== D1
-COND = ('Price discrimination means charging different buyers, or different '
-        'units, different prices for the same good. Three conditions have to '
-        'hold at once for it to work at all, and each scenario below breaks '
-        'exactly one of them.')
+COND = ('Price discrimination means charging different prices for the same good: '
+        'different prices to different groups of buyers, or different prices for '
+        'different units sold to the same buyer. Three conditions have to hold at '
+        'once for it to work at all, and each scenario below breaks exactly one of '
+        'them.')
 
 prob('D1', 'Three conditions, and the rule', COND,
      'Market power \u00b7 buyers can be separated \u00b7 no resale between groups', steps=[
@@ -174,24 +190,29 @@ prob('D1', 'Three conditions, and the rule', COND,
          reveal=None),
 
     step('1.3',
-         'A wheat farmer selling into the world commodity market tries to charge one buyer %s a '
-         'bushel and another %s. Which condition fails?' % (d(8), d(6)),
+         'One of forty interchangeable lawn-mowing crews in town, all working at the same going '
+         'rate, tries to charge one customer $50 and another $35 for the same size lawn. Which '
+         'condition fails?',
          'Name the condition this scenario violates.',
          'Market power, because a price-taker cannot make any price of its own stick',
-         'A price-taker faces one going price and can sell all it wants at it, or nothing at all '
-         'above it. The buyer quoted %s simply buys from somebody else at the market price. '
-         'Setting two prices requires being able to set one in the first place.' % d(8),
-         [('No resale, because bushels of wheat are easy to resell', 'wrong-condition',
-           'Wheat does resell easily, which would sink the scheme at the next stage. But the '
-           'scheme never reaches that stage: the farmer cannot make either price stick.'),
-          ('Separating buyers, because the farmer cannot identify the two groups',
+         'A price-taker faces one going rate and can sell all it wants at it, or nothing at all '
+         'above it. The customer quoted $50 simply calls one of the other thirty-nine crews. The '
+         'other two conditions hold perfectly well here: a mowed lawn cannot be passed on to '
+         'anybody, and the crew knows exactly whose lawn it is standing on. That is what leaves '
+         'market power as the one that fails.',
+         [('No resale, because the cheap customer could pass the service on to a neighbor',
            'wrong-condition',
-           'The farmer can see exactly who the two buyers are. Identifying them is not the '
-           'difficulty; having any power over the price they pay is.'),
-          ('None of them, because any seller may quote different buyers different prices',
+           'A mowed lawn is consumed where it is delivered and cannot be handed to anyone else. '
+           'This is one of the two conditions that DOES hold here, which is exactly why market '
+           'power is the one left failing.'),
+          ('Separating buyers, because the crew cannot tell its customers apart',
            'wrong-condition',
-           'Quoting a price is not the same as getting it. In a commodity market a quote above '
-           'the going price is simply refused.')],
+           'The crew knows precisely whose lawn it is standing on. Identifying the customers is '
+           'not the difficulty; having any power over the price they pay is.'),
+          ('None of them, because any seller may quote different customers different prices',
+           'wrong-condition',
+           'Quoting a price is not the same as getting it. With thirty-nine identical crews a '
+           'quote above the going rate is simply refused.')],
          reveal=None),
 
     step('1.4',
@@ -246,23 +267,24 @@ prob('D2', 'The Roxy, one film and two queues', ROXY, ROXY_SET, geo='two', steps
          reveal='adult'),
 
     step('2.2',
-         'Adults pay %s against a marginal cost of %s, over %s hundred tickets. What is the '
-         'profit from the adult queue?' % (d(PA), d(MC), n(QA)),
+         'Adults pay %s against a marginal cost of %s, over %s tickets. What is the '
+         'profit from the adult queue?' % (d(PA), d(MC), tix(QA)),
          'Calculate the profit from the adult market.',
-         d(PRA),
-         '(%s \u2212 %s) \u00d7 %s = %s. Check it as totals: revenue %s \u00d7 %s = %s, cost %s \u00d7 %s = %s, and '
-         'the difference is the same %s. With no fixed cost the whole margin is profit.'
-         % (d(PA), d(MC), n(QA), d(PRA), d(PA), n(QA), d(PA * QA), d(MC), n(QA),
-            d(MC * QA), d(PRA)),
-         [(d(PA * QA), 'figure-swap',
-           'That is total revenue, %s \u00d7 %s, with nothing taken off for what the showings cost.'
-           % (d(PA), n(QA))),
-          (d(F(1, 2) * (PA - MC) * QA), 'figure-swap',
+         dm(PRA),
+         'A margin of %s a ticket across %s tickets: (%s \u2212 %s) \u00d7 %s = %s. Check it as '
+         'totals: revenue %s \u00d7 %s = %s, cost %s \u00d7 %s = %s, and the difference is the same %s. '
+         'With no fixed cost the whole margin is profit.'
+         % (d(PA - MC), tix(QA), d(PA), d(MC), tix(QA), dm(PRA), d(PA), tix(QA),
+            dm(PA * QA), d(MC), tix(QA), dm(MC * QA), dm(PRA)),
+         [(dm(PA * QA), 'figure-swap',
+           'That is total revenue, %s \u00d7 %s tickets, with nothing taken off for what the '
+           'showings cost.' % (d(PA), tix(QA))),
+          (dm(F(1, 2) * (PA - MC) * QA), 'figure-swap',
            'That halves a rectangle. The region between a flat marginal cost and a flat price '
-           'over %s hundred tickets is a rectangle, not a triangle.' % n(QA)),
-          (d(PRS), 'figure-swap',
+           'over %s tickets is a rectangle, not a triangle.' % tix(QA)),
+          (dm(PRS), 'figure-swap',
            'That is the profit from the STUDENT queue. The adult queue is smaller but pays more, '
-           'and comes to %s.' % d(PRA))],
+           'and comes to %s.' % dm(PRA))],
          reveal='adultProfit'),
 
     step('2.3',
@@ -286,34 +308,34 @@ prob('D2', 'The Roxy, one film and two queues', ROXY, ROXY_SET, geo='two', steps
 
     step('2.4',
          'The adult queue brings in %s and the student queue %s. What does the Roxy make in '
-         'total?' % (d(PRA), d(PRS)),
+         'total?' % (dm(PRA), dm(PRS)),
          'Calculate the combined profit across both markets.',
-         d(BOTH),
+         dm(BOTH),
          '%s + %s = %s. Each market is solved on its own and the profits are then ADDED: the two '
          'queues are separate sales, not two estimates of the same thing. That total is the '
-         'figure any single price has to beat.' % (d(PRA), d(PRS), d(BOTH)),
-         [(d((PRA + PRS) / 2), 'profit-join',
+         'figure any single price has to beat.' % (dm(PRA), dm(PRS), dm(BOTH)),
+         [(dm((PRA + PRS) / 2), 'profit-join',
            'That averages the two markets. Averaging would be right if they were two guesses at '
            'one number; they are two separate streams of tickets, so they add.'),
-          (d(PRA), 'profit-join',
+          (dm(PRA), 'profit-join',
            'That is the adult queue alone. The student queue is sold at the same time and brings '
-           'in another %s.' % d(PRS)),
-          (d((PA - MC) * QS + (PS - MC) * QA), 'profit-join',
+           'in another %s.' % dm(PRS)),
+          (dm((PA - MC) * QS + (PS - MC) * QA), 'profit-join',
            'Each group\u2019s margin has been put against the other group\u2019s quantity. Adults buy %s '
-           'at a margin of %s; students buy %s at a margin of %s.'
-           % (n(QA), d(PA - MC), n(QS), d(PS - MC)))],
+           'tickets at a margin of %s; students buy %s at a margin of %s.'
+           % (tix(QA), d(PA - MC), tix(QS), d(PS - MC)))],
          reveal='both')])
 
 # ===================================================================== D3
 prob('D3', 'Which queue is more elastic', ROXY +
-     ' It has settled on %s for adults and %s for students, selling %s and %s hundred tickets.'
-     % (d(PA), d(PS), n(QA), n(QS)),
+     ' It has settled on %s for adults and %s for students, selling %s and %s tickets.'
+     % (d(PA), d(PS), tix(QA), tix(QS)),
      ROXY_SET + ' \u00b7 adults %s at %s \u00b7 students %s at %s'
      % (n(QA), d(PA), n(QS), d(PS)), geo='two', steps=[
     step('3.1',
-         'Adult demand written the other way round is Q = 12 \u2212 P, so a %s rise costs one '
-         'hundred tickets. At %s and %s hundred tickets, what is the absolute value of '
-         'elasticity?' % (d(1), d(PA), n(QA)),
+         'Adult demand written the other way round is Q = 12 \u2212 P, so a %s rise costs 100 '
+         'tickets. At %s and %s tickets, what is the absolute value of elasticity?'
+         % (d(1), d(PA), tix(QA)),
          'Calculate the absolute value of price elasticity of demand in the adult market.',
          el(ELA),
          'Elasticity is the percentage change in quantity over the percentage change in price, '
@@ -324,27 +346,27 @@ prob('D3', 'Which queue is more elastic', ROXY +
            'top, never the price change.' % (n(QA), n(PA))),
           (el((F(1) / B_ST) * PA / QA), 'figure-swap',
            'That uses the STUDENT curve\u2019s slope against the adult price and quantity. Adult '
-           'demand loses one hundred tickets per dollar, not two.'),
+           'demand loses 100 tickets per dollar, not 200.'),
           (el(ELS), 'figure-swap',
            'That is the student figure. The two groups come out close but not equal, and which '
            'is larger is what the elasticity rule turns on.')],
          reveal='adult'),
 
     step('3.2',
-         'Student demand the other way round is Q = 16 \u2212 2P, so a %s rise costs two hundred '
-         'tickets. At %s and %s hundred tickets, what is the absolute value of elasticity?'
-         % (d(1), d(PS), n(QS)),
+         'Student demand the other way round is Q = 16 \u2212 2P, so a %s rise costs 200 '
+         'tickets. At %s and %s tickets, what is the absolute value of elasticity?'
+         % (d(1), d(PS), tix(QS)),
          'Calculate the absolute value of price elasticity of demand in the student market.',
          el(ELS),
          '(2)(%s/%s) = %s. The slope matters: students shed twice as many tickets per dollar as '
          'adults do, and that is what makes them the more sensitive group even though their '
          'price is lower.' % (n(PS), n(QS), el(ELS)),
          [(el(PS / QS), 'figure-swap',
-           'That is %s over %s with the slope left out. Student demand loses two hundred tickets '
-           'per dollar, so the ratio has to be doubled.' % (n(PS), n(QS))),
+           'That is %s over %s with the slope left out. Student demand loses 200 tickets per '
+           'dollar, so the ratio has to be doubled.' % (n(PS), n(QS))),
           (el((F(1) / F(2)) * QS / PS), 'figure-swap',
-           'That inverts the ratio and uses the wrong slope with it. Quantity on top, and two '
-           'hundred tickets per dollar.'),
+           'That inverts the ratio and uses the wrong slope with it. Quantity on top, and 200 '
+           'tickets per dollar.'),
           (el(ELA), 'figure-swap',
            'That is the adult figure. Running one group\u2019s numbers in both markets hides the '
            'difference the whole module turns on.')],
@@ -382,97 +404,97 @@ prob('D4', 'One price for everybody', ONE,
      'Adults Q = 12 \u2212 P \u00b7 students Q = 16 \u2212 2P \u00b7 MC = %s \u00b7 whole dollars only' % d(MC),
      geo='combined', steps=[
     step('4.1',
-         'At a price of %s, how many hundred tickets does the Roxy sell in total?' % d(5),
+         'At a price of %s, how many tickets does the Roxy sell in total?' % d(5),
          'Calculate the combined quantity demanded at that price.',
-         n(Q5),
-         'Add the two demand curves ACROSS at that price: adults 12 \u2212 5 = %s and students '
-         '16 \u2212 2(5) = %s, so %s in total. Combining demand means adding quantities at a price, '
-         'never averaging them.' % (n(qa_of(5)), n(qs_of(5)), n(Q5)),
-         [(n(qa_of(5)), 'figure-swap',
+         tix(Q5),
+         'Add the two demand curves ACROSS at that price: adults 12 \u2212 5 = 7 hundred and '
+         'students 16 \u2212 2(5) = 6 hundred, so %s tickets in all. Combining demand means adding '
+         'quantities at a price, never averaging them.' % tix(Q5),
+         [(tix(qa_of(5)), 'figure-swap',
            'That is the adult queue alone. Under one price the students are in the same queue, '
-           'and at %s they want another %s hundred.' % (d(5), n(qs_of(5)))),
-          (n(qs_of(5)), 'figure-swap',
-           'That is the student queue alone, %s hundred of them. The adults are in the same '
-           'queue under one price and want another %s hundred at %s.'
-           % (n(qs_of(5)), n(qa_of(5)), d(5))),
-          (n((qa_of(5) + qs_of(5)) / 2), 'profit-join',
+           'and at %s they want another %s tickets.' % (d(5), tix(qs_of(5)))),
+          (tix(qs_of(5)), 'figure-swap',
+           'That is the student queue alone, %s of them. The adults are in the same queue under '
+           'one price and want another %s at %s.'
+           % (tix(qs_of(5)), tix(qa_of(5)), d(5))),
+          (tix((qa_of(5) + qs_of(5)) / 2), 'profit-join',
            'That averages the two groups. Averaging answers a different question: how many each '
            'buys on average, not how many are sold altogether.')],
          reveal='q5'),
 
     step('4.2',
-         'At %s the combined quantity is %s hundred. What is the profit at that price?'
-         % (d(6), n(Q6)),
+         'At %s the combined quantity is %s tickets. What is the profit at that price?'
+         % (d(6), tix(Q6)),
          'Calculate the profit at that single price.',
-         d(S6),
+         dm(S6),
          '(%s \u2212 %s) \u00d7 %s = %s. One price means one margin, applied to everyone who turns '
-         'up: %s hundred adults and %s hundred students, all paying the same %s. In the '
-         'segmented case each group carried a margin of its own.'
-         % (d(6), d(MC), n(Q6), d(S6), n(qa_of(6)), n(qs_of(6)), d(6)),
-         [(d(F(6) * Q6), 'figure-swap',
-           'That is revenue, %s \u00d7 %s, before the cost of the showings is taken off.'
-           % (d(6), n(Q6))),
-          (d((F(6) - MC) * Q5), 'figure-swap',
-           'That uses the quantity from %s with the margin from %s. At %s only %s hundred '
-           'tickets sell.' % (d(5), d(6), d(6), n(Q6))),
-          (d(F(1, 2) * (F(6) - MC) * Q6), 'figure-swap',
+         'up: %s adults and %s students, all paying the same %s. In the segmented case each '
+         'group carried a margin of its own.'
+         % (d(6), d(MC), tix(Q6), dm(S6), tix(qa_of(6)), tix(qs_of(6)), d(6)),
+         [(dm(F(6) * Q6), 'figure-swap',
+           'That is revenue, %s \u00d7 %s tickets, before the cost of the showings is taken off.'
+           % (d(6), tix(Q6))),
+          (dm((F(6) - MC) * Q5), 'figure-swap',
+           'That uses the quantity from %s with the margin from %s. At %s only %s tickets '
+           'sell.' % (d(5), d(6), d(6), tix(Q6))),
+          (dm(F(1, 2) * (F(6) - MC) * Q6), 'figure-swap',
            'That halves a rectangle again. With a flat marginal cost and one posted price the '
            'profit region has square corners.')],
          reveal='q6'),
 
     step('4.3',
-         'The three candidates come out at %s, %s and %s. Which single price does best?'
-         % (d(S5), d(S6), d(S7)),
+         '%s sells %s tickets for %s, %s sells %s for %s, and %s sells %s for %s. Which '
+         'single price does best?'
+         % (d(5), tix(Q5), dm(S5), d(6), tix(Q6), dm(S6), d(7), tix(Q7), dm(S7)),
          'State which single price earns the most, and how much.',
-         '%s, earning %s' % (d(BEST_P), d(BEST_PR)),
+         '%s, earning %s' % (d(BEST_P), dm(BEST_PR)),
          'At %s the margin is thin and the crowd is large; at %s the crowd has thinned faster '
          'than the margin grew. %s sits at the top of that trade-off with %s. Going further out '
-         'in either direction only makes it worse.' % (d(5), d(7), d(BEST_P), d(BEST_PR)),
-         [('%s, earning %s' % (d(5), d(S5)), 'figure-swap',
-           'The biggest crowd is not the biggest profit. %s sells %s hundred tickets but on a '
-           'margin of only %s.' % (d(5), n(Q5), d(F(5) - MC))),
-          ('%s, earning %s' % (d(7), d(S7)), 'figure-swap',
+         'in either direction only makes it worse.' % (d(5), d(7), d(BEST_P), dm(BEST_PR)),
+         [('%s, earning %s' % (d(5), dm(S5)), 'figure-swap',
+           'The biggest crowd is not the biggest profit. %s sells %s tickets but on a margin '
+           'of only %s.' % (d(5), tix(Q5), d(F(5) - MC))),
+          ('%s, earning %s' % (d(7), dm(S7)), 'figure-swap',
            'The fattest margin is not the biggest profit either. At %s the student queue has '
-           'nearly emptied, down to %s hundred.' % (d(7), n(qs_of(7)))),
+           'nearly emptied, down to %s.' % (d(7), tix(qs_of(7)))),
           ('They are close enough that any of the three does about as well', 'single-price-safer',
            'They are not interchangeable: %s against %s is a real gap, and the point of the '
-           'exercise is that even the best of them loses to segmenting.' % (d(S6), d(S7)))],
+           'exercise is that even the best of them loses to segmenting.' % (dm(S6), dm(S7)))],
          reveal='best'),
 
     step('4.4',
          'Segmenting the two queues earned %s. The best single price earns %s. What does that '
-         'tell you?' % (d(BOTH), d(BEST_PR)),
+         'tell you?' % (dm(BOTH), dm(BEST_PR)),
          'State what the comparison shows about segmenting against a single price.',
-         'Segmenting beats the best single price, by %s here' % d(BOTH - BEST_PR),
+         'Segmenting beats the best single price, by %s here' % dm(BOTH - BEST_PR),
          'A single price has to be a compromise: too high for the students, too low for the '
          'adults, and it leaves money on both sides. Segmenting takes %s from adults and %s from '
          'students for %s against %s. The whole-dollar rule is not doing the work either \u2014 let '
          'the price be anything at all and the best single price is %s at %s, still short.'
-         % (d(PRA), d(PRS), d(BOTH), d(BEST_PR), d(PU), d(PRU)),
+         % (dm(PRA), dm(PRS), dm(BOTH), dm(BEST_PR), d(PU), dm(PRU)),
          [('A single price is safer and earns at least as much, so one price is the better policy',
            'single-price-safer',
            'The numbers say otherwise: %s against %s, and segmenting wins at every whole-dollar '
-           'price you try.' % (d(BOTH), d(BEST_PR))),
-          ('They come out equal once the students priced out at %s are counted' % d(BEST_PR),
+           'price you try.' % (dm(BOTH), dm(BEST_PR))),
+          ('They come out equal once the students priced out at %s are counted' % dm(BEST_PR),
            'single-price-safer',
-           'The students priced out are already counted: at %s only %s hundred of them buy. '
-           'Segmenting serves more of them AND earns more.' % (d(BEST_P), n(qs_of(6)))),
+           'The students priced out are already counted: at %s only %s of them buy. '
+           'Segmenting serves more of them AND earns more.' % (d(BEST_P), tix(qs_of(6)))),
           ('The single price wins, because %s is collected from everyone while %s is split '
-           'between two groups' % (d(BEST_PR), d(BOTH)), 'single-price-safer',
+           'between two groups' % (dm(BEST_PR), dm(BOTH)), 'single-price-safer',
            'Splitting a total between groups does not shrink it. %s is the sum of the two '
-           'queues, and it is larger than %s.' % (d(BOTH), d(BEST_PR)))],
+           'queues, and it is larger than %s.' % (dm(BOTH), dm(BEST_PR)))],
          reveal='compare')])
 
 # ===================================================================== D5
 prob('D5', 'Who gains and who loses', ROXY +
-     ' Under the council\u2019s single price everybody paid %s and %s hundred tickets sold. '
-     'Segmented, adults pay %s and students %s, and %s hundred sell in all.'
-     % (d(BEST_P), n(Q6), d(PA), d(PS), n(QA + QS)),
-     'One price %s, %s hundred sold \u00b7 segmented %s and %s, %s hundred sold'
-     % (d(BEST_P), n(Q6), d(PA), d(PS), n(QA + QS)), geo='none', steps=[
+     ' Under the council\u2019s single price everybody paid %s and %s tickets sold. '
+     'Segmented, adults pay %s and students %s, and %s sell in all.'
+     % (d(BEST_P), tix(Q6), d(PA), d(PS), tix(QA + QS)),
+     'One price %s, %s sold \u00b7 segmented %s and %s, %s sold'
+     % (d(BEST_P), tix(Q6), d(PA), d(PS), tix(QA + QS)), geo='none', steps=[
     step('5.1',
-         'Adults paid %s under one price and pay %s under segmentation. Which group is worse '
-         'off, and why?' % (d(BEST_P), d(PA)),
+         'Which group \u2014 adults or students \u2014 is worse off under segmentation, and why?',
          'State which group is worse off under segmentation.',
          'Adults, who now pay %s where they paid %s' % (d(PA), d(BEST_P)),
          'The group the firm identifies as less willing to walk away is the group it charges '
@@ -492,7 +514,7 @@ prob('D5', 'Who gains and who loses', ROXY +
            'only-harms',
            'Profit rose from %s to %s, and a good part of that came from adults paying %s more a '
            'ticket. It has to come from somewhere.'
-           % (d(BEST_PR), d(BOTH), d(PA - BEST_P)))],
+           % (dm(BEST_PR), dm(BOTH), d(PA - BEST_P)))],
          reveal=None),
 
     step('5.2',
@@ -513,25 +535,25 @@ prob('D5', 'Who gains and who loses', ROXY +
           ('Only the Roxy, since no buyer can gain when the firm earns more', 'only-harms',
            'Both can gain at once. The firm earns %s more and students pay %s less, because the '
            'extra tickets sold did not exist under one price.'
-           % (d(BOTH - BEST_PR), d(BEST_P - PS)))],
+           % (dm(BOTH - BEST_PR), d(BEST_P - PS)))],
          reveal=None),
 
     step('5.3',
-         'At %s the Roxy sold %s hundred tickets. Segmented it sells %s plus %s. What does the '
-         'difference tell you?' % (d(BEST_P), n(Q6), n(QA), n(QS)),
+         'At %s the Roxy sold %s tickets. Segmented it sells %s plus %s. What does the '
+         'difference tell you about the segmented outcome?'
+         % (d(BEST_P), tix(Q6), tix(QA), tix(QS)),
          'State what the change in total tickets sold shows.',
          'More tickets sell in all \u2014 buyers priced out at %s are served at %s'
          % (d(BEST_P), d(PS)),
-         '%s hundred against %s. Output RISES. That is why the welfare story is not simply bad '
+         '%s against %s. Output RISES. That is why the welfare story is not simply bad '
          'for buyers: discrimination lets the firm serve people a single price could not reach '
          'profitably, because serving them no longer requires giving the same discount to '
-         'everybody else.' % (n(QA + QS), n(Q6)),
+         'everybody else.' % (tix(QA + QS), tix(Q6)),
          [('Fewer buyers are served, because the adult price went up', 'only-harms',
-           'Adults do buy fewer: %s hundred against %s. But students buy %s hundred against %s, '
-           'and the total rises.'
-           % (n(QA), n(qa_of(6)), n(QS), n(qs_of(6)))),
+           'Adults do buy fewer: %s against %s. But students buy %s against %s, and the total '
+           'rises.' % (tix(QA), tix(qa_of(6)), tix(QS), tix(qs_of(6)))),
           ('The same buyers are served, just sorted into two prices', 'only-harms',
-           'One hundred more tickets sell than before. Those are buyers who were not in the '
+           'A hundred more tickets sell than before. Those are buyers who were not in the '
            'room under a single price.'),
           ('Output does not bear on welfare here, since the firm captures all the surplus',
            'cs-survives',
@@ -730,23 +752,24 @@ prob('D8', 'Where all the surplus goes', LARK,
          'deadweight loss. Negotiating each batch it earns %s. How do those figures line up?'
          % (d(PR6M), d(CS6M), d(DWL6M), d(PR6)),
          'Explain how the single-price figures account for the discriminating profit.',
-         '%s + %s + %s = %s \u2014 the firm now takes the old profit, the old surplus and the old '
-         'loss' % (d(PR6M), d(CS6M), d(DWL6M), d(PR6)),
+         '%s + %s + %s = %s \u2014 the firm now takes the old profit, the old consumer surplus '
+         'and the old deadweight loss' % (d(PR6M), d(CS6M), d(DWL6M), d(PR6)),
          'Three separate pieces end up in the same pocket. The %s it already made; the %s buyers '
          'used to keep, now billed away; and the %s that used to be destroyed because batches '
          'worth making went unmade, now recovered by making them. That is the whole of the '
          'surplus, and it is the clearest statement of what first-degree discrimination does.'
          % (d(PR6M), d(CS6M), d(DWL6M)),
-         [('%s is simply double %s, because the firm sells twice as many batches'
-           % (d(PR6), d(PR6M)), 'figure-swap',
+         [('%s is simply double %s, because the firm now sells twice as many batches as it '
+           'did before' % (d(PR6), d(PR6M)), 'figure-swap',
            'Output does double, from %s to %s, and the profit does double \u2014 but that is an '
            'accident of these particular numbers, not a rule. Change the demand curve and the '
            'two stop matching; the three pieces adding up never does.' % (n(Q5M), n(Q6P))),
-          ('%s, because deadweight loss is destroyed value and cannot be collected'
-           % d(PR6M + CS6M), 'cs-survives',
+          ('%s + %s = %s, because the old deadweight loss is destroyed value and cannot be '
+           'collected' % (d(PR6M), d(CS6M), d(PR6M + CS6M)), 'cs-survives',
            'It cannot be collected while output is held at %s. Raising output to %s is exactly '
            'how it gets recovered: those batches now get made.' % (n(Q5M), n(Q6P))),
-          ('%s, because buyers still keep their %s' % (d(PR6 - CS6M), d(CS6M)), 'cs-survives',
+          ('%s \u2212 %s = %s, because buyers still keep the consumer surplus they had before'
+           % (d(PR6), d(CS6M), d(PR6 - CS6M)), 'cs-survives',
            'They keep none of it. Every batch is priced at what it is worth to its buyer, so '
            'consumer surplus is %s.' % d(0))],
          reveal='decompose'),
@@ -838,7 +861,18 @@ def figure_pool():
     return out
 
 
-POOL = figure_pool()
+def scaled_pool(base):
+    """The Roxy's totals again, in actual dollars. Its demand counts hundreds of
+    tickets, so every total that appears on screen there is a hundred times the
+    figure the algebra produces, and the pool has to know both."""
+    roxy = {PRA, PRS, BOTH, BOTH - BEST_PR, S5, S6, S7, BEST_PR, PRU,
+            PA * QA, MC * QA, F(1, 2) * (PA - MC) * QA,
+            (PA - MC) * QS + (PS - MC) * QA, (PRA + PRS) / 2,
+            F(6) * Q6, (F(6) - MC) * Q5, F(1, 2) * (F(6) - MC) * Q6}
+    return base | {v * TPH for v in roxy}
+
+
+POOL = scaled_pool(figure_pool())
 seen_traps, nsteps, nums = set(), 0, 0
 ids = set()
 for pr in PROBLEMS:

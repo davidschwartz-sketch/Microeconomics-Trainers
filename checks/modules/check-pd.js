@@ -182,23 +182,49 @@ process.on('unhandledRejection', e => {
           } else if (pn.q !== undefined && !pn.dPts) {
             if (Math.abs(pn.p - (pn.a - pn.b * pn.q)) > 1e-6)
               bad.push(`${id}: the marked point is off its own demand curve`);
-            if (Math.abs((pn.p - pn.mc) * pn.q - pn.profit) > 1e-6)
-              bad.push(`${id}: the rectangle is not the profit it prints`);
+            const sc = pn.moneyScale || 1;
+            if (Math.abs((pn.p - pn.mc) * pn.q * sc - pn.profit) > 1e-4)
+              bad.push(`${id}: the rectangle prints ${pn.profit}, but margin x quantity x scale `
+                     + `is ${(pn.p - pn.mc) * pn.q * sc}`);
             /* MR = MC is where a segmented firm lands */
             const qStar = (pn.a - pn.mc) / (2 * pn.b);
             if (Math.abs(qStar - pn.q) > 1e-6)
               bad.push(`${id}: the marked quantity is not where MR meets MC`);
           }
+          const msc = pn.moneyScale || 1;
           (pn.marks || []).forEach(mk => {
-            if (Math.abs((mk.p - pn.mc) * mk.q - mk.profit) > 1e-6)
-              bad.push(`${id}: the ${mk.p} mark prints a profit that is not margin times quantity`);
+            if (Math.abs((mk.p - pn.mc) * mk.q * msc - mk.profit) > 1e-4)
+              bad.push(`${id}: the ${mk.p} mark prints ${mk.profit}, not margin x quantity x scale`);
           });
         });
       });
       return bad;
     });
     r.forEach(fail);
-    okIfClean('every marked point sits on its own demand curve, and every printed figure is its own area');
+    /* The figure a rectangle prints has to be the figure its own step asks
+       for. A panel counting hundreds of tickets and a question counting
+       dollars once disagreed by a factor of a hundred, and nothing noticed. */
+    const agree = await page.evaluate(() => {
+      const bad = [];
+      PROBLEMS.forEach(pr => {
+        const g = GEO[pr.id];
+        (g.panels || []).forEach(pn => {
+          /* only a figure the panel can actually print: a profit carried in the
+             data but with no reveal key behind it never reaches the screen */
+          if (pn.profit === undefined || !pn.profitKey) return;
+          const printed = '$' + Math.round(pn.profit).toLocaleString('en-US');
+          const anywhere = pr.steps.some(st =>
+            st.key.includes(printed) || st.keyWhy.includes(printed) ||
+            st.review.includes(printed) || st.wrong.some(w => w.text.includes(printed)));
+          if (!anywhere)
+            bad.push(`${pr.id}: the panel prints ${printed}, which no step of it mentions`);
+        });
+      });
+      return bad;
+    });
+    agree.forEach(fail);
+    okIfClean('every marked point sits on its own demand curve, every printed figure is its own '
+            + 'area, and each figure on a panel appears in its own problem');
   }
 
   /* ------------------------------------------------------------------ 8 */

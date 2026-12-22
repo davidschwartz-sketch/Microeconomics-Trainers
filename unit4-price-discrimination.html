@@ -414,7 +414,7 @@ const PROBLEMS = [
  {
   "id": "D1",
   "title": "Three conditions, and the rule",
-  "scenario": "Price discrimination means charging different buyers, or different units, different prices for the same good. Three conditions have to hold at once for it to work at all, and each scenario below breaks exactly one of them.",
+  "scenario": "Price discrimination means charging different prices for the same good: different prices to different groups of buyers, or different prices for different units sold to the same buyer. Three conditions have to hold at once for it to work at all, and each scenario below breaks exactly one of them.",
   "setup": "Market power · buyers can be separated · no resale between groups",
   "geo": "none",
   "steps": [
@@ -470,26 +470,26 @@ const PROBLEMS = [
    },
    {
     "id": "1.3",
-    "review": "A wheat farmer selling into the world commodity market tries to charge one buyer $8 a bushel and another $6. Which condition fails?",
+    "review": "One of forty interchangeable lawn-mowing crews in town, all working at the same going rate, tries to charge one customer $50 and another $35 for the same size lawn. Which condition fails?",
     "ap": "Name the condition this scenario violates.",
     "key": "Market power, because a price-taker cannot make any price of its own stick",
-    "keyWhy": "A price-taker faces one going price and can sell all it wants at it, or nothing at all above it. The buyer quoted $8 simply buys from somebody else at the market price. Setting two prices requires being able to set one in the first place.",
+    "keyWhy": "A price-taker faces one going rate and can sell all it wants at it, or nothing at all above it. The customer quoted $50 simply calls one of the other thirty-nine crews. The other two conditions hold perfectly well here: a mowed lawn cannot be passed on to anybody, and the crew knows exactly whose lawn it is standing on. That is what leaves market power as the one that fails.",
     "reveal": null,
     "wrong": [
      {
-      "text": "No resale, because bushels of wheat are easy to resell",
+      "text": "No resale, because the cheap customer could pass the service on to a neighbor",
       "trap": "wrong-condition",
-      "why": "Wheat does resell easily, which would sink the scheme at the next stage. But the scheme never reaches that stage: the farmer cannot make either price stick."
+      "why": "A mowed lawn is consumed where it is delivered and cannot be handed to anyone else. This is one of the two conditions that DOES hold here, which is exactly why market power is the one left failing."
      },
      {
-      "text": "Separating buyers, because the farmer cannot identify the two groups",
+      "text": "Separating buyers, because the crew cannot tell its customers apart",
       "trap": "wrong-condition",
-      "why": "The farmer can see exactly who the two buyers are. Identifying them is not the difficulty; having any power over the price they pay is."
+      "why": "The crew knows precisely whose lawn it is standing on. Identifying the customers is not the difficulty; having any power over the price they pay is."
      },
      {
-      "text": "None of them, because any seller may quote different buyers different prices",
+      "text": "None of them, because any seller may quote different customers different prices",
       "trap": "wrong-condition",
-      "why": "Quoting a price is not the same as getting it. In a commodity market a quote above the going price is simply refused."
+      "why": "Quoting a price is not the same as getting it. With thirty-nine identical crews a quote above the going rate is simply refused."
      }
     ]
    },
@@ -554,26 +554,26 @@ const PROBLEMS = [
    },
    {
     "id": "2.2",
-    "review": "Adults pay $7 against a marginal cost of $2, over 5 hundred tickets. What is the profit from the adult queue?",
+    "review": "Adults pay $7 against a marginal cost of $2, over 500 tickets. What is the profit from the adult queue?",
     "ap": "Calculate the profit from the adult market.",
-    "key": "$25",
-    "keyWhy": "($7 − $2) × 5 = $25. Check it as totals: revenue $7 × 5 = $35, cost $2 × 5 = $10, and the difference is the same $25. With no fixed cost the whole margin is profit.",
+    "key": "$2,500",
+    "keyWhy": "A margin of $5 a ticket across 500 tickets: ($7 − $2) × 500 = $2,500. Check it as totals: revenue $7 × 500 = $3,500, cost $2 × 500 = $1,000, and the difference is the same $2,500. With no fixed cost the whole margin is profit.",
     "reveal": "adultProfit",
     "wrong": [
      {
-      "text": "$35",
+      "text": "$3,500",
       "trap": "figure-swap",
-      "why": "That is total revenue, $7 × 5, with nothing taken off for what the showings cost."
+      "why": "That is total revenue, $7 × 500 tickets, with nothing taken off for what the showings cost."
      },
      {
-      "text": "$12.50",
+      "text": "$1,250",
       "trap": "figure-swap",
-      "why": "That halves a rectangle. The region between a flat marginal cost and a flat price over 5 hundred tickets is a rectangle, not a triangle."
+      "why": "That halves a rectangle. The region between a flat marginal cost and a flat price over 500 tickets is a rectangle, not a triangle."
      },
      {
-      "text": "$18",
+      "text": "$1,800",
       "trap": "figure-swap",
-      "why": "That is the profit from the STUDENT queue. The adult queue is smaller but pays more, and comes to $25."
+      "why": "That is the profit from the STUDENT queue. The adult queue is smaller but pays more, and comes to $2,500."
      }
     ]
    },
@@ -604,26 +604,26 @@ const PROBLEMS = [
    },
    {
     "id": "2.4",
-    "review": "The adult queue brings in $25 and the student queue $18. What does the Roxy make in total?",
+    "review": "The adult queue brings in $2,500 and the student queue $1,800. What does the Roxy make in total?",
     "ap": "Calculate the combined profit across both markets.",
-    "key": "$43",
-    "keyWhy": "$25 + $18 = $43. Each market is solved on its own and the profits are then ADDED: the two queues are separate sales, not two estimates of the same thing. That total is the figure any single price has to beat.",
+    "key": "$4,300",
+    "keyWhy": "$2,500 + $1,800 = $4,300. Each market is solved on its own and the profits are then ADDED: the two queues are separate sales, not two estimates of the same thing. That total is the figure any single price has to beat.",
     "reveal": "both",
     "wrong": [
      {
-      "text": "$21.50",
+      "text": "$2,150",
       "trap": "profit-join",
       "why": "That averages the two markets. Averaging would be right if they were two guesses at one number; they are two separate streams of tickets, so they add."
      },
      {
-      "text": "$25",
+      "text": "$2,500",
       "trap": "profit-join",
-      "why": "That is the adult queue alone. The student queue is sold at the same time and brings in another $18."
+      "why": "That is the adult queue alone. The student queue is sold at the same time and brings in another $1,800."
      },
      {
-      "text": "$45",
+      "text": "$4,500",
       "trap": "profit-join",
-      "why": "Each group’s margin has been put against the other group’s quantity. Adults buy 5 at a margin of $5; students buy 6 at a margin of $3."
+      "why": "Each group’s margin has been put against the other group’s quantity. Adults buy 500 tickets at a margin of $5; students buy 600 at a margin of $3."
      }
     ]
    }
@@ -632,13 +632,13 @@ const PROBLEMS = [
  {
   "id": "D3",
   "title": "Which queue is more elastic",
-  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. It has settled on $7 for adults and $5 for students, selling 5 and 6 hundred tickets.",
+  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. It has settled on $7 for adults and $5 for students, selling 500 and 600 tickets.",
   "setup": "Adults P = 12 − Q · students P = 8 − 0.5Q · MC = $2 · no fixed cost · adults 5 at $7 · students 6 at $5",
   "geo": "two",
   "steps": [
    {
     "id": "3.1",
-    "review": "Adult demand written the other way round is Q = 12 − P, so a $1 rise costs one hundred tickets. At $7 and 5 hundred tickets, what is the absolute value of elasticity?",
+    "review": "Adult demand written the other way round is Q = 12 − P, so a $1 rise costs 100 tickets. At $7 and 500 tickets, what is the absolute value of elasticity?",
     "ap": "Calculate the absolute value of price elasticity of demand in the adult market.",
     "key": "1.40",
     "keyWhy": "Elasticity is the percentage change in quantity over the percentage change in price, which here is (1)(7/5) = 1.40. Quantity goes on top. The slope contributes the 1, and the ratio of price to quantity does the rest.",
@@ -652,7 +652,7 @@ const PROBLEMS = [
      {
       "text": "2.80",
       "trap": "figure-swap",
-      "why": "That uses the STUDENT curve’s slope against the adult price and quantity. Adult demand loses one hundred tickets per dollar, not two."
+      "why": "That uses the STUDENT curve’s slope against the adult price and quantity. Adult demand loses 100 tickets per dollar, not 200."
      },
      {
       "text": "1.67",
@@ -663,7 +663,7 @@ const PROBLEMS = [
    },
    {
     "id": "3.2",
-    "review": "Student demand the other way round is Q = 16 − 2P, so a $1 rise costs two hundred tickets. At $5 and 6 hundred tickets, what is the absolute value of elasticity?",
+    "review": "Student demand the other way round is Q = 16 − 2P, so a $1 rise costs 200 tickets. At $5 and 600 tickets, what is the absolute value of elasticity?",
     "ap": "Calculate the absolute value of price elasticity of demand in the student market.",
     "key": "1.67",
     "keyWhy": "(2)(5/6) = 1.67. The slope matters: students shed twice as many tickets per dollar as adults do, and that is what makes them the more sensitive group even though their price is lower.",
@@ -672,12 +672,12 @@ const PROBLEMS = [
      {
       "text": "0.83",
       "trap": "figure-swap",
-      "why": "That is 5 over 6 with the slope left out. Student demand loses two hundred tickets per dollar, so the ratio has to be doubled."
+      "why": "That is 5 over 6 with the slope left out. Student demand loses 200 tickets per dollar, so the ratio has to be doubled."
      },
      {
       "text": "0.60",
       "trap": "figure-swap",
-      "why": "That inverts the ratio and uses the wrong slope with it. Quantity on top, and two hundred tickets per dollar."
+      "why": "That inverts the ratio and uses the wrong slope with it. Quantity on top, and 200 tickets per dollar."
      },
      {
       "text": "1.40",
@@ -722,24 +722,24 @@ const PROBLEMS = [
   "steps": [
    {
     "id": "4.1",
-    "review": "At a price of $5, how many hundred tickets does the Roxy sell in total?",
+    "review": "At a price of $5, how many tickets does the Roxy sell in total?",
     "ap": "Calculate the combined quantity demanded at that price.",
-    "key": "13",
-    "keyWhy": "Add the two demand curves ACROSS at that price: adults 12 − 5 = 7 and students 16 − 2(5) = 6, so 13 in total. Combining demand means adding quantities at a price, never averaging them.",
+    "key": "1,300",
+    "keyWhy": "Add the two demand curves ACROSS at that price: adults 12 − 5 = 7 hundred and students 16 − 2(5) = 6 hundred, so 1,300 tickets in all. Combining demand means adding quantities at a price, never averaging them.",
     "reveal": "q5",
     "wrong": [
      {
-      "text": "7",
+      "text": "700",
       "trap": "figure-swap",
-      "why": "That is the adult queue alone. Under one price the students are in the same queue, and at $5 they want another 6 hundred."
+      "why": "That is the adult queue alone. Under one price the students are in the same queue, and at $5 they want another 600 tickets."
      },
      {
-      "text": "6",
+      "text": "600",
       "trap": "figure-swap",
-      "why": "That is the student queue alone, 6 hundred of them. The adults are in the same queue under one price and want another 7 hundred at $5."
+      "why": "That is the student queue alone, 600 of them. The adults are in the same queue under one price and want another 700 at $5."
      },
      {
-      "text": "6.5",
+      "text": "650",
       "trap": "profit-join",
       "why": "That averages the two groups. Averaging answers a different question: how many each buys on average, not how many are sold altogether."
      }
@@ -747,24 +747,24 @@ const PROBLEMS = [
    },
    {
     "id": "4.2",
-    "review": "At $6 the combined quantity is 10 hundred. What is the profit at that price?",
+    "review": "At $6 the combined quantity is 1,000 tickets. What is the profit at that price?",
     "ap": "Calculate the profit at that single price.",
-    "key": "$40",
-    "keyWhy": "($6 − $2) × 10 = $40. One price means one margin, applied to everyone who turns up: 6 hundred adults and 4 hundred students, all paying the same $6. In the segmented case each group carried a margin of its own.",
+    "key": "$4,000",
+    "keyWhy": "($6 − $2) × 1,000 = $4,000. One price means one margin, applied to everyone who turns up: 600 adults and 400 students, all paying the same $6. In the segmented case each group carried a margin of its own.",
     "reveal": "q6",
     "wrong": [
      {
-      "text": "$60",
+      "text": "$6,000",
       "trap": "figure-swap",
-      "why": "That is revenue, $6 × 10, before the cost of the showings is taken off."
+      "why": "That is revenue, $6 × 1,000 tickets, before the cost of the showings is taken off."
      },
      {
-      "text": "$52",
+      "text": "$5,200",
       "trap": "figure-swap",
-      "why": "That uses the quantity from $5 with the margin from $6. At $6 only 10 hundred tickets sell."
+      "why": "That uses the quantity from $5 with the margin from $6. At $6 only 1,000 tickets sell."
      },
      {
-      "text": "$20",
+      "text": "$2,000",
       "trap": "figure-swap",
       "why": "That halves a rectangle again. With a flat marginal cost and one posted price the profit region has square corners."
      }
@@ -772,51 +772,51 @@ const PROBLEMS = [
    },
    {
     "id": "4.3",
-    "review": "The three candidates come out at $39, $40 and $35. Which single price does best?",
+    "review": "$5 sells 1,300 tickets for $3,900, $6 sells 1,000 for $4,000, and $7 sells 700 for $3,500. Which single price does best?",
     "ap": "State which single price earns the most, and how much.",
-    "key": "$6, earning $40",
-    "keyWhy": "At $5 the margin is thin and the crowd is large; at $7 the crowd has thinned faster than the margin grew. $6 sits at the top of that trade-off with $40. Going further out in either direction only makes it worse.",
+    "key": "$6, earning $4,000",
+    "keyWhy": "At $5 the margin is thin and the crowd is large; at $7 the crowd has thinned faster than the margin grew. $6 sits at the top of that trade-off with $4,000. Going further out in either direction only makes it worse.",
     "reveal": "best",
     "wrong": [
      {
-      "text": "$5, earning $39",
+      "text": "$5, earning $3,900",
       "trap": "figure-swap",
-      "why": "The biggest crowd is not the biggest profit. $5 sells 13 hundred tickets but on a margin of only $3."
+      "why": "The biggest crowd is not the biggest profit. $5 sells 1,300 tickets but on a margin of only $3."
      },
      {
-      "text": "$7, earning $35",
+      "text": "$7, earning $3,500",
       "trap": "figure-swap",
-      "why": "The fattest margin is not the biggest profit either. At $7 the student queue has nearly emptied, down to 2 hundred."
+      "why": "The fattest margin is not the biggest profit either. At $7 the student queue has nearly emptied, down to 200."
      },
      {
       "text": "They are close enough that any of the three does about as well",
       "trap": "single-price-safer",
-      "why": "They are not interchangeable: $40 against $35 is a real gap, and the point of the exercise is that even the best of them loses to segmenting."
+      "why": "They are not interchangeable: $4,000 against $3,500 is a real gap, and the point of the exercise is that even the best of them loses to segmenting."
      }
     ]
    },
    {
     "id": "4.4",
-    "review": "Segmenting the two queues earned $43. The best single price earns $40. What does that tell you?",
+    "review": "Segmenting the two queues earned $4,300. The best single price earns $4,000. What does that tell you?",
     "ap": "State what the comparison shows about segmenting against a single price.",
-    "key": "Segmenting beats the best single price, by $3 here",
-    "keyWhy": "A single price has to be a compromise: too high for the students, too low for the adults, and it leaves money on both sides. Segmenting takes $25 from adults and $18 from students for $43 against $40. The whole-dollar rule is not doing the work either — let the price be anything at all and the best single price is $5.67 at $40.33, still short.",
+    "key": "Segmenting beats the best single price, by $300 here",
+    "keyWhy": "A single price has to be a compromise: too high for the students, too low for the adults, and it leaves money on both sides. Segmenting takes $2,500 from adults and $1,800 from students for $4,300 against $4,000. The whole-dollar rule is not doing the work either — let the price be anything at all and the best single price is $5.67 at $4,033.33, still short.",
     "reveal": "compare",
     "wrong": [
      {
       "text": "A single price is safer and earns at least as much, so one price is the better policy",
       "trap": "single-price-safer",
-      "why": "The numbers say otherwise: $43 against $40, and segmenting wins at every whole-dollar price you try."
+      "why": "The numbers say otherwise: $4,300 against $4,000, and segmenting wins at every whole-dollar price you try."
      },
      {
-      "text": "They come out equal once the students priced out at $40 are counted",
+      "text": "They come out equal once the students priced out at $4,000 are counted",
       "trap": "single-price-safer",
-      "why": "The students priced out are already counted: at $6 only 4 hundred of them buy. Segmenting serves more of them AND earns more."
+      "why": "The students priced out are already counted: at $6 only 400 of them buy. Segmenting serves more of them AND earns more."
      },
      {
-      "text": "The single price wins, because $40 is collected from everyone while $43 is split between two groups",
+      "text": "The single price wins, because $4,000 is collected from everyone while $4,300 is split between two groups",
       "trap": "single-price-safer",
-      "why": "Splitting a total between groups does not shrink it. $43 is the sum of the two queues, and it is larger than $40."
+      "why": "Splitting a total between groups does not shrink it. $4,300 is the sum of the two queues, and it is larger than $4,000."
      }
     ]
    }
@@ -825,13 +825,13 @@ const PROBLEMS = [
  {
   "id": "D5",
   "title": "Who gains and who loses",
-  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. Under the council’s single price everybody paid $6 and 10 hundred tickets sold. Segmented, adults pay $7 and students $5, and 11 hundred sell in all.",
-  "setup": "One price $6, 10 hundred sold · segmented $7 and $5, 11 hundred sold",
+  "scenario": "The Roxy is the only cinema in town. A student card at the door sorts the queue into adults and students, and a torn ticket cannot be passed on, so neither group can buy for the other. Adult demand is P = 12 − Q and student demand is P = 8 − 0.5Q, both in hundreds of tickets a week. Showing the film costs $2 a ticket either way, with no fixed cost. Under the council’s single price everybody paid $6 and 1,000 tickets sold. Segmented, adults pay $7 and students $5, and 1,100 sell in all.",
+  "setup": "One price $6, 1,000 sold · segmented $7 and $5, 1,100 sold",
   "geo": "none",
   "steps": [
    {
     "id": "5.1",
-    "review": "Adults paid $6 under one price and pay $7 under segmentation. Which group is worse off, and why?",
+    "review": "Which group — adults or students — is worse off under segmentation, and why?",
     "ap": "State which group is worse off under segmentation.",
     "key": "Adults, who now pay $7 where they paid $6",
     "keyWhy": "The group the firm identifies as less willing to walk away is the group it charges more. Adults lose $1 a ticket, and the surplus that gap represents moves to the Roxy. This is the real cost of discrimination, and it falls on the buyers who valued the film most.",
@@ -850,7 +850,7 @@ const PROBLEMS = [
      {
       "text": "Neither, because the Roxy’s profit rose and profit does not come out of buyers",
       "trap": "only-harms",
-      "why": "Profit rose from $40 to $43, and a good part of that came from adults paying $1 more a ticket. It has to come from somewhere."
+      "why": "Profit rose from $4,000 to $4,300, and a good part of that came from adults paying $1 more a ticket. It has to come from somewhere."
      }
     ]
    },
@@ -875,27 +875,27 @@ const PROBLEMS = [
      {
       "text": "Only the Roxy, since no buyer can gain when the firm earns more",
       "trap": "only-harms",
-      "why": "Both can gain at once. The firm earns $3 more and students pay $1 less, because the extra tickets sold did not exist under one price."
+      "why": "Both can gain at once. The firm earns $300 more and students pay $1 less, because the extra tickets sold did not exist under one price."
      }
     ]
    },
    {
     "id": "5.3",
-    "review": "At $6 the Roxy sold 10 hundred tickets. Segmented it sells 5 plus 6. What does the difference tell you?",
+    "review": "At $6 the Roxy sold 1,000 tickets. Segmented it sells 500 plus 600. What does the difference tell you about the segmented outcome?",
     "ap": "State what the change in total tickets sold shows.",
     "key": "More tickets sell in all — buyers priced out at $6 are served at $5",
-    "keyWhy": "11 hundred against 10. Output RISES. That is why the welfare story is not simply bad for buyers: discrimination lets the firm serve people a single price could not reach profitably, because serving them no longer requires giving the same discount to everybody else.",
+    "keyWhy": "1,100 against 1,000. Output RISES. That is why the welfare story is not simply bad for buyers: discrimination lets the firm serve people a single price could not reach profitably, because serving them no longer requires giving the same discount to everybody else.",
     "reveal": null,
     "wrong": [
      {
       "text": "Fewer buyers are served, because the adult price went up",
       "trap": "only-harms",
-      "why": "Adults do buy fewer: 5 hundred against 6. But students buy 6 hundred against 4, and the total rises."
+      "why": "Adults do buy fewer: 500 against 600. But students buy 600 against 400, and the total rises."
      },
      {
       "text": "The same buyers are served, just sorted into two prices",
       "trap": "only-harms",
-      "why": "One hundred more tickets sell than before. Those are buyers who were not in the room under a single price."
+      "why": "A hundred more tickets sell than before. Those are buyers who were not in the room under a single price."
      },
      {
       "text": "Output does not bear on welfare here, since the firm captures all the surplus",
@@ -1135,22 +1135,22 @@ const PROBLEMS = [
     "id": "8.2",
     "review": "Posting one price Larkfield earned $50, buyers kept $25, and $25 of value was lost to deadweight loss. Negotiating each batch it earns $100. How do those figures line up?",
     "ap": "Explain how the single-price figures account for the discriminating profit.",
-    "key": "$50 + $25 + $25 = $100 — the firm now takes the old profit, the old surplus and the old loss",
+    "key": "$50 + $25 + $25 = $100 — the firm now takes the old profit, the old consumer surplus and the old deadweight loss",
     "keyWhy": "Three separate pieces end up in the same pocket. The $50 it already made; the $25 buyers used to keep, now billed away; and the $25 that used to be destroyed because batches worth making went unmade, now recovered by making them. That is the whole of the surplus, and it is the clearest statement of what first-degree discrimination does.",
     "reveal": "decompose",
     "wrong": [
      {
-      "text": "$100 is simply double $50, because the firm sells twice as many batches",
+      "text": "$100 is simply double $50, because the firm now sells twice as many batches as it did before",
       "trap": "figure-swap",
       "why": "Output does double, from 5 to 10, and the profit does double — but that is an accident of these particular numbers, not a rule. Change the demand curve and the two stop matching; the three pieces adding up never does."
      },
      {
-      "text": "$75, because deadweight loss is destroyed value and cannot be collected",
+      "text": "$50 + $25 = $75, because the old deadweight loss is destroyed value and cannot be collected",
       "trap": "cs-survives",
       "why": "It cannot be collected while output is held at 5. Raising output to 10 is exactly how it gets recovered: those batches now get made."
      },
      {
-      "text": "$75, because buyers still keep their $25",
+      "text": "$100 − $25 = $75, because buyers still keep the consumer surplus they had before",
       "trap": "cs-survives",
       "why": "They keep none of it. Every batch is priced at what it is worth to its buyer, so consumer surplus is $0."
      }
@@ -1224,8 +1224,9 @@ const GEO = {
     "mc": 2.0,
     "q": 5.0,
     "p": 7.0,
-    "profit": 25.0,
-    "areaValue": 25.0,
+    "profit": 2500.0,
+    "areaValue": 2500.0,
+    "moneyScale": 100.0,
     "pointKey": "adult",
     "profitKey": "adultProfit",
     "xmax": 13.0,
@@ -1242,8 +1243,9 @@ const GEO = {
     "mc": 2.0,
     "q": 6.0,
     "p": 5.0,
-    "profit": 18.0,
-    "areaValue": 18.0,
+    "profit": 1800.0,
+    "areaValue": 1800.0,
+    "moneyScale": 100.0,
     "pointKey": "student",
     "profitKey": "both",
     "xmax": 17.0,
@@ -1265,16 +1267,19 @@ const GEO = {
     "mc": 2.0,
     "q": 5.0,
     "p": 7.0,
-    "profit": 25.0,
-    "areaValue": 25.0,
+    "profit": 2500.0,
+    "areaValue": 2500.0,
+    "moneyScale": 100.0,
     "pointKey": "adult",
-    "profitKey": "both",
+    "profitKey": null,
     "xmax": 13.0,
     "ymax": 13.2,
     "tick": 3.0,
     "vtick": 3.0,
     "xlab": "Hundred tickets",
-    "ylab": "Price ($)"
+    "ylab": "Price ($)",
+    "elas": 1.4,
+    "elasKey": "both"
    },
    {
     "name": "Students",
@@ -1283,16 +1288,19 @@ const GEO = {
     "mc": 2.0,
     "q": 6.0,
     "p": 5.0,
-    "profit": 18.0,
-    "areaValue": 18.0,
+    "profit": 1800.0,
+    "areaValue": 1800.0,
+    "moneyScale": 100.0,
     "pointKey": "student",
-    "profitKey": "both",
+    "profitKey": null,
     "xmax": 17.0,
     "ymax": 13.2,
     "tick": 4.0,
     "vtick": 3.0,
     "xlab": "Hundred tickets",
-    "ylab": "Price ($)"
+    "ylab": "Price ($)",
+    "elas": 1.6666666666666667,
+    "elasKey": "both"
    }
   ]
  },
@@ -1326,25 +1334,26 @@ const GEO = {
     "xlab": "Hundred tickets",
     "ylab": "Price ($)",
     "compareKey": "compare",
-    "compareText": "Best single price $40 — segmenting earns $43",
+    "compareText": "Best single price $4,000 — segmenting earns $4,300",
+    "moneyScale": 100.0,
     "marks": [
      {
       "p": 5.0,
       "q": 13.0,
-      "profit": 39.0,
+      "profit": 3900.0,
       "key": "q5"
      },
      {
       "p": 6.0,
       "q": 10.0,
-      "profit": 40.0,
+      "profit": 4000.0,
       "key": "q6",
       "best": true
      },
      {
       "p": 7.0,
       "q": 7.0,
-      "profit": 35.0,
+      "profit": 3500.0,
       "key": "best"
      }
     ]
@@ -1634,6 +1643,12 @@ function drawGraph(){
     name(pn.a / pn.b * 0.62, pn.a * 0.38, 'D', 'lab demand');
     if(!pn.noMr) name(pn.a / (2 * pn.b) * 0.08, pn.a * 0.93, 'MR', 'lab mr');
     el('text', { x: P.x1 - 2, y: Y(pn.mc) - 6, 'text-anchor': 'end', class: 'lab mc' }, 'MC');
+
+    /* the elasticity figure, written on the panel it belongs to, so the
+       comparison the step asks for is visible rather than remembered */
+    if(pn.elas !== undefined && pn.elasKey && show(pn.elasKey))
+      el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 14, 'text-anchor': 'middle',
+                   class: 'cs-zero' }, '|PED| = ' + pn.elas.toFixed(2));
 
     /* candidate single prices, one per step that works one out */
     (pn.marks || []).forEach(mk => {

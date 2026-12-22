@@ -14,9 +14,13 @@ bank = json.load(io.open(os.path.join(HERE, 'pd_bank.json'), encoding='utf-8'))
 f = lambda x: float(F(x))
 
 # ------------------------------------------------------------------- panels
+TPH = float(S.TPH)          # tickets per unit of Q on the Roxy's axes
+
+
 def mkt(name, a, b, mc, q, p, profit, pointKey, profitKey, xmax, ymax, tick, vtick):
-    return dict(name=name, a=f(a), b=f(b), mc=f(mc), q=f(q), p=f(p), profit=f(profit),
-                areaValue=f(profit), pointKey=pointKey, profitKey=profitKey,
+    return dict(name=name, a=f(a), b=f(b), mc=f(mc), q=f(q), p=f(p),
+                profit=f(profit) * TPH, areaValue=f(profit) * TPH, moneyScale=TPH,
+                pointKey=pointKey, profitKey=profitKey,
                 xmax=f(xmax), ymax=f(ymax), tick=f(tick), vtick=f(vtick),
                 xlab='Hundred tickets', ylab='Price ($)')
 
@@ -43,19 +47,24 @@ GEO = {
     'D1': dict(kind='none'),
     'D2': dict(kind='two', panels=[adults('adult', 'adultProfit'),
                                    students('student', 'both')]),
-    'D3': dict(kind='two', panels=[adults('adult', 'both'),
-                                   students('student', 'both')]),
+    # D3 asks about elasticity at the chosen prices, not about profit, so its
+    # panels mark the points and leave the rectangles off: a figure on screen
+    # that the problem never discusses is clutter at best.
+    'D3': dict(kind='two', panels=[
+        dict(adults('adult', None), elas=float(S.ELA), elasKey='both'),
+        dict(students('student', None), elas=float(S.ELS), elasKey='both')]),
     'D4': dict(kind='one', panels=[dict(
         name='Both queues at one price', a=12.0, b=1.0, mc=f(S.MC), noMr=True,
         dPts=[[0.0, 12.0], [4.0, 8.0], [28.0, 0.0]],
         xmax=30.0, ymax=13.2, tick=6.0, vtick=3.0,
         xlab='Hundred tickets', ylab='Price ($)',
         compareKey='compare',
-        compareText='Best single price $%d \u2014 segmenting earns $%d'
-                    % (int(S.BEST_PR), int(S.BOTH)),
-        marks=[dict(p=5.0, q=f(S.Q5), profit=f(S.S5), key='q5'),
-               dict(p=6.0, q=f(S.Q6), profit=f(S.S6), key='q6', best=True),
-               dict(p=7.0, q=f(S.Q7), profit=f(S.S7), key='best')])]),
+        compareText='Best single price ${:,} \u2014 segmenting earns ${:,}'
+                    .format(int(S.BEST_PR * S.TPH), int(S.BOTH * S.TPH)),
+        moneyScale=TPH,
+        marks=[dict(p=5.0, q=f(S.Q5), profit=f(S.S5) * TPH, key='q5'),
+               dict(p=6.0, q=f(S.Q6), profit=f(S.S6) * TPH, key='q6', best=True),
+               dict(p=7.0, q=f(S.Q7), profit=f(S.S7) * TPH, key='best')])]),
     'D5': dict(kind='none'),
     'D6': dict(kind='one', panels=[perfect(S.A4, S.B4, S.MC4, S.Q4, S.PR4, S.PR4,
                                            18, 22, 4, 4)]),
@@ -82,8 +91,9 @@ for pr in bank['problems']:
         # a marked point has to sit on its own demand curve
         assert abs(pn['p'] - (pn['a'] - pn['b'] * pn['q'])) < 1e-9, (
             '%s: the marked point is off its demand curve' % pr['id'])
-        assert abs((pn['p'] - pn['mc']) * pn['q'] - pn['profit']) < 1e-9, (
-            '%s: the profit rectangle is not the profit' % pr['id'])
+        sc = pn.get('moneyScale', 1.0)
+        assert abs((pn['p'] - pn['mc']) * pn['q'] * sc - pn['profit']) < 1e-6, (
+            '%s: the profit rectangle is not the profit it prints' % pr['id'])
     for pn in g.get('panels', []):
         if not pn.get('perfect'):
             continue
@@ -95,7 +105,7 @@ for pr in bank['problems']:
     # every reveal a step names must be a key some panel actually watches
     watched = set()
     for pn in g.get('panels', []):
-        for k in ('pointKey', 'profitKey', 'csKey', 'quantityKey', 'compareKey'):
+        for k in ('pointKey', 'profitKey', 'csKey', 'quantityKey', 'compareKey', 'elasKey'):
             if pn.get(k):
                 watched.add(pn[k])
         for mk in pn.get('marks', []):

@@ -181,6 +181,12 @@ function drawGraph(){
     if(!pn.noMr) name(pn.a / (2 * pn.b) * 0.08, pn.a * 0.93, 'MR', 'lab mr');
     el('text', { x: P.x1 - 2, y: Y(pn.mc) - 6, 'text-anchor': 'end', class: 'lab mc' }, 'MC');
 
+    /* the elasticity figure, written on the panel it belongs to, so the
+       comparison the step asks for is visible rather than remembered */
+    if(pn.elas !== undefined && pn.elasKey && show(pn.elasKey))
+      el('text', { x: (P.x0 + P.x1) / 2, y: P.y1 + 14, 'text-anchor': 'middle',
+                   class: 'cs-zero' }, '|PED| = ' + pn.elas.toFixed(2));
+
     /* candidate single prices, one per step that works one out */
     (pn.marks || []).forEach(mk => {
       if(!show(mk.key)) return;
