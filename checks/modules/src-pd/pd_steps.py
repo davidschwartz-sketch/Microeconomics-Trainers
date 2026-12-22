@@ -138,10 +138,9 @@ assert PR6 == PR6M + CS6M + DWL6M
 
 # ===================================================================== D1
 COND = ('Price discrimination means charging different prices for the same good: '
-        'different prices to different groups of buyers, or different prices for '
-        'different units sold to the same buyer. Three conditions have to hold at '
-        'once for it to work at all, and each scenario below breaks exactly one of '
-        'them.')
+        'different prices to different groups of buyers, or a different price for '
+        'each successive unit sold. Three conditions have to hold at once for it to '
+        'work at all, and each scenario below breaks exactly one of them.')
 
 prob('D1', 'Three conditions, and the rule', COND,
      'Market power \u00b7 buyers can be separated \u00b7 no resale between groups', steps=[
