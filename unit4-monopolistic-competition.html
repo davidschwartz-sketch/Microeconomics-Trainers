@@ -97,6 +97,9 @@
   }
 
   .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  /* a grid item defaults to min-width:auto, so a wide table inside one pushes
+     the whole page sideways instead of scrolling within its own panel */
+  .main > *{min-width:0;}
   @media (max-width:900px){.main{grid-template-columns:1fr;}}
 
   .panel{
@@ -1378,7 +1381,32 @@ const TRAPS = {
  "figure-swap": "Right method, wrong figure"
 };
 
-const BANDS = [[90, "Secure"], [75, "Nearly there"], [55, "Getting it"], [0, "Keep going"]];
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "The short run, what entry does to demand, and the tangency long run are secure — and so is what the zero profit still does not buy."
+ },
+ {
+  "min": 75,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The story is mostly there. Look at the slip named below, then run it again at AP Exam Difficulty."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "Zero profit and efficiency are still running together somewhere. The tally below says where."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to MR = MC, then to the tangency, then to the gap between the firm’s quantity and least-cost scale, before drilling again."
+ }
+];
 
 /* ================= STATE =================
    mode 1 = Helpful Review: the entry story and the excess-capacity note stay on

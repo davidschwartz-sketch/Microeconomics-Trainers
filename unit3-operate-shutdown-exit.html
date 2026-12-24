@@ -96,6 +96,9 @@
   }
 
   .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  /* a grid item defaults to min-width:auto, so a wide table inside one pushes
+     the whole page sideways instead of scrolling within its own panel */
+  .main > *{min-width:0;}
   @media (max-width:900px){.main{grid-template-columns:1fr;}}
 
   .panel{

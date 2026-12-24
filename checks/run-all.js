@@ -17,12 +17,14 @@ const steps = [
     ['runtime   (all trainers)', 'check-runtime.js', here],
     ['hub       (index.html)', 'check-hub.js', here],
     ['back      (every trainer with one)', 'check-back.js', here],
+    ['end       (every trainer, played through)', 'check-end.js', here],
     ['module    monopoly: demand to profit', 'modules/check-mono.js', here],
     ['module    monopoly welfare', 'modules/check-welf.js', here],
     ['module    which curves move', 'modules/check-cm.js', here],
     ['module    regulating a monopoly', 'modules/check-reg.js', here],
     ['module    price discrimination', 'modules/check-pd.js', here],
     ['module    monopolistic competition', 'modules/check-mc.js', here],
+    ['module    oligopoly and collusion', 'modules/check-olig.js', here],
   ]),
 ];
 

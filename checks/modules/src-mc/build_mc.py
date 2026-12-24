@@ -80,6 +80,24 @@ assert abs(g2['atcQ'] - g2['p']) < 1e-9, 'M2: demand must meet ATC at the long-r
 assert abs(f(S.atc_slope(S.Q2)) + g2['slope']) < 1e-9, (
     'M2: the ATC slope there must equal the demand slope, or the picture lies')
 
+BANDS = [
+    dict(min=90, label='Exam-ready', tone='good',
+         note='The short run, what entry does to demand, and the tangency long run are secure '
+              '\u2014 and so is what the zero profit still does not buy.'),
+    dict(min=75, label='Solid', tone='good',
+         note='The story is mostly there. Look at the slip named below, then run it again at '
+              'AP Exam Difficulty.'),
+    dict(min=55, label='Developing', tone='mid',
+         note='Zero profit and efficiency are still running together somewhere. The tally below '
+              'says where.'),
+    dict(min=0, label='Not yet', tone='poor',
+         note='Go back to MR = MC, then to the tangency, then to the gap between the firm\u2019s '
+              'quantity and least-cost scale, before drilling again.'),
+]
+assert [b['min'] for b in BANDS] == [90, 75, 55, 0]
+assert all(set(b) == {'min', 'label', 'tone', 'note'} for b in BANDS), (
+    'the end screen reads min, label, tone and note off each band')
+
 head = io.open(os.path.join(HERE, 'page_mc_head.html'), encoding='utf-8').read()
 tail = io.open(os.path.join(HERE, 'page_mc_tail.js'), encoding='utf-8').read()
 js = ('const ORDER = %s;\n\nconst PROBLEMS = %s;\n\nconst GEO = %s;\n\n'
@@ -88,7 +106,7 @@ js = ('const ORDER = %s;\n\nconst PROBLEMS = %s;\n\nconst GEO = %s;\n\n'
          json.dumps(bank['problems'], ensure_ascii=False, indent=1),
          json.dumps(GEO, ensure_ascii=False, indent=1),
          json.dumps(bank['traps'], ensure_ascii=False, indent=1),
-         json.dumps([[90, 'Secure'], [75, 'Nearly there'], [55, 'Getting it'], [0, 'Keep going']])))
+         json.dumps(BANDS, ensure_ascii=False, indent=1)))
 html = head + js + tail
 
 probe = html.replace('http://www.w3.org/2000/svg', '')

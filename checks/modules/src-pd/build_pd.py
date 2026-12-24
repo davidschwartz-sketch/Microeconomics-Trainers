@@ -120,6 +120,24 @@ for pr in bank['problems']:
             '%s %s reveals %r, which no panel watches'
             % (pr['id'], st['id'], st['reveal']))
 
+BANDS = [
+    dict(min=90, label='Exam-ready', tone='good',
+         note='The three conditions, MR = MC taken segment by segment, and what segmenting does '
+              'to surplus are all secure.'),
+    dict(min=75, label='Solid', tone='good',
+         note='The method is mostly there. Look at the slip named below, then run it again at '
+              'AP Exam Difficulty.'),
+    dict(min=55, label='Developing', tone='mid',
+         note='The single-price benchmark and the segmented outcome are still running together '
+              'somewhere. The tally below says where.'),
+    dict(min=0, label='Not yet', tone='poor',
+         note='Go back to MR = MC within each segment, then set the two totals against the '
+              'single price, before drilling again.'),
+]
+assert [b['min'] for b in BANDS] == [90, 75, 55, 0]
+assert all(set(b) == {'min', 'label', 'tone', 'note'} for b in BANDS), (
+    'the end screen reads min, label, tone and note off each band')
+
 head = io.open(os.path.join(HERE, 'page_pd_head.html'), encoding='utf-8').read()
 tail = io.open(os.path.join(HERE, 'page_pd_tail.js'), encoding='utf-8').read()
 js = ('const ORDER = %s;\n\nconst PROBLEMS = %s;\n\nconst GEO = %s;\n\n'
@@ -128,7 +146,7 @@ js = ('const ORDER = %s;\n\nconst PROBLEMS = %s;\n\nconst GEO = %s;\n\n'
          json.dumps(bank['problems'], ensure_ascii=False, indent=1),
          json.dumps(GEO, ensure_ascii=False, indent=1),
          json.dumps(bank['traps'], ensure_ascii=False, indent=1),
-         json.dumps([[90, 'Secure'], [75, 'Nearly there'], [55, 'Getting it'], [0, 'Keep going']])))
+         json.dumps(BANDS, ensure_ascii=False, indent=1)))
 html = head + js + tail
 
 probe = html.replace('http://www.w3.org/2000/svg', '')

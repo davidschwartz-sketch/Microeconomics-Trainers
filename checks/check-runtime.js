@@ -205,6 +205,32 @@ const fail = (f, m) => problems.push({ f, m });
     });
     for (const s of spill) fail(f, `drawn outside the panel: ${s}`);
 
+    /* ---- 9. it fits a phone ----
+       A table inside a CSS grid item is the usual way this breaks: a grid item
+       is min-width:auto by default, so a wide table pushes the whole PAGE
+       sideways rather than scrolling inside its own panel. Measured at 390px,
+       the narrow end of the phones students actually bring to class. */
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.waitForTimeout(140);
+    const phone = await page.evaluate(() => {
+      const doc = document.documentElement;
+      if (doc.scrollWidth <= window.innerWidth + 1) return null;
+      /* name the widest thing that is not itself a scrolling container */
+      const worst = [...document.querySelectorAll('body *')]
+        .filter(e => {
+          const r = e.getBoundingClientRect();
+          if (r.right <= window.innerWidth + 1) return false;
+          for (let n = e.parentElement; n && n !== document.body; n = n.parentElement)
+            if (['auto', 'scroll'].includes(getComputedStyle(n).overflowX)) return false;
+          return true;
+        })
+        .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0];
+      return { w: doc.scrollWidth, inner: window.innerWidth,
+               what: worst ? worst.tagName + (worst.className ? '.' + String(worst.className).trim().split(/\s+/)[0] : '') : 'something' };
+    });
+    if (phone)
+      fail(f, `at 390px the page scrolls sideways: ${phone.w}px wide, pushed out by ${phone.what}`);
+
     await page.close();
   }
   await browser.close();

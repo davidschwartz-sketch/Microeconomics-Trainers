@@ -314,10 +314,18 @@ process.on('unhandledRejection', e => {
   sect(11, 'the bands and the two required lines');
   {
     const r = await page.evaluate(() => ({
-      bands: BANDS.map(b => b[0]),
+      bands: BANDS.map(b => b.min),
+      labels: BANDS.map(b => b.label),
+      tones: BANDS.map(b => b.tone),
+      notes: BANDS.map(b => b.note),
       caveat: (document.querySelector('.results-caveat') || {}).textContent || '',
     }));
     if (r.bands.join() !== '90,75,55,0') fail(`bands are ${r.bands.join('/')}`);
+    /* a band the end screen cannot read renders as an empty heading, which is
+       exactly how this shipped once. Every band needs all four fields. */
+    r.labels.forEach((l, i) => { if (!l) fail(`band ${i + 1} has no label, so the end screen shows nothing`); });
+    r.tones.forEach((t, i) => { if (!['good', 'mid', 'poor'].includes(t)) fail(`band ${i + 1} has tone ${JSON.stringify(t)}`); });
+    r.notes.forEach((n, i) => { if (!n || n.length < 25) fail(`band ${i + 1} says nothing about what to do next`); });
     if (!/not an AP score/i.test(r.caveat)) fail('the practice-feedback line is missing');
     if (!/AP\u00ae|AP&reg;/.test(html)) fail('the AP\u00ae trademark line is missing');
     okIfClean('90 / 75 / 55 fall the right way, and both required lines are on the results screen');
