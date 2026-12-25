@@ -530,6 +530,10 @@ OFF_COURSE = ['mixed strateg', 'mixed-strateg', 'randomi', 'randomly', 'probabil
               'coin flip', 'coin-flip', 'at random']
 AREAS = ['Reading a matrix', 'Dominant strategies', 'Finding the equilibria',
          'The group against the equilibrium', 'When a payoff changes']
+# The deck is shuffled, except that one card always opens it: the classic
+# dilemma is the example everything else in the module is set against, so it
+# should not be able to turn up tenth.
+FIRST = 'P2'
 
 
 def solve_panel(m):
@@ -672,6 +676,24 @@ for cd in CARDS:
             '%s: only the jail card is a game of minimizing' % cd['id'])
 
 assert len(CARDS) == 12, '%d cards' % len(CARDS)
+# the pinned card has to be a real card, and it has to be the one it claims:
+# the only game in the deck where a smaller number is the better outcome
+first = [c for c in CARDS if c['id'] == FIRST]
+assert len(first) == 1, 'the deck opens with %s, which is not a card here' % FIRST
+assert first[0]['panel']['show'][0]['minimize'], (
+    '%s is pinned first as the classic dilemma but is not the minimizing game' % FIRST)
+_m = first[0]['panel']['show'][0]
+_dr, _dc, _ns = solve_panel(_m)
+assert _dr is not None and _dc is not None, (
+    '%s is pinned first as the classic dilemma but one side has no dominant strategy' % FIRST)
+assert len(_ns) == 1, '%s should settle on exactly one cell' % FIRST
+_i, _j = _ns[0]
+_better = [(a, b) for a in range(2) for b in range(2)
+           if _m['cells'][a][b][0] < _m['cells'][_i][_j][0]
+           and _m['cells'][a][b][1] < _m['cells'][_i][_j][1]]
+assert _better, (
+    '%s is pinned first as the classic dilemma, but no cell is better for BOTH players '
+    'than the one the game settles on' % FIRST)
 missing = set(TRAPS) - seen_traps
 assert not missing, 'traps never used: %s' % sorted(missing)
 used_areas = set(c['area'] for c in CARDS)
@@ -697,7 +719,8 @@ mean = sum(mid) / len(mid)
 assert abs(mean - 2.5) <= 0.45, 'the key length is a tell: mean midrank %.2f' % mean
 
 if __name__ == '__main__':
-    json.dump(dict(traps=TRAPS, cards=CARDS, areas=AREAS, convention=CONVENTION),
+    json.dump(dict(traps=TRAPS, cards=CARDS, areas=AREAS, convention=CONVENTION,
+                   first=FIRST),
               io.open('pay_bank.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print('%d cards, %d options' % (len(CARDS), len(CARDS) * 4))
     print('%d traps, all reachable; %d dollar figures traced to the card\u2019s own table'

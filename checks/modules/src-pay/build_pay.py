@@ -94,12 +94,21 @@ for cd in bank['cards']:
 for k, v in shapes.items():
     assert v >= 1, 'no card in the deck shows the case: %s' % k
 
+FIRST = bank['first']
+assert FIRST in [c['id'] for c in bank['cards']], (
+    'the deck is pinned to open with %s, which is not in it' % FIRST)
+assert bank['cards'][[c['id'] for c in bank['cards']].index(FIRST)] \
+    ['panel']['show'][0]['minimize'], (
+    '%s opens the deck as the classic dilemma but is not the minimizing game' % FIRST)
+
 head = io.open(os.path.join(HERE, 'page_pay_head.html'), encoding='utf-8').read()
 tail = io.open(os.path.join(HERE, 'page_pay_tail.js'), encoding='utf-8').read()
-js = ('const CARDS = %s;\n\nconst TRAPS = %s;\n\nconst AREAS = %s;\n\nconst BANDS = %s;\n\n'
+js = ('const CARDS = %s;\n\nconst TRAPS = %s;\n\nconst AREAS = %s;\n\n'
+      'const FIRST = %s;\n\nconst BANDS = %s;\n\n'
       % (json.dumps(bank['cards'], ensure_ascii=False, indent=1),
          json.dumps(bank['traps'], ensure_ascii=False, indent=1),
          json.dumps(bank['areas'], ensure_ascii=False),
+         json.dumps(FIRST, ensure_ascii=False),
          json.dumps(BANDS, ensure_ascii=False, indent=1)))
 html = head + js + tail
 
@@ -122,3 +131,4 @@ io.open(OUT, 'w', encoding='utf-8').write(html)
 print('wrote %s' % OUT)
 print('  %d cards, %d options, %d bytes' % (len(bank['cards']), len(bank['cards']) * 4, len(html)))
 print('  shapes covered: %s' % ', '.join('%s x%d' % (k, v) for k, v in sorted(shapes.items())))
+print('  the deck opens with %s and shuffles the other %d' % (FIRST, len(bank['cards']) - 1))

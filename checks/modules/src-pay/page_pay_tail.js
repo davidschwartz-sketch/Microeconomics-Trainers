@@ -204,7 +204,13 @@ function panelNote(showAfter){
 
 /* ================= THE RUN ================= */
 function init(){
-  order = shuffledIndices(CARDS.length);
+  /* The deck is shuffled, with one exception: the classic dilemma always
+     opens it. Every other card in the module is set against that example --
+     the cell both players would prefer is the one neither will stay in --
+     so meeting it tenth is meeting it too late. Everything after it varies. */
+  const pinned = CARDS.findIndex(c => c.id === FIRST);
+  const rest = shuffledIndices(CARDS.length).filter(i => i !== pinned);
+  order = pinned < 0 ? shuffledIndices(CARDS.length) : [pinned, ...rest];
   idx = 0;
   score = { correct: 0, total: 0 };
   trapCounts = {};

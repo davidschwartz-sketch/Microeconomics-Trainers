@@ -557,29 +557,46 @@ process.on('unhandledRejection', e => {
   /* ----------------------------------------------------------------- 17 */
   sect(17, 'AP Exam Difficulty takes the grid away');
   {
+    /* Measured problem by problem, and against ITSELF in the other mode.
+       Counting curves against a fixed threshold on whatever the shuffle dealt
+       made this fail roughly one run in nine: the two table problems draw
+       fewer curves than the rest by design, so "at least two" was a guess
+       about the deal rather than a claim about the mode. What the mode is
+       supposed to do is take the grid away and leave everything else, and
+       that is what is checked now. */
     const r = await page.evaluate(() => {
-      document.getElementById('lvl1Btn').click(); init();
-      const st1 = currentStep();
-      [...document.querySelectorAll('.choice-btn')].find(b => b.textContent === st1.key).click();
-      const review = { ticks: document.querySelectorAll('#graph text.tick').length,
-                       grid: document.querySelectorAll('#graph line.gridline').length };
-      document.getElementById('lvl2Btn').click();
-      const st2 = currentStep();
-      [...document.querySelectorAll('.choice-btn')].find(b => b.textContent === st2.key).click();
-      const ap = { ticks: document.querySelectorAll('#graph text.tick').length,
-                   grid: document.querySelectorAll('#graph line.gridline').length,
-                   axes: document.querySelectorAll('#graph line.axis').length,
-                   curves: document.querySelectorAll('#graph line.curve').length };
-      return { review, ap };
+      const look = (i, m) => {
+        mode = m; applyMode();
+        problemOrder = [i]; pIdx = 0; loadProblem(); sIdx = 0; loadStep();
+        const st = currentStep();
+        const btn = [...document.querySelectorAll('.choice-btn')]
+          .find(b => b.textContent === st.key);
+        if (btn) btn.click();
+        return { ticks: document.querySelectorAll('#graph text.tick').length,
+                 grid: document.querySelectorAll('#graph line.gridline').length,
+                 axes: document.querySelectorAll('#graph line.axis').length,
+                 curves: document.querySelectorAll('#graph line.curve').length
+                       + document.querySelectorAll('#graph path.curve').length };
+        };
+      return PROBLEMS.map((p, i) => ({ id: p.id, review: look(i, 1), ap: look(i, 2) }));
     });
-    if (r.review.ticks < 4) fail(`Helpful Review shows only ${r.review.ticks} gridline values`);
-    if (r.review.grid < 4) fail(`Helpful Review draws only ${r.review.grid} gridlines`);
-    if (r.ap.ticks) fail(`AP Exam Difficulty still prints ${r.ap.ticks} gridline values`);
-    if (r.ap.grid) fail(`AP Exam Difficulty still draws ${r.ap.grid} gridlines`);
-    if (r.ap.axes < 2) fail('AP Exam Difficulty dropped the axes themselves');
-    if (r.ap.curves < 2) fail('AP Exam Difficulty dropped the curves');
-    okIfClean(`Review: ${r.review.grid} gridlines with ${r.review.ticks} values. AP: none of `
-            + `either, with the axes and curves still drawn`);
+    let gridSeen = 0, curvesSeen = 0;
+    r.forEach(x => {
+      if (x.review.ticks < 4) fail(`${x.id}: Helpful Review shows only ${x.review.ticks} gridline values`);
+      if (x.review.grid < 4) fail(`${x.id}: Helpful Review draws only ${x.review.grid} gridlines`);
+      if (x.ap.ticks) fail(`${x.id}: AP Exam Difficulty still prints ${x.ap.ticks} gridline values`);
+      if (x.ap.grid) fail(`${x.id}: AP Exam Difficulty still draws ${x.ap.grid} gridlines`);
+      if (x.ap.axes < 2) fail(`${x.id}: AP Exam Difficulty dropped the axes themselves`);
+      if (!x.ap.curves) fail(`${x.id}: AP Exam Difficulty left no curves at all`);
+      if (x.ap.curves !== x.review.curves)
+        fail(`${x.id}: ${x.review.curves} curves in Review but ${x.ap.curves} at AP Exam `
+           + `Difficulty -- the mode is meant to take the grid away, not the curves`);
+      gridSeen += x.review.grid;
+      curvesSeen += x.ap.curves;
+    });
+    if (!gridSeen || !curvesSeen) fail('nothing was drawn in either mode, so nothing was measured');
+    okIfClean(`across all ${r.length} problems: the grid and its values in Review, neither at `
+            + `AP Exam Difficulty, and the same curves and axes in both`);
   }
 
   await page.close();
