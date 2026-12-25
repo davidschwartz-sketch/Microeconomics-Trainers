@@ -26,6 +26,7 @@ const steps = [
     ['module    monopolistic competition', 'modules/check-mc.js', here],
     ['module    oligopoly and collusion', 'modules/check-olig.js', here],
     ['module    payoff matrices', 'modules/check-pay.js', here],
+    ['module    unit 4 concept check', 'modules/check-u4cc.js', here],
   ]),
 ];
 

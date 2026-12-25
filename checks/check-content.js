@@ -35,7 +35,13 @@ const BRIT = [
 const SPELL_OK = /\b(centred|centre[ds]?|specialist|specialty|practice|practices|practiced|practicing|licence[sd]?)\b/i;
 
 /* ------------------------------------------------- positional references */
-const POSITIONAL = /\b(?:the\s+)?(?:first|second|third|fourth|last)\s+(?:option|choice|answer)\b|\boption\s+[A-D]\b|\bchoice\s+[A-D]\b|\b(?:answer|option|choice)\s+(?:above|below)\b/i;
+/* Two patterns, because the letter in "option B" has to be a CAPITAL. With the
+   whole rule case-insensitive, "whichever choice a player used" read as
+   "choice A", and a perfectly good distractor was reported as pointing at
+   another option by position. */
+const POSITIONAL = /\b(?:the\s+)?(?:first|second|third|fourth|last)\s+(?:option|choice|answer)\b|\b(?:answer|option|choice)\s+(?:above|below)\b/i;
+const POSITIONAL_LETTER = /\b(?:option|choice|answer)\s+[A-D]\b/;
+const pointsAtPosition = t => POSITIONAL.test(t) || POSITIONAL_LETTER.test(t);
 
 function visibleText(src) {
   let b = src.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
@@ -91,9 +97,9 @@ for (const f of files) {
 
     /* ---- 4. no option refers to another by position ---- */
     for (const o of it.options)
-      if (POSITIONAL.test(o.text))
+      if (pointsAtPosition(o.text))
         fail(f, it.line, `option refers to an answer by position: "${o.text.slice(0, 70)}" -- the deck is shuffled, so position means nothing`);
-    if (POSITIONAL.test(it.explain))
+    if (pointsAtPosition(it.explain))
       fail(f, it.line, `explanation refers to an answer by position: "${it.explain.slice(0, 70)}"`);
   }
 

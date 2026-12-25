@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept Check: Unit 4 — Imperfect Competition</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --demand: #2F6F62;
+    --supply: #C1542C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:760px;margin:0 auto;}
+
+  header{
+    margin-bottom:20px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  header h1{
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    margin:0 0 4px;
+  }
+  header p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+  }
+
+  .mode-row{
+    display:flex;
+    align-items:center;
+    gap:10px 12px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .mode-label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+  }
+  .segmented{
+    display:inline-flex;
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    background:var(--surface);
+  }
+  .segmented button{
+    border:none;
+    background:transparent;
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .segmented button + button{border-left:1px solid var(--border);}
+  .segmented button:hover[aria-pressed="false"]{background:#FFFBF2;}
+  .segmented button[aria-pressed="true"]{
+    background:var(--accent);
+    color:var(--ink);
+  }
+  .mode-hint{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  @media (max-width:560px){
+    .segmented{width:100%;}
+    .segmented button{flex:1;padding:8px 6px;font-size:12px;}
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .count-group{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .card-count{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .score-badge{
+    font-size:13px;
+    font-weight:700;
+    color:var(--accent);
+    background:#FBF1DC;
+    border:1px solid #EAD4A0;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:24px;
+  }
+
+  .method-badge{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:#FBF1DC;
+    border:1px solid #EAD4A0;
+    padding:3px 9px;
+    border-radius:6px;
+    margin-bottom:12px;
+  }
+  .scenario{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .formula-note{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:10px 13px;
+    margin-bottom:18px;
+  }
+  .formula-note b{color:var(--ink);}
+
+  .table-wrap{overflow-x:auto;margin-bottom:20px;}
+  table.data-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14.5px;
+  }
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);
+    padding:9px 11px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  table.data-table th{
+    background:var(--surface-alt);
+    font-weight:700;
+    color:var(--ink-soft);
+    font-size:12.5px;
+  }
+  table.data-table td.row-label{
+    font-weight:700;
+    text-align:left;
+    color:var(--ink-soft);
+  }
+  table.data-table td.p-cell{color:var(--supply); font-weight:700;}
+  table.data-table td.wrap-cell{
+    text-align:left;
+    white-space:normal;
+    font-weight:600;
+  }
+  table.data-table td.q-cell{color:var(--demand); font-weight:700;}
+
+  .graph-wrap{
+    margin-bottom:20px;
+    text-align:center;
+  }
+  .graph-wrap svg{width:100%;max-width:480px;height:auto;}
+
+  .prompt{
+    font-size:18px;
+    font-weight:600;
+    line-height:1.4;
+    color:var(--ink);
+    margin-bottom:18px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .choice-btn{
+    text-align:left;
+    padding:13px 16px;
+    border-radius:10px;
+    border:1.5px solid var(--border);
+    background:var(--surface);
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){
+    border-color:var(--accent);
+    background:#FFFBF2;
+  }
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{
+    background:var(--correct-soft);
+    border-color:var(--correct);
+    color:var(--correct);
+  }
+  .choice-btn.incorrect{
+    background:var(--incorrect-soft);
+    border-color:var(--incorrect);
+    color:var(--incorrect);
+  }
+
+  .feedback{
+    display:none;
+    margin-bottom:16px;
+  }
+  .feedback.show{display:block;}
+  .feedback-verdict{
+    font-weight:800;
+    font-size:15px;
+    margin-bottom:6px;
+  }
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-explain{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    background:var(--surface-alt);
+    border-left:3px solid var(--accent);
+    padding:12px 14px;
+    border-radius:0 8px 8px 0;
+  }
+
+  .controls{
+    display:flex;
+    justify-content:flex-end;
+  }
+  .btn{
+    padding:11px 20px;
+    border-radius:10px;
+    border:none;
+    font-size:14.5px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover{background:#453427;}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{
+    font-size:34px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    margin-bottom:10px;
+  }
+  .results-note{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-bottom:20px;
+  }
+  table.data-table th.topic-head, table.data-table td.topic-cell{
+    text-align:left;
+    white-space:normal;
+  }
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+  .results-caveat{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+    line-height:1.5;
+    border-top:1px solid var(--border);
+    padding-top:14px;
+    margin:18px 0 20px;
+  }
+
+  footer.reset-row{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-size:13px;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  /* ---- the two cards that go past what the exam asks ---- */
+  .ext-banner{
+    display:none;
+    background:#FBF1DC;
+    border:1px solid #EAD4A0;
+    border-left:4px solid var(--accent);
+    border-radius:0 10px 10px 0;
+    padding:10px 13px;
+    margin-bottom:14px;
+    font-size:13px;
+    font-weight:700;
+    color:#7A5A16;
+    line-height:1.5;
+  }
+  .ext-banner.show{display:block;}
+  .ext-banner em{font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+
+  /* ---- the slip tally, new in this unit ---- */
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange,#C1542C);}
+  .table-wrap + .table-wrap{margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Concept Check: Unit 4</h1>
+    <p>The terms and ideas of Unit 4 &mdash; the four market structures, what keeps rivals out,
+    monopoly and the two ways of regulating one, price discrimination, monopolistic competition,
+    and the oligopolist deciding with one eye on the firm next door</p>
+  </header>
+
+  <div class="meta-row" id="metaRow">
+    <div class="count-group">
+      <span class="card-count" id="cardCount">Card 1 of 60</span>
+    </div>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="panel" id="quizPanel">
+    <div class="ext-banner" id="extBanner">
+      <em>Course extension &mdash; not on the AP exam.</em> Repeated games are outside the
+      College Board&rsquo;s course description, so nothing on this card can be tested. It is here
+      because it answers the question the rest of the section raises.
+    </div>
+
+    <span class="method-badge" id="categoryTag"></span>
+
+    <div class="prompt" id="promptText">Loading&hellip;</div>
+
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-verdict" id="feedbackVerdict"></div>
+      <div class="feedback-explain" id="feedbackExplain"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="nextBtn" disabled>Next card</button>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Area</th><th>Score</th></tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat" id="resultsCaveat">
+    This is practice feedback, not an AP score prediction.<br>
+    These bands say whether the Unit 4 vocabulary is secure &mdash; they are not an AP score
+    prediction. The exam covers every unit, counts free response for a third of the grade, and
+    gives you no feedback until it is over. Treat a strong result here as one topic secured, not
+    as a score. The two cards marked as a course extension are not on the exam and are scored
+    like the rest only so the deck runs evenly.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const CARDS = [
+ {
+  "category": "Market Structures",
+  "prompt": "Which market structure has so many firms, each so small, that no single firm can affect the market price?",
+  "options": [
+   "Perfect competition",
+   "Monopolistic competition",
+   "Oligopoly",
+   "Monopoly"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Perfect competition is defined by firms being price takers: each one is too small relative to the whole market to move the price by changing its own output. Monopolistic competition also has many firms, but its products are differentiated, which leaves each firm with some power over its own price. Every structure other than perfect competition has at least some of that power.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "Which market structure can have EITHER identical products, like crude oil, or differentiated products, like automobiles?",
+  "options": [
+   "Oligopoly",
+   "Perfect competition",
+   "Monopolistic competition",
+   "Monopoly"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Oligopoly is defined by having few large firms whose pricing decisions depend on one another — not by what the product is like. Oil producers sell a near-identical product; car makers sell differentiated ones; both are oligopolies. Perfect competition requires an identical product, monopolistic competition requires a differentiated one, and a monopoly has no close substitutes at all.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "Monopolistic competition and perfect competition share which feature that monopoly and oligopoly do NOT?",
+  "options": [
+   "Free entry and exit in the long run",
+   "A single price-taking firm",
+   "No advertising of any kind",
+   "Identical products"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Both perfect competition and monopolistic competition have low or no barriers to entry, which is exactly why both end at zero economic profit in the long run. Monopoly and oligopoly both have significant barriers, which is what lets their firms keep a profit. Note what free entry does NOT buy: monopolistic competition reaches zero profit without ever becoming efficient.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "A firm faces a perfectly horizontal (perfectly elastic) demand curve at the market price. What kind of firm is this?",
+  "options": [
+   "A price taker in perfect competition",
+   "A monopolist",
+   "A firm in monopolistic competition",
+   "A firm in oligopoly"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "A horizontal demand curve at the going price is the definition of a price taker: sell at that price or sell nothing. Every other structure faces a downward-sloping demand curve, because the firm has at least some power to set its own price.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "Which structures can earn positive economic profit that persists into the long run?",
+  "options": [
+   "Monopoly and oligopoly",
+   "Perfect competition and monopolistic competition",
+   "All four structures",
+   "None of the four structures"
+  ],
+  "traps": [
+   null,
+   "monopoly-profit-goes",
+   "monopoly-profit-goes",
+   "monopoly-zero-profit"
+  ],
+  "correct": 0,
+  "explain": "Significant barriers to entry — legal protection, scale, resource control — are what let monopoly and oligopoly firms keep earning a profit without new entrants competing it away. Perfect competition and monopolistic competition both have free entry, which drives economic profit to zero in the long run. A monopoly is not guaranteed a profit, but nothing competes one away if it has it.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "A market has many firms, differentiated products, and free entry. Which structure is this?",
+  "options": [
+   "Monopolistic competition",
+   "Perfect competition",
+   "Oligopoly",
+   "Monopoly"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Many firms and free entry rule out monopoly and oligopoly, which have few firms and real barriers. Differentiated products rule out perfect competition, which requires an identical product. What is left is the definition of monopolistic competition.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "A market has one firm, no close substitutes, and substantial barriers to entry. Which structure is this?",
+  "options": [
+   "Monopoly",
+   "Oligopoly",
+   "Monopolistic competition",
+   "Perfect competition"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "One firm with no close substitutes is the definition of monopoly, and the barriers are what let that single-firm position last. Oligopoly means a FEW firms, not one, and the difference matters: a few firms have each other to react to, which is where the whole of game theory comes in.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "A market has a few large firms whose pricing decisions each depend on what the others do. Which structure is this?",
+  "options": [
+   "Oligopoly",
+   "Monopoly",
+   "Perfect competition",
+   "Monopolistic competition"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "That mutual interdependence — each firm having to weigh how its rivals will respond — is the defining feature of oligopoly, and the reason dominant strategies and equilibrium analysis apply to this structure in particular. A monopolist has no rivals to be interdependent with.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "Which structure is the only one where price equals marginal cost in long-run equilibrium?",
+  "options": [
+   "Perfect competition",
+   "Monopolistic competition",
+   "Oligopoly",
+   "Monopoly"
+  ],
+  "traps": [
+   null,
+   "p-is-mc",
+   "p-is-mc",
+   "p-is-mc"
+  ],
+  "correct": 0,
+  "explain": "Only perfect competition reaches P = MC in the long run, which is what makes it allocatively efficient. Monopoly, oligopoly and monopolistic competition all end with P > MC, because each firm faces a downward-sloping demand curve and so has at least some power over its price. Free entry alone does not deliver P = MC: monopolistic competition has free entry and still misses it.",
+  "extension": false
+ },
+ {
+  "category": "Market Structures",
+  "prompt": "True or false: a monopolistically competitive firm is a price taker, just like a perfectly competitive firm.",
+  "options": [
+   "False — it is a price maker, with its own downward-sloping demand curve",
+   "True — both have free entry and zero long-run profit, so both are price takers",
+   "True — with so many competing firms, no single one has any power over price",
+   "False — it is a price taker in the short run and becomes a price maker in the long run"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Free entry and zero long-run profit are shared with perfect competition; pricing power is not. Because its product is differentiated, a monopolistically competitive firm faces its OWN downward-sloping demand curve and sets its own price. In that respect it works like a monopolist, with the difference that close substitutes make its demand far more elastic.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "A single large firm can produce at a lower average total cost than two or more smaller firms could. What kind of barrier is this?",
+  "options": [
+   "Economies of scale",
+   "A legal barrier",
+   "Control of a key resource",
+   "High start-up costs, unrelated to the size of the firm"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "When average total cost keeps falling as one firm’s output grows, splitting that output between several firms only raises the cost of each unit. That is the economies-of-scale barrier, and it is the basis of a natural monopoly. It is a claim about cost per unit as output grows, not about how much capital it takes to start.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "A pharmaceutical company holds the only patent on a new drug for twenty years. What kind of barrier is this?",
+  "options": [
+   "A legal barrier to entry",
+   "Economies of scale",
+   "Control of a key resource",
+   "Mutual interdependence"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "Patents and licenses are exclusive rights granted by government, so the barrier exists purely because of the law. Nothing about the cost of making the drug keeps rivals out — which is exactly what separates a legal barrier from a cost-structure one like economies of scale.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "A single company owns nearly all the world’s mines producing a particular rare mineral. What kind of barrier is this?",
+  "options": [
+   "Control of a key resource",
+   "A legal barrier",
+   "Economies of scale",
+   "High start-up costs"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "Owning the essential input itself is neither a government grant nor a cost advantage — it is resource control. No rival can enter without access to the mineral, however much capital it raises and however efficiently it could produce.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "Building a new electricity grid from scratch would cost more than any new entrant could realistically raise. What kind of barrier is this?",
+  "options": [
+   "High start-up costs",
+   "A legal barrier",
+   "Control of a key resource",
+   "Economies of scale, meaning cost per unit falling as output grows"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "What keeps a new entrant out here is the sheer size of the start-up costs — the investment needed to build the grid before the firm can operate at all. That is distinct from economies of scale, which is about cost per unit falling as output rises: a claim about the shape of the cost curve rather than about the size of the sum written up front.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "Which best describes a natural monopoly?",
+  "options": [
+   "Average total cost is still falling at the quantity the whole market wants",
+   "A monopoly created entirely by government license, with no reason in the cost of production for it to be a single firm",
+   "A monopoly that arose because one firm simply happened to have the best product",
+   "Any monopoly that has lasted a long time without facing a new competitor"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "A natural monopoly is a cost-structure story. Average total cost is still declining at the quantity the whole market wants, so splitting production between firms raises everyone’s cost per unit. It is the economies-of-scale barrier taken to its limit, and it is why regulating such a firm is treated as a separate problem from breaking it up.",
+  "extension": false
+ },
+ {
+  "category": "Barriers to Entry",
+  "prompt": "A city issues only one taxi license a year. Separately, a firm’s large existing factory lets it build each car for far less than a new rival could. Which pairing names the two barriers correctly?",
+  "options": [
+   "A legal barrier, then economies of scale",
+   "Economies of scale, then a legal barrier",
+   "Control of a key resource, then high start-up costs",
+   "Both are economies of scale"
+  ],
+  "traps": [
+   null,
+   "barrier-mixup",
+   "barrier-mixup",
+   "barrier-mixup"
+  ],
+  "correct": 0,
+  "explain": "The license cap is a rule the government created, with no connection to what production costs. The factory’s advantage is the opposite: nothing legal stops a rival entering, but its cost per car would be higher at a smaller scale. One is a barrier of law, the other a barrier of cost.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Why does a monopolist’s marginal revenue curve lie below its demand curve?",
+  "options": [
+   "To sell one more unit it must lower the price on ALL units, not just the extra one, so part of the revenue from that unit is offset",
+   "Because marginal revenue and average revenue are the same thing for every firm, and average revenue always sits below demand",
+   "Because a monopolist’s costs rise faster than a competitive firm’s would, which pulls each of its revenue curves down with them",
+   "Because a demand curve always lies above marginal cost, and marginal revenue has to stay somewhere between the two"
+  ],
+  "traps": [
+   null,
+   "mr-is-demand",
+   "mr-is-demand",
+   "mr-is-demand"
+  ],
+  "correct": 0,
+  "explain": "A monopolist faces the whole downward-sloping market demand curve. Selling one more unit means a lower price, and that lower price applies to every unit already being sold. The revenue lost on those existing units is why marginal revenue falls below the price at every quantity past the first.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "What rule does a profit-maximizing monopolist use to choose its output?",
+  "options": [
+   "MR = MC",
+   "P = MC",
+   "P = ATC",
+   "MR = demand"
+  ],
+  "traps": [
+   null,
+   "p-is-mc",
+   "p-is-mc",
+   "mr-is-demand"
+  ],
+  "correct": 0,
+  "explain": "Every profit-maximizing firm produces where marginal revenue equals marginal cost, and a monopolist is no exception. What differs is that a monopolist’s marginal revenue is not the same as its price, so the price it ends up charging sits above marginal cost rather than equal to it.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Having found the profit-maximizing quantity with MR = MC, how does a monopolist find the price it will charge?",
+  "options": [
+   "Read up to the demand curve at that quantity",
+   "Read up to the MC curve at that quantity",
+   "Read up to the ATC curve at that quantity",
+   "Use the height of the MR curve as the price"
+  ],
+  "traps": [
+   null,
+   "p-is-mc",
+   "p-is-mc",
+   "mr-is-demand"
+  ],
+  "correct": 0,
+  "explain": "Price always comes from the demand curve, because demand is what buyers are willing to pay for that quantity. MR and MC are used only to find the quantity; ATC is used afterwards to work out profit. Reading the price off any curve but demand is the single most common slip on a monopoly diagram.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "True or false: a profit-maximizing monopolist always sets price equal to marginal cost.",
+  "options": [
+   "False — the price read off demand sits above marginal cost",
+   "True — this is what profit maximization requires",
+   "True, but only once the firm reaches the long run",
+   "False — the monopolist sets price equal to average total cost instead"
+  ],
+  "traps": [
+   null,
+   "p-is-mc",
+   "p-is-mc",
+   "p-is-mc"
+  ],
+  "correct": 0,
+  "explain": "Because marginal revenue is below demand at every quantity past the first, the price read off demand at the MR = MC quantity is always above that same marginal cost. P > MC is a defining feature of monopoly. The one place P = MC appears is when a regulator imposes it, which is a policy, not the market outcome.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "How is a monopolist’s economic profit shown on a diagram?",
+  "options": [
+   "A rectangle of height (P − ATC) and width Q, at the chosen quantity",
+   "A rectangle of height (P − MC) and width Q, at the chosen quantity",
+   "The whole area under the demand curve out to the chosen quantity",
+   "The area between the demand curve and the marginal revenue curve"
+  ],
+  "traps": [
+   null,
+   "transfer-is-dwl",
+   "transfer-is-dwl",
+   "transfer-is-dwl"
+  ],
+  "correct": 0,
+  "explain": "Profit per unit is price minus average total cost at the quantity sold; multiplying by that quantity gives the rectangle. The gap between price and MARGINAL cost is a different thing altogether — it is the markup that gives rise to deadweight loss, not a measure of profit.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Why does a monopolist have no supply curve?",
+  "options": [
+   "The same price can go with different quantities depending on the shape of demand",
+   "Because a monopolist never changes its output once it has settled on a profit-maximizing quantity",
+   "Because a monopolist charges one price whatever happens to demand or to its own costs",
+   "Because a monopolist’s marginal cost curve is flat, so its quantity cannot respond to price at all"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "A supply curve is a stable link from price to quantity that holds whatever demand does. For a monopolist the chosen quantity comes from where MR meets MC, and MR depends on the whole shape of the demand curve. Change demand’s shape and the same price can go with a different output, so there is no one curve to draw.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Can a monopolist make a loss in the short run?",
+  "options": [
+   "Yes — if costs are high relative to demand, the best available price can still sit below ATC",
+   "No — a monopolist can always set a price high enough to cover its costs and guarantee itself a profit",
+   "No — being the only firm in the market makes a profit automatic, whatever the firm’s costs happen to be",
+   "Yes, but only where a regulator has imposed a price that forces the loss on it"
+  ],
+  "traps": [
+   null,
+   "monopoly-zero-profit",
+   "monopoly-zero-profit",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "Monopoly means no direct competitors. It says nothing about whether the firm’s costs are low enough to make money. If demand is weak against those costs, even the profit-maximizing price can sit below average total cost, and the firm would shut down in the short run if price also fell below average variable cost.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Why does a profit-maximizing monopolist never choose a quantity on the inelastic part of its demand curve?",
+  "options": [
+   "Marginal revenue is negative there, so cutting output raises revenue and lowers cost at once",
+   "Because a demand curve does not have an inelastic portion in the first place",
+   "Because a monopolist is required by law to operate on the elastic portion of its demand curve",
+   "Because marginal cost turns negative on the inelastic portion, which no firm would accept"
+  ],
+  "traps": [
+   null,
+   "mr-is-demand",
+   "regulation-mixup",
+   "p-is-mc"
+  ],
+  "correct": 0,
+  "explain": "On the inelastic stretch, raising the price raises total revenue, because quantity falls by proportionally less than price rises. Producing less also costs less. More revenue and less cost means more profit, so the firm keeps cutting output until it reaches the elastic stretch, where marginal revenue is positive and can meet a positive marginal cost.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "What creates deadweight loss under monopoly?",
+  "options": [
+   "Output is held below the quantity where P = MC, so beneficial trades never happen",
+   "The monopolist’s profit is itself the deadweight loss, since buyers hand it over and get nothing back",
+   "Consumer surplus turning into producer surplus is the deadweight loss, because the buyers lose it",
+   "There is no deadweight loss until a regulator intervenes in the market"
+  ],
+  "traps": [
+   null,
+   "transfer-is-dwl",
+   "transfer-is-dwl",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "Surplus that moves from consumers to the monopolist is a transfer: somebody still has it. The deadweight loss is the surplus from the trades between the monopoly quantity and the competitive quantity that are never made at all — value that reaches nobody, which is why it is called a loss rather than a transfer.",
+  "extension": false
+ },
+ {
+  "category": "Monopoly",
+  "prompt": "Which pairing correctly describes how a monopolist’s quantity and price are found?",
+  "options": [
+   "Quantity from MR = MC, then price from the demand curve at that quantity",
+   "Quantity from P = MC, then price from the demand curve at that quantity",
+   "Quantity from MR = MC, then price from the MC curve at that quantity",
+   "Quantity from AR = MC, then price from the ATC curve at that quantity"
+  ],
+  "traps": [
+   null,
+   "p-is-mc",
+   "p-is-mc",
+   "mr-is-demand"
+  ],
+  "correct": 0,
+  "explain": "Two steps, in this order: find the quantity where marginal revenue meets marginal cost, then go up to demand to see what buyers will pay for it. The MC and ATC curves are never where the price is read from — MC fixes the quantity, ATC measures the profit.",
+  "extension": false
+ },
+ {
+  "category": "Regulation",
+  "prompt": "A regulator sets price equal to marginal cost. What is this policy called, and what does it cost a natural monopoly?",
+  "options": [
+   "Socially optimal pricing — allocatively efficient, but it forces a loss",
+   "Fair-return pricing — it gives the firm exactly zero economic profit and leaves no loss to cover",
+   "Socially optimal pricing — allocatively efficient, and it leaves the firm a positive economic profit as well",
+   "Fair-return pricing — allocatively efficient and profitable for the firm at the same time"
+  ],
+  "traps": [
+   null,
+   "regulation-mixup",
+   "regulation-mixup",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "Setting P = MC removes the markup and with it the deadweight loss, which is what makes it allocatively efficient. But a natural monopoly’s average total cost is still falling at that quantity, which puts ATC above MC, so a price equal to MC is below cost per unit. That is a loss, and it is why this policy usually comes with a subsidy.",
+  "extension": false
+ },
+ {
+  "category": "Regulation",
+  "prompt": "A regulator sets price equal to average total cost. What is this policy called, and what does it guarantee?",
+  "options": [
+   "Fair-return pricing — zero economic profit, with no subsidy needed",
+   "Socially optimal pricing — it removes the deadweight loss entirely",
+   "Fair-return pricing — it leaves the firm a positive economic profit",
+   "Socially optimal pricing — it always needs a government subsidy"
+  ],
+  "traps": [
+   null,
+   "regulation-mixup",
+   "regulation-mixup",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "A price equal to average total cost means revenue covers cost exactly: zero economic profit, no more and no less. It is less efficient than P = MC, because price is still above marginal cost and some deadweight loss remains, but it needs no ongoing public money, which is its practical appeal.",
+  "extension": false
+ },
+ {
+  "category": "Regulation",
+  "prompt": "Left unregulated, how do a monopolist’s price and output compare with the socially optimal outcome?",
+  "options": [
+   "Less output at a higher price, and the gap is where the deadweight loss sits",
+   "More output at a lower price, since a monopolist sells to as many buyers as it can",
+   "The same output at the same price, since both are read off the same demand curve",
+   "Less output, and a lower price along with it, since fewer units must be sold more cheaply"
+  ],
+  "traps": [
+   null,
+   "mr-is-demand",
+   "p-is-mc",
+   "mr-is-demand"
+  ],
+  "correct": 0,
+  "explain": "An unregulated monopolist uses MR = MC, and because marginal revenue lies below demand, that yields a smaller quantity than where P = MC — and a smaller quantity on a downward-sloping demand curve means a higher price. The trades between the two quantities are the deadweight loss.",
+  "extension": false
+ },
+ {
+  "category": "Regulation",
+  "prompt": "Why does socially optimal regulation of a natural monopoly usually need a subsidy?",
+  "options": [
+   "P = MC sits below average total cost for such a firm, so each unit loses money",
+   "Because governments subsidize regulated monopolies as a matter of course, whatever their costs look like",
+   "Because marginal cost is always zero for a natural monopoly, so any price at all would be above it",
+   "Because it is fair-return regulation that needs the subsidy, not socially optimal regulation"
+  ],
+  "traps": [
+   null,
+   "regulation-mixup",
+   "p-is-mc",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "The loss is not incidental; it follows from what makes the firm a natural monopoly in the first place. Average total cost is still falling at the regulated quantity, which puts it above marginal cost, so a price set at marginal cost cannot cover it. Without a subsidy the firm could not keep operating at the efficient price.",
+  "extension": false
+ },
+ {
+  "category": "Regulation",
+  "prompt": "Why might a government pick fair-return regulation over socially optimal regulation, even though it leaves some deadweight loss?",
+  "options": [
+   "Fair-return needs no ongoing subsidy, while socially optimal pricing does",
+   "Fair-return regulation is the more allocatively efficient of the two, so there is nothing being traded away",
+   "Fair-return regulation removes the deadweight loss completely, which socially optimal pricing does not",
+   "Socially optimal regulation drives the firm into bankruptcy, so it is never a real option"
+  ],
+  "traps": [
+   null,
+   "regulation-mixup",
+   "regulation-mixup",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "Neither policy wins outright, which is what makes this a choice rather than a calculation. P = MC is the efficient one but needs continual public funding; P = ATC pays for itself but leaves price above marginal cost and some deadweight loss with it. Governments often take the version that does not need a line in the budget every year.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "What is the first of the three conditions a firm needs in order to price discriminate?",
+  "options": [
+   "Market power — it has to be a price maker",
+   "It has to sell an identical, undifferentiated product",
+   "It has to have no competitors anywhere in the market",
+   "It has to be operating in the long run"
+  ],
+  "traps": [
+   null,
+   "condition-mixup",
+   "condition-mixup",
+   "condition-mixup"
+  ],
+  "correct": 0,
+  "explain": "A price taker has no power to charge different buyers different prices in the first place — the market sets one price for everyone. So price discrimination rules out perfect competition entirely. Note that market power is not the same as having no competitors: a monopolistically competitive firm has some, surrounded by rivals.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "What is the second of the three conditions for price discrimination?",
+  "options": [
+   "Being able to separate buyers by their willingness to pay for the product",
+   "Being able to produce at a lower marginal cost than any rival in the market",
+   "Being able to set a price above average total cost and so earn a profit",
+   "Being able to advertise effectively enough to reach every kind of buyer"
+  ],
+  "traps": [
+   null,
+   "condition-mixup",
+   "condition-mixup",
+   "condition-mixup"
+  ],
+  "correct": 0,
+  "explain": "Without some way of sorting buyers into groups — by age, by location, by when they buy, or by a mechanism that makes them sort themselves — a firm has nothing to base different prices on, and would simply charge everyone the same. The sorting is about buyers, not about the firm’s costs.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "What is the third of the three conditions for price discrimination?",
+  "options": [
+   "No resale — cheap buyers must not be able to sell on to expensive ones",
+   "The firm must sell in at least three different countries or regional markets",
+   "The product must be a necessity rather than a luxury, so buyers cannot go without",
+   "The firm must already be regulated, so that a public body approves the prices"
+  ],
+  "traps": [
+   null,
+   "condition-mixup",
+   "condition-mixup",
+   "condition-mixup"
+  ],
+  "correct": 0,
+  "explain": "If resale were easy, the cheap buyers would buy extra and sell to the expensive ones, and the price gap the firm is maintaining would collapse. Non-transferable tickets, checks on identity, or the simple impracticality of reselling a haircut are what stop that happening.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "Segmenting buyers into groups with different elasticities of demand, which group should be charged the HIGHER price?",
+  "options": [
+   "The less elastic group — they give up fewer sales when the price rises",
+   "The more elastic group — being more price-sensitive, they should pay more",
+   "Whichever group has more buyers in it",
+   "Whichever group the firm would rather serve"
+  ],
+  "traps": [
+   null,
+   "elasticity-inverted",
+   "elasticity-inverted",
+   "elasticity-inverted"
+  ],
+  "correct": 0,
+  "explain": "This is the core rule. Raising the price on buyers who are not very price-sensitive costs the firm relatively few sales, so it is worth doing. Doing the same to price-sensitive buyers would drive too many of them away. More where demand is less elastic, less where it is more elastic — and it is easy to state it backwards.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "Under perfect (first-degree) price discrimination, what happens to consumer surplus and to deadweight loss?",
+  "options": [
+   "Consumer surplus falls to nothing, taken as profit, and deadweight loss disappears too",
+   "Both consumer surplus and deadweight loss disappear, leaving the outcome unchanged for buyers",
+   "Consumer surplus rises while deadweight loss stays where it was",
+   "Deadweight loss gets larger, since everyone is charged the most they would pay"
+  ],
+  "traps": [
+   null,
+   "transfer-is-dwl",
+   "transfer-is-dwl",
+   "transfer-is-dwl"
+  ],
+  "correct": 0,
+  "explain": "Charging each buyer exactly what that unit is worth to them turns what would have been consumer surplus into producer surplus. But it also means the firm keeps selling as long as a buyer values the unit above marginal cost, so output reaches the competitive quantity and the deadweight loss vanishes. The outcome is efficient and consumers are worse off — both at once.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "A movie theater offers a student discount. Which condition for price discrimination does this most directly illustrate?",
+  "options": [
+   "Separating buyers by elasticity — students tend to be more price-sensitive",
+   "Market power, since the discount proves the theater has no competitors",
+   "No resale, since a student ticket cannot be used by anyone else",
+   "None — a student discount is not really price discrimination"
+  ],
+  "traps": [
+   null,
+   "condition-mixup",
+   "condition-mixup",
+   "condition-mixup"
+  ],
+  "correct": 0,
+  "explain": "Charging by age or status is a direct way of sorting buyers by how price-sensitive they are likely to be. Students generally have less to spend and more elastic demand for a movie ticket, so charging them less brings in sales that a single higher price would have lost. The theater certainly also needs market power and no resale, but the discount itself is the sorting step.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "A supermarket issues a coupon that only price-sensitive shoppers bother to clip. Which condition does this illustrate, and how?",
+  "options": [
+   "Separating buyers by elasticity — clipping the coupon is how shoppers sort themselves",
+   "No resale — the coupon works because it cannot legally be passed from one shopper to another",
+   "Market power — issuing a coupon at all is what proves the store sets its own prices rather than taking them",
+   "None of them — this is not price discrimination, since any shopper in the store could use the coupon"
+  ],
+  "traps": [
+   null,
+   "condition-mixup",
+   "condition-mixup",
+   "condition-mixup"
+  ],
+  "correct": 0,
+  "explain": "The point of a coupon is that it sorts people without the firm having to identify anyone. A shopper who spends the time to find and clip it has revealed that the saving is worth their effort — price-sensitive demand. One who does not bother pays full price. The coupon being open to everyone is exactly what makes the sorting work, not what disqualifies it.",
+  "extension": false
+ },
+ {
+  "category": "Price Discrimination",
+  "prompt": "An airline charges far more for a seat bought the day before the flight than for the same seat bought two months ahead. Which group pays more, and why?",
+  "options": [
+   "Last-minute travelers, often on business — their demand is the less elastic",
+   "Advance-purchase travelers, often on holiday — planning ahead is what makes their demand the less elastic of the two",
+   "Last-minute travelers, because a seat sold at the last moment costs the airline more to provide than one sold early",
+   "Neither of them — both groups pay the same fare, and only the number of seats on offer is different"
+  ],
+  "traps": [
+   null,
+   "elasticity-inverted",
+   "elasticity-inverted",
+   "elasticity-inverted"
+  ],
+  "correct": 0,
+  "explain": "Someone booking the day before usually must be on that flight, so the fare makes little difference to whether they buy — inelastic demand, and the airline charges accordingly. Someone booking months ahead can shop around or change plans, so their demand is elastic and a lower fare is needed to win the sale. The timing is a proxy for elasticity, not a difference in cost.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "A monopolistically competitive firm is earning positive economic profit in the short run. What happens next?",
+  "options": [
+   "New firms enter, drawn by that profit, because entry is free",
+   "Nothing — like a monopoly, this firm faces no threat of entry",
+   "The firm raises its price to capture even more profit",
+   "The firm is forced to exit, since this structure cannot sustain any profit"
+  ],
+  "traps": [
+   null,
+   "monopoly-profit-goes",
+   "structure-mixup",
+   "monocomp-efficient"
+  ],
+  "correct": 0,
+  "explain": "Free entry is what separates monopolistic competition from monopoly and oligopoly. Positive economic profit is a signal, and with no barrier to stop them, new firms arrive selling their own differentiated version. That is what erodes the profit — and it is precisely what a monopoly’s barriers prevent.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "As new firms enter in response to short-run profit, what happens to each existing firm’s demand curve?",
+  "options": [
+   "It shifts left, and tends to become more elastic, as the market is split up",
+   "It shifts right, since more firms means more demand to go round",
+   "It does not move, since entry affects the market rather than any one firm",
+   "It becomes perfectly horizontal, as in perfect competition"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Every entrant offers consumers another substitute, taking customers from each existing firm and pulling its demand curve inward. That continues until profit reaches zero, which happens exactly when the shifted demand curve ends up tangent to average total cost.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "What defines long-run equilibrium for a monopolistically competitive firm?",
+  "options": [
+   "Demand is tangent to ATC, so profit is zero — but below least-cost scale",
+   "Demand is tangent to ATC exactly at the minimum point of ATC, so profit is zero at least-cost scale",
+   "P = MC, exactly as in perfect competition, which is what free entry delivers",
+   "Profit is zero and the firm produces at the lowest point of ATC, just as a competitive firm does"
+  ],
+  "traps": [
+   null,
+   "monocomp-efficient",
+   "monocomp-efficient",
+   "monocomp-efficient"
+  ],
+  "correct": 0,
+  "explain": "A downward-sloping demand curve can only touch a U-shaped ATC curve on the falling part of that U, never at the bottom, which only a horizontal line could reach. So the firm gets to zero profit, like a perfectly competitive firm, but at a quantity too small to reach least-cost scale. Zero profit and efficiency are not the same thing.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "What is excess capacity in monopolistic competition?",
+  "options": [
+   "The gap between what the firm produces and the quantity that would minimize its ATC",
+   "The firm’s unsold stock, sitting in a warehouse because it made more than it could sell",
+   "The gap between the price the firm charges and the marginal cost of the last unit it makes",
+   "The number of competing firms in the market beyond what it would actually need"
+  ],
+  "traps": [
+   null,
+   "monocomp-efficient",
+   "monocomp-efficient",
+   "monocomp-efficient"
+  ],
+  "correct": 0,
+  "explain": "Because the long-run tangency sits on the falling part of ATC, the firm is producing less than it would need to in order to reach its lowest cost per unit. That unused room is excess capacity. The separate gap between price and marginal cost is the allocative failing — two different inefficiencies, present at the same time.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "Why can a monopolistically competitive firm’s long-run quantity never land exactly at the bottom of its ATC curve?",
+  "options": [
+   "Its demand curve slopes down, and such a line can only touch a U on its falling side",
+   "Because the firm deliberately produces less than its own profit-maximizing quantity",
+   "Because a firm selling a differentiated product has an ATC curve with no minimum point at all",
+   "Because regulators keep firms in this structure from producing that much"
+  ],
+  "traps": [
+   null,
+   "monocomp-efficient",
+   "monocomp-efficient",
+   "regulation-mixup"
+  ],
+  "correct": 0,
+  "explain": "This is geometry rather than a decision. A line sloping downward can only just touch a U somewhere on the U’s descending side; the only line that can touch the very bottom is a flat one, which is the perfectly competitive case. So the shortfall is built into having a differentiated product at all.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "What is product differentiation, and why does it matter here?",
+  "options": [
+   "Firms compete on real or perceived differences as well as price, not on price alone",
+   "It means every firm in the market ends up selling a literally identical product",
+   "It refers only to differences in where firms are physically located relative to their buyers",
+   "It matters a great deal in oligopoly but has no bearing on monopolistic competition"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "Without differentiation, many firms and free entry would simply give perfect competition: one market price and a horizontal demand curve for each firm. It is because buyers see each product as somewhat distinct that every firm keeps a sliver of pricing power, even with many competitors.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "What is the economic role of advertising for a monopolistically competitive firm?",
+  "options": [
+   "To shift its demand curve right and make it less elastic, at a cost the firm has to weigh",
+   "To shift the firm’s marginal cost curve downward, so that each unit is cheaper to make than before",
+   "To guarantee the firm a positive economic profit permanently, which free entry would otherwise erode",
+   "To remove the threat of new entrants altogether, turning the firm into something closer to a monopoly"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "monopoly-profit-goes",
+   "monopoly-profit-goes"
+  ],
+  "correct": 0,
+  "explain": "Advertising works on demand, not on cost: done well it raises the quantity demanded at every price and makes buyers less willing to switch away on price. But it is also money spent, so the question is always whether the shift in demand is worth what it costs — and no amount of it closes a market that has free entry.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "Why is a monopolistically competitive firm’s demand curve more elastic than a monopolist’s?",
+  "options": [
+   "Close substitutes exist, so buyers have somewhere else to go if the price rises",
+   "Because firms in this structure are required to keep their prices low, and a monopolist is not",
+   "Because firms in this structure have lower costs than monopolists do, which flattens their demand curve",
+   "There is no real difference between them — both face demand of about the same elasticity"
+  ],
+  "traps": [
+   null,
+   "regulation-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "How elastic demand is depends mostly on what else buyers could switch to. A monopolist has no close substitute by definition, so raising the price sends customers nowhere in particular. A monopolistically competitive firm’s customers always have another brand to try, which makes that firm’s own demand far more responsive to its price.",
+  "extension": false
+ },
+ {
+  "category": "Monopolistic Competition",
+  "prompt": "True or false: in the long run, monopolistic competition is both productively and allocatively efficient.",
+  "options": [
+   "False — it is neither productively nor allocatively efficient",
+   "True — zero long-run economic profit guarantees full efficiency",
+   "True for allocative efficiency, though not for productive efficiency",
+   "False — it is allocatively efficient but not productively efficient"
+  ],
+  "traps": [
+   null,
+   "monocomp-efficient",
+   "monocomp-efficient",
+   "monocomp-efficient"
+  ],
+  "correct": 0,
+  "explain": "Zero profit is not efficiency. Productive efficiency needs production at minimum ATC, which the tangency rules out; allocative efficiency needs P = MC, which a downward-sloping demand curve rules out. Both failings are present at once, and they are the price consumers pay for having variety to choose from.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What does the four-firm concentration ratio measure, and what does a high value tell you?",
+  "options": [
+   "The combined market share of the four largest firms in the industry",
+   "The number of firms in the industry divided by four, so a high value means many firms",
+   "The average market share across all the firms in the industry, however many there are",
+   "The combined market share of the four SMALLEST firms — a high value meaning little concentration"
+  ],
+  "traps": [
+   null,
+   "cr4-vs-hhi",
+   "cr4-vs-hhi",
+   "cr4-vs-hhi"
+  ],
+  "correct": 0,
+  "explain": "CR4 is one addition: take the four biggest shares and add them. Four firms at 20% each give 20 + 20 + 20 + 20 = 80. The higher that sum, the more of the market sits with a handful of firms, which is the basic signal of an oligopoly.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What does the Herfindahl-Hirschman Index measure, and how does it differ from CR4?",
+  "options": [
+   "The squared market shares of ALL the firms in the industry, added together",
+   "The same thing CR4 measures, written as a percentage instead of as a ratio",
+   "The number of firms in the industry holding more than a tenth of the market each",
+   "The combined market share of the two largest firms, rather than the four largest"
+  ],
+  "traps": [
+   null,
+   "cr4-vs-hhi",
+   "cr4-vs-hhi",
+   "cr4-vs-hhi"
+  ],
+  "correct": 0,
+  "explain": "Squaring before adding gives a large firm far more weight than several middling ones. Four firms at 25% each and one firm at 70% with three at 10% both give a CR4 of 100, but their HHI figures are 2,500 and 5,200 — 2,700 points apart. That is why both measures are used, rather than just the simpler one.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What is a cartel, and what is it trying to do?",
+  "options": [
+   "A group of firms coordinating to restrict output and raise price",
+   "A group of firms competing as aggressively as they can on price, to the benefit of buyers",
+   "A government agency set up to regulate the prices an oligopoly is allowed to charge",
+   "A single large firm with no competitors at all, which is why it can set its own price"
+  ],
+  "traps": [
+   null,
+   "cartel-stable",
+   "regulation-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "A cartel agrees to hold output down — the same logic a single monopolist uses — so that the price rises and the members capture the monopoly profit between them rather than compete it away. That is the attraction. Whether they can hold the agreement together is a separate question, and the answer is usually no.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "Why is a cartel agreement often unstable, even when every member gains by keeping to it?",
+  "options": [
+   "Each member gains by quietly producing more than its share while the others hold back",
+   "Because cartels are illegal, so regulators find them and shut them down almost at once",
+   "Because demand for the product changes with the seasons, which no fixed agreement can survive",
+   "Because a cartel only comes apart when one of its members goes bankrupt and stops producing"
+  ],
+  "traps": [
+   null,
+   "cartel-stable",
+   "cartel-stable",
+   "cartel-stable"
+  ],
+  "correct": 0,
+  "explain": "This is the prisoner’s dilemma in commercial form. While rivals keep their output down, there is extra profit waiting for whichever firm breaks the agreement first and sells more at the high price. Every member faces that same arithmetic, so every member has a reason to break it — and good for the group is not the same as stable.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What is a dominant strategy?",
+  "options": [
+   "A choice that is a player’s best one no matter what the rival does",
+   "The choice that produces the best joint outcome for both players",
+   "Whichever choice a player used in the previous round",
+   "A choice that works only if the rival cooperates"
+  ],
+  "traps": [
+   null,
+   "dominant-is-joint",
+   "dominant-is-joint",
+   "dominant-is-joint"
+  ],
+  "correct": 0,
+  "explain": "Dominant means it wins against every move the rival could make, not just against the one they are expected to make. You test it by comparing the player against themselves, once for each of the rival’s options, and only call it dominant if it comes out ahead every single time. What is best for the pair together is a different question entirely.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What is a Nash equilibrium?",
+  "options": [
+   "An outcome where neither player can do better by changing their own choice alone",
+   "The outcome that gives the two players the highest payoff between them",
+   "An outcome that can only exist where both players hold a dominant strategy",
+   "An outcome that can only arise in a single round of play, never once a game is repeated"
+  ],
+  "traps": [
+   null,
+   "dominant-is-joint",
+   "dominant-is-joint",
+   "dominant-is-joint"
+  ],
+  "correct": 0,
+  "explain": "An equilibrium is about mutual best responses, not about the best result available. It is perfectly ordinary — and is exactly what a prisoner’s dilemma produces — for the equilibrium to leave both players worse off than an outcome they could have reached together but cannot hold.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "What is the defining feature of a prisoner’s dilemma?",
+  "options": [
+   "Each player has a dominant strategy, and both using it leaves them worse off",
+   "Neither player has any choice that is ever better for them than the other one",
+   "The game always turns out to have more than one equilibrium to choose between",
+   "Cooperating is each player’s dominant strategy, which is what makes the outcome stable"
+  ],
+  "traps": [
+   null,
+   "dominant-is-joint",
+   "dominant-is-joint",
+   "dominant-is-joint"
+  ],
+  "correct": 0,
+  "explain": "The tension is between what is individually rational and what is collectively good. Each player has a dominant strategy and uses it, acting in their own interest whatever the other does, and that drives the pair to an outcome both would gladly have avoided. It is the structure behind the jail example and behind the cartel that cannot hold together.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "True or false: if neither player has a dominant strategy, the game cannot have a Nash equilibrium.",
+  "options": [
+   "False — such a game can still have an equilibrium, and may have more than one",
+   "True — an equilibrium needs at least one of the two players to hold a dominant strategy",
+   "True — and in fact it needs BOTH players to hold one before an equilibrium can exist",
+   "False — and a game like that always turns out to have exactly one equilibrium"
+  ],
+  "traps": [
+   null,
+   "dominant-is-joint",
+   "dominant-is-joint",
+   "dominant-is-joint"
+  ],
+  "correct": 0,
+  "explain": "Dominant strategies and equilibria are related but separate. An equilibrium only asks that each player’s choice be a best reply to the other’s; it does not ask that either choice be best against everything. In fact, when neither player has a dominant strategy and neither is indifferent, such a game has either TWO equilibria or none at all — never exactly one — so the absence of a dominant strategy settles nothing about which.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "Two firms holding 20% and 15% of a market announce a merger. Using the rule that the rise in HHI is 2 × (first share) × (second share), how much does the index rise?",
+  "options": [
+   "600",
+   "300",
+   "35",
+   "1,200"
+  ],
+  "traps": [
+   null,
+   "merger-factor-2",
+   "merger-factor-2",
+   "merger-factor-2"
+  ],
+  "correct": 0,
+  "explain": "One multiplication: 2 × 20 × 15 = 600. The doubling is not decoration — it is the cross term that appears when two shares are combined and squared together rather than squared apart, and dropping it is the commonest slip in this formula. Adding the shares instead of multiplying them gives 35, which is not a change in an index of squares at all.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "An industry has a CR4 of 90 and five firms in total, each with a substantial share. Which structure fits best?",
+  "options": [
+   "Oligopoly — a few large firms holding most of the market between them",
+   "Monopoly, since a CR4 that high leaves almost nothing to anyone else",
+   "Perfect competition",
+   "Monopolistic competition"
+  ],
+  "traps": [
+   null,
+   "structure-mixup",
+   "structure-mixup",
+   "structure-mixup"
+  ],
+  "correct": 0,
+  "explain": "A high CR4 spread across a handful of firms, none of them alone, is the textbook signal of oligopoly. Monopoly needs exactly one firm, and both perfect and monopolistic competition need many — so five substantial firms rules all three out, however concentrated the market looks.",
+  "extension": false
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "In a ONE-SHOT prisoner’s dilemma both players have a dominant strategy to cheat. Played repeatedly, why might they sustain cooperation instead?",
+  "options": [
+   "Because cheating now can be punished in later rounds, which a single round cannot do",
+   "Because repetition removes the incentive to cheat, as the payoffs change by themselves over time",
+   "Because cooperating becomes each player’s dominant strategy as soon as the game repeats",
+   "Because repetition changes nothing — the one-shot logic simply applies in every round"
+  ],
+  "traps": [
+   null,
+   "cartel-stable",
+   "cartel-stable",
+   "cartel-stable"
+  ],
+  "correct": 0,
+  "explain": "The payoffs in any single round do not change, and cooperating does not become dominant. What changes is that there are later rounds to lose: a rival who can punish cheating from now on alters what is worth doing today. This is beyond what the AP exam asks of you, and it is the reason real agreements sometimes last longer than the single-round model suggests.",
+  "extension": true
+ },
+ {
+  "category": "Oligopoly and Game Theory",
+  "prompt": "Real cartels sometimes hold a high price for years, longer than the one-shot model predicts. Drawing on repeated interaction, what best explains it?",
+  "options": [
+   "Members deal with each other again and again, so a price war later discourages cheating today",
+   "Members have no incentive to cheat in the first place, unlike the firms in a textbook duopoly",
+   "Cheating within a cartel is itself against the law, so the courts keep the members in line",
+   "Repetition has nothing to do with it — the cartels that last simply have lower costs than their rivals"
+  ],
+  "traps": [
+   null,
+   "cartel-stable",
+   "cartel-stable",
+   "cartel-stable"
+  ],
+  "correct": 0,
+  "explain": "The incentive to cheat never goes away; that part is on the exam and is worth knowing cold. What repeated dealing adds is a cost to being caught, paid in every round that follows. This card is beyond the AP exam’s scope, but it answers the question the cheating problem naturally raises: why do any cartels last at all?",
+  "extension": true
+ }
+];
+
+const TRAPS = {
+ "mr-is-demand": "Confused marginal revenue with demand",
+ "p-is-mc": "Confused price with marginal cost",
+ "monopoly-zero-profit": "Said a monopoly earns zero profit",
+ "monopoly-profit-goes": "Said a monopoly’s long-run profit is competed away",
+ "monocomp-efficient": "Called monopolistic competition efficient",
+ "cartel-stable": "Took a cartel to be stable",
+ "dominant-is-joint": "Took a dominant strategy to be the best joint outcome",
+ "structure-mixup": "Named the wrong market structure",
+ "barrier-mixup": "Named the wrong kind of barrier to entry",
+ "elasticity-inverted": "Inverted the elasticity rule for who pays more",
+ "condition-mixup": "Named something price discrimination does not require",
+ "transfer-is-dwl": "Took a transfer of surplus for deadweight loss",
+ "cr4-vs-hhi": "Used one concentration measure where the other applies",
+ "merger-factor-2": "Mishandled the doubling in the merger formula",
+ "regulation-mixup": "Mixed up the two regulated prices, or what each one does"
+};
+
+const AREAS = ["Market Structures", "Barriers to Entry", "Monopoly", "Regulation", "Price Discrimination", "Monopolistic Competition", "Oligopoly and Game Theory"];
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Mastered",
+  "tone": "good",
+  "note": "The vocabulary is secure. You can tell the four structures apart by their own defining features, say which rule sets a monopolist’s quantity and which sets its price, and keep zero profit and efficiency as separate ideas."
+ },
+ {
+  "min": 80,
+  "label": "Strong",
+  "tone": "good",
+  "note": "Solid command of the terms. Look at the areas below where you dropped marks, and at the slip named above them, then run the deck again."
+ },
+ {
+  "min": 70,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "Most of it is there, but some definitions are still blurred at the edges. The two tables below show which, and what the wrong answers had in common."
+ },
+ {
+  "min": 55,
+  "label": "Shaky",
+  "tone": "poor",
+  "note": "Enough of the vocabulary is unsettled to cost you marks on questions you could otherwise answer. Review the areas below before drilling again."
+ },
+ {
+  "min": 0,
+  "label": "Needs Review",
+  "tone": "poor",
+  "note": "Go back to the Unit 4 notes and the definitions first. More practice without review will not close a gap this size."
+ }
+];
+
+/* ---------------------------------------------------------------------------
+   The same single-card engine as the Unit 2 and Unit 3 Concept Checks: one
+   question, four options shuffled on screen, scored on the first click, with
+   the deck shuffled on load. There is no difficulty toggle in this format and
+   none is added here.
+
+   What is new in this unit is the slip tally. Every wrong option carries a
+   trap tag, so the end screen can name the mistake a student actually made
+   alongside the per-area breakdown the earlier units already had.
+--------------------------------------------------------------------------- */
+let order = [];
+let index = 0;
+let answered = false;
+let optionOrder = [];               // display position -> index in card.options
+let score = { correct: 0, total: 0 };
+let perArea = {};                   // category -> { correct, total }
+let trapCounts = {};                // trap tag -> how many times it was picked
+
+function shuffledIndices(n){
+  const arr = [...Array(n).keys()];
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function init(){
+  order = shuffledIndices(CARDS.length);
+  index = 0;
+  score = { correct: 0, total: 0 };
+  perArea = {};
+  trapCounts = {};
+  AREAS.forEach(a => perArea[a] = { correct: 0, total: 0 });
+  showQuiz();
+  loadCard();
+}
+
+function loadCard(){
+  answered = false;
+  const card = CARDS[order[index]];
+  document.getElementById('cardCount').textContent = `Card ${index + 1} of ${CARDS.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('categoryTag').textContent = card.category;
+  document.getElementById('promptText').textContent = card.prompt;
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  /* the banner rides with the card, so the two course-extension cards are
+     marked wherever the shuffle happens to put them */
+  document.getElementById('extBanner').classList.toggle('show', !!card.extension);
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = index === CARDS.length - 1 ? 'See your results' : 'Next card';
+
+  /* Every card is written with its right answer first, so the options MUST be
+     shuffled here or the answer would sit in slot 1 every time. */
+  optionOrder = shuffledIndices(card.options.length);
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(origIndex => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = card.options[origIndex];
+    btn.addEventListener('click', () => handleAnswer(card, origIndex, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+function handleAnswer(card, chosenIndex, btnEl){
+  if(answered) return;
+  answered = true;
+
+  const isCorrect = chosenIndex === card.correct;
+  score.total++;
+  if(isCorrect) score.correct++;
+  const tally = perArea[card.category];
+  tally.total++;
+  if(isCorrect) tally.correct++;
+  if(!isCorrect){
+    const trap = card.traps[chosenIndex];
+    if(trap) trapCounts[trap] = (trapCounts[trap] || 0) + 1;
+  }
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === card.correct) b.classList.add('correct');
+    else if(b === btnEl) b.classList.add('incorrect');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const verdict = document.getElementById('feedbackVerdict');
+  verdict.textContent = isCorrect
+    ? 'Correct.'
+    : `Not quite \u2014 the answer is "${card.options[card.correct]}."`;
+  verdict.className = 'feedback-verdict ' + (isCorrect ? 'correct' : 'incorrect');
+  document.getElementById('feedbackExplain').textContent = card.explain;
+
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(index < CARDS.length - 1){
+    index++;
+    loadCard();
+  } else {
+    showResults();
+  }
+});
+
+function showQuiz(){
+  document.getElementById('quizPanel').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  document.getElementById('resultsPanel').classList.remove('show');
+}
+
+function showResults(){
+  document.getElementById('quizPanel').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = Math.round(100 * score.correct / score.total);
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  (${pct}%)`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  /* the slip tally, new in this unit */
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> \u2014 ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all \u2014 there is no slip to name.';
+
+  const tb = document.getElementById('trapBody');
+  tb.innerHTML = '';
+  if(!entries.length){
+    tb.innerHTML = '<tr><td class="topic-cell">Nothing to report</td>'
+                 + '<td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td>`
+                   + `<td class="topic-score low">${n}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  /* the breakdown in the teaching order, not the shuffled order they saw */
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+  AREAS.forEach(a => {
+    const t = perArea[a];
+    const cls = !t.total ? '' : (t.correct === t.total ? 'full'
+                                 : (t.correct / t.total < 0.5 ? 'low' : ''));
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="topic-cell">${a}</td>` +
+                   `<td class="topic-score ${cls}">${t.correct} / ${t.total}</td>`;
+    body.appendChild(tr);
+  });
+
+  document.getElementById('resultsPanel').classList.add('show');
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+init();
+</script>
+</body>
+</html>
