@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payoff Matrices &mdash; Unit 4</title>
+<style>
+  :root{
+    --bg: #FBF6EE;
+    --surface: #FFFFFF;
+    --surface-alt: #F4EBDA;
+    --border: #E7DCC6;
+    --ink: #2B2118;
+    --ink-soft: #6B5D4C;
+    --accent: #D9A441;
+    --teal: #2F6F62;
+    --orange: #C1542C;
+    --indigo: #4A5FB0;
+    --muted: #9C8E7A;
+    --correct: #2F7D4F;
+    --correct-soft: #E5F2E9;
+    --incorrect: #C23B3B;
+    --incorrect-soft: #FBEAEA;
+    --atc: #B8872C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .app{max-width:1180px;margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--border);
+  }
+  .title-block h1{font-size:28px;font-weight:800;letter-spacing:-0.01em;margin:0 0 4px;}
+  .title-block p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:66ch;}
+
+  .difficulty-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .difficulty-label{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface);}
+  .seg button{
+    background:none; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700;
+    padding:7px 16px; color:var(--ink-soft);
+  }
+  .seg button.active{background:var(--accent); color:#2B2118;}
+  .difficulty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+
+  .identities{
+    background:var(--surface-alt);
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:11px 14px;
+    margin-bottom:18px;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    line-height:1.65;
+  }
+  .identities b{color:var(--ink);}
+  .identities .term{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:2px 9px;
+    margin:3px 7px 3px 0;
+    display:inline-block;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    margin-bottom:14px;
+  }
+  .count-group{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .card-count{font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .step-count{font-size:13px;font-weight:700;color:var(--teal);}
+  .score-badge{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:#FBF1DC;border:1px solid #EAD4A0;padding:4px 11px;border-radius:999px;
+  }
+
+  .main{display:grid;grid-template-columns:1fr 1.06fr;gap:22px;align-items:start;}
+  /* a grid item defaults to min-width:auto, so a wide table inside one pushes
+     the whole page sideways instead of scrolling within its own panel */
+  .main > *{min-width:0;}
+  @media (max-width:900px){.main{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+  }
+
+  .biz-name{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:6px;
+  }
+  .blurb{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .setup{
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    margin:0 0 16px;letter-spacing:.01em;
+  }
+  .prompt{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:16px;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice-btn{
+    text-align:left;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);
+    background:var(--surface);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:#FFFBF2;}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:var(--correct-soft);border-color:var(--correct);color:var(--correct);}
+  .choice-btn.incorrect{background:var(--incorrect-soft);border-color:var(--incorrect);color:var(--incorrect);}
+  .choice-btn.spent{opacity:.55;}
+
+  .feedback{display:none;margin-bottom:16px;}
+  .feedback.show{display:block;}
+  .feedback-verdict{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback-verdict.correct{color:var(--correct);}
+  .feedback-verdict.incorrect{color:var(--incorrect);}
+  .feedback-verdict.retry{color:var(--accent);}
+  .feedback-explain{
+    font-size:14.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;
+  }
+  .trap-tag{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:6px;
+  }
+
+  .revisit-note{
+    margin:10px 0 0;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-soft);
+    min-height:0;
+  }
+  .revisit-note:empty{margin:0;}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .btn{padding:11px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:var(--surface);}
+  .btn-primary:hover:not(:disabled){background:#453427;}
+  .btn-ghost{
+    background:var(--surface);color:var(--ink-soft);border:1.5px solid var(--border);
+    font-size:13px;padding:9px 14px;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--ink);}
+  .btn:disabled{opacity:.4;cursor:default;}
+
+  .table-wrap{overflow-x:auto;margin-bottom:16px;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.data-table th, table.data-table td{
+    border:1px solid var(--border);padding:9px 11px;text-align:center;white-space:nowrap;
+  }
+  table.data-table th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12.5px;}
+  table.data-table th.topic-head, table.data-table td.topic-cell{text-align:left;white-space:normal;}
+  table.data-table td.topic-cell{font-weight:600;color:var(--ink);}
+  table.data-table td.topic-score{font-weight:700;}
+  table.data-table td.topic-score.full{color:var(--correct);}
+  table.data-table td.topic-score.low{color:var(--incorrect);}
+
+  .panel-title{
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:10px;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend span.off{opacity:.28;}
+  .swatch{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);}
+  .swatch.area{width:15px;height:13px;border-radius:3px;border:1.4px solid;}
+  .swatch.area.cs{background:rgba(47,111,98,.26);border-color:#2F6F62;}
+  .swatch.area.ps{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.profit{background:rgba(217,164,65,.40);border-color:#B8872C;}
+  .swatch.area.lost{background:none;border-style:dashed;border-color:#2F6F62;}
+  .swatch.area.dwl{
+    background:
+      repeating-linear-gradient(45deg,rgba(194,59,59,.55) 0 2px,transparent 2px 5px),
+      rgba(194,59,59,.18);
+    border-color:#C23B3B;
+  }
+  .graph-wrap{margin-bottom:14px;}
+  .graph-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .graph-note{
+    margin-top:12px;font-size:13.5px;color:var(--ink-soft);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;min-height:56px;
+  }
+  .graph-note.waiting{font-style:italic;}
+
+  .axis{stroke:var(--ink-soft);stroke-width:1.2;}
+  .gridline{stroke:var(--border);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .curve.demand{stroke:var(--teal);}
+  .curve.mr{stroke:var(--indigo);stroke-dasharray:7 4;}
+  .curve.mc{stroke:var(--orange);}
+  .curve.atc{stroke:var(--atc);stroke-width:2.2;}
+  .curve.effmr{stroke:var(--indigo);stroke-width:3;stroke-linejoin:round;}
+  .regline{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:9 4;}
+  .ceilline{stroke:var(--incorrect);stroke-width:2.4;}
+  .band{fill:var(--accent);fill-opacity:.17;stroke:none;}
+  .priceline{stroke:var(--ink);stroke-width:2;}
+  .qline{stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:5 4;}
+  .compline{stroke:var(--teal);stroke-width:1.4;stroke-dasharray:5 4;}
+  .atcline{stroke:var(--indigo);stroke-width:1.6;stroke-dasharray:4 4;}
+  .unitline{stroke:var(--incorrect);stroke-width:3.4;stroke-linecap:round;}
+
+  .area{stroke-width:1.5;}
+  .area.cs{fill:var(--teal);fill-opacity:.22;stroke:var(--teal);}
+  .area.ps{fill:var(--accent);fill-opacity:.42;stroke:#B8872C;}
+  .area.profit{fill:var(--accent);fill-opacity:.40;stroke:#B8872C;stroke-width:1.6;}
+  .curve.atc{stroke:#B8872C;fill:none;stroke-width:2.6;}
+  .curve.avc{stroke:var(--ink-soft);fill:none;stroke-width:2;stroke-dasharray:5 4;}
+  .curve.ghost{opacity:.42;stroke-dasharray:6 5;}
+  .tangent{stroke:#2B2118;stroke-width:3.2;stroke-linecap:round;}
+  .bracket{stroke:var(--ink-soft);stroke-width:1.6;fill:none;}
+  .gapline{stroke:var(--incorrect);stroke-width:2.4;stroke-dasharray:4 3;}
+  /* the two side-by-side panels of a segmented market */
+  .panel-frame{fill:none;stroke:var(--border);stroke-width:1.2;}
+  .panel-name{font-size:12px;font-weight:800;fill:var(--ink-soft);letter-spacing:.04em;}
+  .cs-zero{font-size:12px;font-weight:800;fill:var(--teal);}
+  .area.dwl{fill:var(--incorrect);fill-opacity:.18;stroke:var(--incorrect);stroke-width:1.8;}
+  .area.hatch{fill:url(#dwlHatch);stroke:none;}
+  .area.fcband{fill:var(--ink-soft);fill-opacity:.30;stroke:var(--ink-soft);stroke-width:1.2;}
+  .area.lost{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 4;}
+
+  .marker{fill:var(--ink);}
+  .marker.comp{fill:var(--teal);}
+  .marker.atc{fill:var(--atc);}
+  .marker.root{fill:var(--surface);stroke:var(--atc);stroke-width:2.4;}
+  .marker.pick{fill:var(--atc);stroke:var(--ink);stroke-width:2;}
+  .rect-profit{fill:var(--correct);fill-opacity:.22;stroke:var(--correct);stroke-width:1.6;}
+  .rect-loss{fill:var(--incorrect);fill-opacity:.2;stroke:var(--incorrect);stroke-width:1.6;}
+  text.lab{font-size:12.5px;font-weight:700;fill:var(--ink-soft);}
+  text.lab.demand{fill:var(--teal);}
+  text.lab.mr{fill:var(--indigo);}
+  text.lab.mc{fill:var(--orange);}
+  text.lab.atc{fill:var(--atc);}
+  text.flag.ceil{fill:var(--incorrect);}
+  text.flag.profit{fill:var(--correct);}
+  text.flag.loss{fill:var(--incorrect);}
+  text.tick{font-size:11.5px;fill:var(--muted);}
+  text.flag{font-size:12px;font-weight:700;fill:var(--ink);}
+  text.flag.comp{fill:var(--teal);}
+  text.area-lab{font-size:12.5px;font-weight:800;}
+  text.area-lab.cs{fill:#1F5248;}
+  text.area-lab.ps{fill:#8A6416;}
+  text.area-lab.dwl{fill:var(--incorrect);}
+  text.area-lab.fc{fill:var(--ink-soft);}
+
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .results-band{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+  .results-band.good{color:var(--correct);}
+  .results-band.mid{color:var(--accent);}
+  .results-band.poor{color:var(--incorrect);}
+  .results-score{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:10px;}
+  .results-note{font-size:15px;color:var(--ink-soft);margin-bottom:20px;}
+  .slip-line{
+    font-size:15px;font-weight:700;color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;
+  }
+  .slip-line span{color:var(--orange);}
+  .results-caveat{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;line-height:1.5;
+    border-top:1px solid var(--border);padding-top:14px;margin:18px 0 20px;
+  }
+  footer.reset-row{margin-top:20px;display:flex;justify-content:flex-end;}
+  .link-btn{
+    background:none;border:none;color:var(--ink-soft);font-size:13px;
+    text-decoration:underline;cursor:pointer;
+  }
+
+  /* ---- the payoff matrix: a real table, read by rows and columns ---- */
+  .matrix-wrap{display:none;overflow-x:auto;}
+  .matrix-wrap.show{display:block;}
+  table.payoff{border-collapse:separate;border-spacing:0;margin:0 auto 6px;font-size:15px;}
+  table.payoff th, table.payoff td{border:1px solid var(--border);padding:0;text-align:center;}
+  table.payoff th{
+    background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:13px;
+    padding:9px 14px;white-space:nowrap;
+  }
+  table.payoff th.corner{background:var(--surface);border:none;}
+  table.payoff th.colgroup, table.payoff th.rowgroup{
+    font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--surface);
+    border:none;color:var(--ink-soft);
+  }
+  table.payoff th.rowgroup{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 4px;}
+  table.payoff td.cell{min-width:132px;height:62px;padding:6px 9px;background:var(--surface);}
+  table.payoff td.cell .pair{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    font-weight:800;font-size:17px;letter-spacing:-0.01em;
+  }
+  .pay1{color:var(--ink);}
+  .pay2{color:var(--teal);}
+  .paycomma{color:var(--muted);font-weight:700;}
+  table.payoff td.cell.nash{
+    background:#FBF1DC;
+    box-shadow:inset 0 0 0 3px var(--accent);
+  }
+  table.payoff td.cell.from{box-shadow:inset 0 0 0 2px var(--teal);}
+  table.payoff td.cell.to{box-shadow:inset 0 0 0 2px var(--orange);}
+  table.payoff td.cell.from .cell-tag{color:var(--teal);}
+  table.payoff td.cell.to .cell-tag{color:var(--orange);}
+  table.payoff td.cell .cell-tag{
+    display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.03em;
+    line-height:1.3;white-space:normal;text-transform:uppercase;color:var(--accent);
+  }
+  .matrix-key{
+    display:flex;justify-content:center;gap:16px;flex-wrap:wrap;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:10px 0 2px;
+  }
+  .matrix-key i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;
+    vertical-align:-1px;}
+  .matrix-key i.one{background:#2B2118;}
+  .matrix-key i.two{background:#2F6F62;}
+
+  /* ---- the five-round ledger, drawn under the matrix it repeats ---- */
+  .ledger-wrap{display:none;margin-top:14px;overflow-x:auto;}
+  .ledger-wrap.show{display:block;}
+  table.ledger{width:100%;min-width:430px;border-collapse:collapse;font-size:13.5px;}
+  table.ledger th, table.ledger td{
+    border:1px solid var(--border);padding:7px 8px;text-align:center;white-space:nowrap;
+  }
+  table.ledger th{background:var(--surface-alt);font-weight:700;color:var(--ink-soft);font-size:12px;}
+  table.ledger td.path{text-align:left;font-weight:600;color:var(--ink);white-space:normal;}
+  table.ledger td.total{font-weight:800;}
+  table.ledger td.defect{color:var(--orange);font-weight:800;}
+  table.ledger tr.best td.total{color:var(--accent);}
+
+  /* ---- the convention strip: how a cell is read, kept in view ---- */
+  .convention{
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-left:4px solid var(--teal);
+    border-radius:0 10px 10px 0;
+    padding:10px 13px;
+    margin-bottom:14px;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink-soft);
+  }
+  .convention b{color:var(--ink);}
+  .convention .pay1{font-weight:800;}
+  .convention .pay2{font-weight:800;}
+
+  /* ---- two matrices on one panel, for the card that changes a payoff ---- */
+  .matrix-stack{display:flex;flex-direction:column;gap:18px;align-items:center;}
+  .matrix-block{width:100%;}
+  .matrix-title{
+    font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;margin-bottom:8px;
+  }
+  .matrix-scroll{overflow-x:auto;}
+  .matrix-note{
+    font-size:12.5px;color:var(--ink-soft);font-style:italic;text-align:center;
+    margin-top:8px;line-height:1.5;
+  }
+  table.payoff td.cell.single .pair{gap:0;}
+  table.payoff td.cell.domrow{background:#FAF4E7;}
+  table.payoff th.domhead{color:var(--accent);}
+  .no-nash{
+    margin-top:10px;font-size:13px;font-weight:700;color:var(--incorrect);text-align:center;
+  }
+  .area-badge{
+    display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--teal);background:#E8F0ED;
+    border:1px solid #CFE0DA;border-radius:999px;padding:3px 11px;margin-bottom:10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>Payoff Matrices</h1>
+      <p>Twelve cards on the two-by-two game. Read a cell; find a strategy that wins whatever
+      the other player does; find the cells neither player would walk away from. The deck
+      includes the awkward cases on purpose: a game where only one player has a dominant
+      strategy, a game with two equilibria, a game with none at all, and one where a single
+      payoff changes and the answer changes with it. Every game here is two players with two
+      choices each.</p>
+    </div>
+  </header>
+
+  <div class="difficulty-row" id="difficultyRow">
+    <span class="difficulty-label">Difficulty</span>
+    <span class="seg">
+      <button id="lvl1Btn" class="active" type="button">Helpful Review</button>
+      <button id="lvl2Btn" type="button">AP-style</button>
+    </span>
+    <span class="difficulty-note" id="difficultyNote"></span>
+  </div>
+
+  <div class="identities" id="identities">
+    <span class="term">Reading a cell</span>
+    the row player picks a row, the column player picks a column, and the cell where they meet
+    holds both payoffs: <b>the row player&rsquo;s first, the column player&rsquo;s second</b>.
+    <br>
+    <span class="term">Dominant strategy</span>
+    one that is <b>strictly better in every column</b> (or every row, for the column player).
+    Compare a player against <em>itself</em>, one column at a time &mdash; never against the
+    other player&rsquo;s payoff in the same cell, and never by hunting for the biggest number on
+    the table. An exact tie is <b>not</b> dominance.
+    <br>
+    <span class="term">Equilibrium</span>
+    a cell <b>neither player would leave on their own</b>. Test it cell by cell: could the row
+    player do better by switching rows, given the column? Could the column player do better by
+    switching columns, given the row? If neither can, it is an equilibrium.
+    <br>
+    <span class="term">Two things that are not the same</span>
+    having no dominant strategy does <b>not</b> mean having no equilibrium &mdash; and a game can
+    have <b>two</b> equilibria, or <b>none</b>. Nor is the outcome that pays both players most
+    automatically where the game settles.
+  </div>
+
+  <div class="meta-row" id="metaRow">
+    <span class="card-count" id="cardCount">Card 1 of 12</span>
+    <span class="score-badge" id="scoreBadge">Score: 0 / 0</span>
+  </div>
+
+  <div class="main" id="mainArea">
+    <div class="panel" id="quizPanel">
+      <span class="area-badge" id="areaTag"></span>
+      <div class="biz-name" id="bizName"></div>
+      <div class="blurb" id="scenarioText">Loading&hellip;</div>
+      <div class="prompt" id="promptText"></div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback">
+        <div class="trap-tag" id="trapTag"></div>
+        <div class="feedback-verdict" id="feedbackVerdict"></div>
+        <div class="feedback-explain" id="feedbackExplain"></div>
+      </div>
+      <div class="controls" style="justify-content:flex-end;">
+        <button class="btn btn-ghost" id="reshuffleBtn" type="button">Reshuffle the options</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next card</button>
+      </div>
+    </div>
+
+    <div class="panel" id="graphPanel">
+      <div class="panel-title" id="panelTitle">The game</div>
+      <div class="convention" id="conventionStrip"></div>
+      <div class="matrix-stack" id="matrixStack"></div>
+      <div class="graph-note waiting" id="graphNote"></div>
+    </div>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="results-band" id="resultsBand"></div>
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-note" id="resultsNote"></div>
+    <div class="slip-line" id="slipLine"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">Where the wrong answers went</th><th>Times</th></tr></thead>
+        <tbody id="trapBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" style="margin-top:14px;">
+      <table class="data-table">
+        <thead><tr><th class="topic-head">By skill</th><th>Score</th></tr></thead>
+        <tbody id="areaBody"></tbody>
+      </table>
+    </div>
+
+    <p class="results-caveat" id="resultsCaveat">
+      This is practice feedback, not an AP score prediction.<br>
+      AP&reg; is a trademark registered by the College Board, which is not affiliated with and does not endorse this product.
+    </p>
+
+    <div class="controls" style="justify-content:flex-end;">
+      <button class="btn btn-primary" id="againBtn">Start again</button>
+    </div>
+  </div>
+
+  <footer class="reset-row" id="resetRow">
+    <button class="link-btn" id="resetBtn">Start over</button>
+  </footer>
+</div>
+
+<script>
+const CARDS = [
+ {
+  "id": "P1",
+  "area": "Reading a matrix",
+  "biz": "Castle Foods and Dunmore Dairy",
+  "intro": "Castle Foods picks a row and Dunmore Dairy picks a column, each choosing a high or a low price without knowing what the other will do. The cell where their two choices meet holds both profits in millions of dollars, Castle’s first and Dunmore’s second.",
+  "prompt": "Castle prices low and Dunmore prices high. What is DUNMORE’S profit?",
+  "key": "$5",
+  "keyWhy": "Castle’s choice picks the row, so look along the Low price row. Dunmore’s choice picks the column, so stop at the High price column. That cell reads $16, $5, and the second number is always the column player’s, so Dunmore takes $5 while Castle takes $16. Reading a cell is two steps: find the cell from the two choices, then take the number belonging to the player you were asked about.",
+  "panel": {
+   "show": [
+    {
+     "title": "Castle Foods (rows) against Dunmore Dairy (columns)",
+     "rows": [
+      "High price",
+      "Low price"
+     ],
+     "cols": [
+      "High price",
+      "Low price"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        12,
+        9
+       ],
+       [
+        4,
+        15
+       ]
+      ],
+      [
+       [
+        16,
+        5
+       ],
+       [
+        7,
+        6
+       ]
+      ]
+     ],
+     "showNash": false,
+     "showDom": false,
+     "nash": [],
+     "domRow": null,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "$16",
+    "trap": "cell-misread",
+    "why": "That is the right cell and the wrong firm. $16 is the FIRST number there, which belongs to the row player, Castle. Dunmore’s is the second, $5."
+   },
+   {
+    "text": "$15",
+    "trap": "cell-misread",
+    "why": "That is the cell where Castle prices HIGH and Dunmore prices low — the row and the column have been swapped. Castle picks the row, so Castle pricing low sends you to the second row."
+   },
+   {
+    "text": "$4",
+    "trap": "cell-misread",
+    "why": "That number is in the wrong cell and belongs to the wrong firm: it is Castle’s payoff from the row and column swapped round. Dunmore’s profit in the cell asked about is $5."
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "area": "Dominant strategies",
+  "biz": "Two suspects, questioned apart",
+  "intro": "Two suspects are questioned in separate rooms, and each can stay silent or confess. The cells hold the years each of them would serve, the row suspect’s first. Everything else in this module is money, where more is better. This one is not: each suspect wants to MINIMIZE the years, so here a SMALLER number is the better outcome.",
+  "prompt": "Which strategy is dominant, and where does this game settle?",
+  "key": "Confessing is dominant for both of them; it settles at (Confess, Confess), 15 years each",
+  "keyWhy": "Take it a column at a time, remembering that fewer years is better. If the other stays silent, confessing gives 2 years against 5 years. If the other confesses, confessing gives 15 years against 20 years. Confessing wins in both columns, so it is dominant for each of them, and the game lands where both confess: 15 years each. Both staying silent would give them 5 years each, which is better for the pair — but it is not where the game settles, because from there either one of them can cut their own sentence by confessing.",
+  "panel": {
+   "show": [
+    {
+     "title": "Years in jail — fewer is better",
+     "rows": [
+      "Stay silent",
+      "Confess"
+     ],
+     "cols": [
+      "Stay silent",
+      "Confess"
+     ],
+     "fmt": "money",
+     "minimize": true,
+     "cells": [
+      [
+       [
+        5,
+        5
+       ],
+       [
+        20,
+        2
+       ]
+      ],
+      [
+       [
+        2,
+        20
+       ],
+       [
+        15,
+        15
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": 1,
+     "domCol": 1,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "Staying silent is dominant for both; it settles at (Stay silent, Stay silent), 5 years each",
+    "trap": "joint-best-is-nash",
+    "why": "That is the outcome they would both prefer, and it is not where the game settles. From there either suspect cuts their own sentence from 5 years to 2 years by confessing, so neither can be relied on to stay silent."
+   },
+   {
+    "text": "Staying silent is dominant, since the largest numbers in the table sit in the Stay silent row and the Stay silent column",
+    "trap": "minimize-flip",
+    "why": "The largest number in this table is the WORST outcome: 20 years in jail. Where the aim is to minimize, the dominant strategy is the one with the smaller number in every column, and that is confessing."
+   },
+   {
+    "text": "Confessing is dominant only if the other suspect confesses; otherwise silence is better",
+    "trap": "one-column-only",
+    "why": "Check the other column too. If the other suspect stays silent, confessing gives 2 years against 5 years — still better. It wins in BOTH columns, which is what makes it dominant."
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "area": "Dominant strategies",
+  "biz": "Harrow and Kelso",
+  "intro": "Harrow and Kelso supply the same bulk chemical and each picks a low or a high output without knowing the other’s choice. The cells hold each firm’s profit, Harrow’s first. These are the same four payoffs as the duopoly matrix in the oligopoly module: the equilibrium of a quantity-setting duopoly and the equilibrium of a payoff matrix are the same idea seen two ways.",
+  "prompt": "Which strategy is dominant, and where does this game settle?",
+  "key": "High output is dominant for both; it settles at (High output, High output), $32 each",
+  "keyWhy": "A column at a time. If the other firm goes low, high output pays $40 against $36. If the other goes high, high output pays $32 against $30. High wins in both columns for each firm, so it is dominant, and the game lands on $32 each. The pair would do better at $36 each, but nothing holds them there: from that cell either firm raises its own profit to $40 by going high.",
+  "panel": {
+   "show": [
+    {
+     "title": "Profit, the same four payoffs as the oligopoly module",
+     "rows": [
+      "Low output",
+      "High output"
+     ],
+     "cols": [
+      "Low output",
+      "High output"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        36,
+        36
+       ],
+       [
+        30,
+        40
+       ]
+      ],
+      [
+       [
+        40,
+        30
+       ],
+       [
+        32,
+        32
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": 1,
+     "domCol": 1,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "(Low output, Low output), $36 each — the pair do better there, so that is where it settles",
+    "trap": "joint-best-is-nash",
+    "why": "Better for the pair is a different question from where the game settles. From that cell either firm can raise its OWN profit from $36 to $40 by going high, so neither stays."
+   },
+   {
+    "text": "Neither firm has a dominant strategy here, so the game has no equilibrium",
+    "trap": "no-dominant-no-nash",
+    "why": "Both halves are wrong, and they are separate claims. High output does win in both columns, so it is dominant. And even where no dominant strategy exists a game can still have an equilibrium — the two ideas are not the same thing."
+   },
+   {
+    "text": "Low output is dominant for both; it settles at (Low output, Low output), $36 each",
+    "trap": "one-column-only",
+    "why": "Low wins no column at all. Against a low rival, high pays $40 against $36; against a high rival, high pays $32 against $30. Comparing the two rows WITHIN each column is the whole test."
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "area": "The group against the equilibrium",
+  "biz": "Two airlines on one route",
+  "intro": "Two airlines fly the same route and each sets a high or a low fare, neither knowing what the other will do. A high fare earns more from every passenger carried; a low one takes passengers from the other airline. The cells hold each airline’s profit in millions, the row airline’s first.",
+  "prompt": "Where does this game settle, and which cell would the two of them pick if they merged into a single airline maximizing their combined profit?",
+  "key": "It settles at (Low fare, Low fare), $6 each; merged, they would pick (High fare, High fare), worth $20 between them",
+  "keyWhy": "Low fares are dominant for each airline on its own: $14 against $10 if the rival goes high, $6 against $2 if it goes low. So competing they land on $6 each. A merged airline faces a different question — not what is best for one of them, but which single cell gives the largest COMBINED profit. Add each cell up: (High fare, High fare) at $20, (High fare, Low fare) at $16 either way round, and (Low fare, Low fare) at only $12. The merged firm picks (High fare, High fare), worth $20. Competition drives them to the cell the pair likes least.",
+  "panel": {
+   "show": [
+    {
+     "title": "Profit in millions",
+     "rows": [
+      "High fare",
+      "Low fare"
+     ],
+     "cols": [
+      "High fare",
+      "Low fare"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        10,
+        10
+       ],
+       [
+        2,
+        14
+       ]
+      ],
+      [
+       [
+        14,
+        2
+       ],
+       [
+        6,
+        6
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": 1,
+     "domCol": 1,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "It settles at (Low fare, Low fare), $6 each; merged, they would pick (Low fare, Low fare) as well, worth $12 between them",
+    "trap": "merger-sum",
+    "why": "The competitive answer is right and it does not carry over. A merged airline is not choosing a best reply to anybody — it picks the cell with the largest combined total, and (Low fare, Low fare) is worth only $12 against (High fare, High fare) at $20."
+   },
+   {
+    "text": "It settles at (Low fare, Low fare), $6 each; merged, they would earn $32, every payoff in the row airline’s four cells added up",
+    "trap": "merger-sum",
+    "why": "A merged airline does not collect every cell of the table. It picks ONE cell — one fare for each route — and earns what that cell holds. The best of them is (High fare, High fare) at $20."
+   },
+   {
+    "text": "It settles at (High fare, High fare), $10 each, which is also the cell a merged airline would pick",
+    "trap": "joint-best-is-nash",
+    "why": "The merged half is right and the competitive half is not. (High fare, High fare) is where the two of them would be best off together, but low fares are dominant, so competing airlines end at (Low fare, Low fare) instead."
+   }
+  ]
+ },
+ {
+  "id": "P5",
+  "area": "Dominant strategies",
+  "biz": "Marbury Press",
+  "intro": "Marbury Press chooses High or Low, and its rival chooses too. Only Marbury’s own payoffs decide whether Marbury has a dominant strategy, so only those are shown: $9 against a high rival and $3 against a low one if it goes High, $14 and $5 if it goes Low. As the table stands Low is dominant for Marbury, winning in both columns.",
+  "prompt": "Marbury’s payoffs from High are about to rise by the same amount in BOTH columns. What is the smallest whole number of dollars that rise has to be before High becomes Marbury’s dominant strategy?",
+  "key": "$6",
+  "keyWhy": "High has to beat Low in BOTH columns, so look at both gaps: $5 behind against a high rival ($9 against $14) and $2 behind against a low one ($3 against $5). The larger gap is what binds. A rise of $5 only draws High level against a high rival, $14 against $14, and level is not ahead — dominance has to be strict. $6 clears it: High becomes $15 and $9 against Low’s $14 and $5, ahead in both.",
+  "panel": {
+   "show": [
+    {
+     "title": "Marbury’s own payoffs",
+     "rows": [
+      "High",
+      "Low"
+     ],
+     "cols": [
+      "Rival high",
+      "Rival low"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        9,
+        null
+       ],
+       [
+        3,
+        null
+       ]
+      ],
+      [
+       [
+        14,
+        null
+       ],
+       [
+        5,
+        null
+       ]
+      ]
+     ],
+     "showNash": false,
+     "showDom": false,
+     "nash": [],
+     "domRow": null,
+     "domCol": null,
+     "single": true,
+     "note": "Only Marbury’s payoffs are shown. The rival’s do not bear on whether MARBURY has a dominant strategy."
+    }
+   ],
+   "after": [
+    {
+     "title": "With High raised by $6",
+     "rows": [
+      "High",
+      "Low"
+     ],
+     "cols": [
+      "Rival high",
+      "Rival low"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        15,
+        null
+       ],
+       [
+        9,
+        null
+       ]
+      ],
+      [
+       [
+        14,
+        null
+       ],
+       [
+        5,
+        null
+       ]
+      ]
+     ],
+     "showNash": false,
+     "showDom": true,
+     "nash": [],
+     "domRow": 0,
+     "domCol": null,
+     "single": true,
+     "note": "High now beats Low in both columns, so High is dominant."
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "$5",
+    "trap": "tie-is-dominance",
+    "why": "Against a high rival that is an exact tie, $14 against $14. A tie is not dominance: a dominant strategy has to be strictly better in every column, so one more dollar is needed."
+   },
+   {
+    "text": "$2",
+    "trap": "one-column-only",
+    "why": "That clears the smaller gap and leaves the bigger one untouched: High would be $11 against Low’s $14 in the other column, so Low still wins there. The binding gap is the larger of the two."
+   },
+   {
+    "text": "$3",
+    "trap": "one-column-only",
+    "why": "That clears the smaller gap with a dollar to spare, but the test is both columns at once. Against a high rival High would still be $12 against $14."
+   }
+  ]
+ },
+ {
+  "id": "P6",
+  "area": "Dominant strategies",
+  "biz": "Northgate and Pellow",
+  "intro": "Northgate picks a row, Up or Down. Pellow picks a column, Left or Right, neither knowing what the other has chosen. The cells hold each firm’s payoff, Northgate’s first. Only one of the two firms has a strategy that wins whatever the other does, which is what makes this game worth working through a step at a time.",
+  "prompt": "Which firm has a dominant strategy, and where does this game settle?",
+  "key": "Northgate does, Up; Pellow has none. It settles at (Up, Left), $6 and $3",
+  "keyWhy": "Northgate first: Up pays $6 against Down’s $3 if Pellow goes Left, and $4 against $2 if Pellow goes Right. Up wins both columns, so it is dominant. Pellow has no such strategy: Left pays $3 against Right’s $2 when Northgate plays Up, but only $1 against $4 when Northgate plays Down, so Pellow’s best move depends on Northgate’s. That is not a dead end. Northgate will play Up because it is dominant, and Pellow’s best reply to Up is Left, so the game settles at (Up, Left).",
+  "panel": {
+   "show": [
+    {
+     "title": "Northgate (rows) against Pellow (columns)",
+     "rows": [
+      "Up",
+      "Down"
+     ],
+     "cols": [
+      "Left",
+      "Right"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        6,
+        3
+       ],
+       [
+        4,
+        2
+       ]
+      ],
+      [
+       [
+        3,
+        1
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       0,
+       0
+      ]
+     ],
+     "domRow": 0,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "Both do: Up for Northgate and Right for Pellow",
+    "trap": "one-column-only",
+    "why": "Pellow compares its two columns inside each row, and Right wins only one of those rows — it pays $4 against Left’s $1 when Northgate plays Down, but only $2 against $3 when Northgate plays Up. Winning one row is not dominance."
+   },
+   {
+    "text": "Northgate does, Up; Pellow has none, so this game has no equilibrium",
+    "trap": "no-dominant-no-nash",
+    "why": "A player without a dominant strategy still has a best reply to whatever the other does. Northgate plays Up, Pellow’s best reply to Up is Left, and (Up, Left) is an equilibrium: neither one gains by moving alone."
+   },
+   {
+    "text": "Northgate does, Up; it settles at (Up, Right), $4 and $2",
+    "trap": "one-column-only",
+    "why": "Pellow’s $4 in that other cell is its largest payoff anywhere in the table, but Pellow only gets it if Northgate plays Down, and Northgate will not. Against Up, Pellow takes $3 by playing Left and $2 by playing Right."
+   }
+  ]
+ },
+ {
+  "id": "P7",
+  "area": "Finding the equilibria",
+  "biz": "Two chains choosing a town",
+  "intro": "Two retail chains each decide whether to open in Albany or in Binghamton, and each picks without knowing the other’s choice. The cells hold each chain’s payoff, the row chain’s first. Neither of them has a strategy that wins whatever the other does.",
+  "prompt": "Which cells are the equilibria of this game?",
+  "key": "Two of them: (Albany, Binghamton) at $4 and $6, and (Binghamton, Albany) at $5 and $8",
+  "keyWhy": "Test each cell by asking whether either chain would move on its own. At (Albany, Binghamton) the row chain takes $4 and would get only $3 by switching, and the column chain takes $6 and would get only $4 by switching — so neither moves, and that is an equilibrium. The same test passes at (Binghamton, Albany). It fails at the two cells where both chains pick the same town. Having no dominant strategy did not leave this game without an equilibrium; it left it with two, and which one they reach is not something the table can tell you.",
+  "panel": {
+   "show": [
+    {
+     "title": "Each chain’s payoff, the row chain’s first",
+     "rows": [
+      "Albany",
+      "Binghamton"
+     ],
+     "cols": [
+      "Albany",
+      "Binghamton"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        2,
+        4
+       ],
+       [
+        4,
+        6
+       ]
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       [
+        3,
+        1
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "domRow": null,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "None — neither chain has a dominant strategy, so there is nothing to settle on",
+    "trap": "no-dominant-no-nash",
+    "why": "Those are two different tests. A dominant strategy wins whatever the other does; an equilibrium only needs each chain to be content GIVEN what the other has chosen. This game has no dominant strategy and two equilibria."
+   },
+   {
+    "text": "One: (Binghamton, Albany) at $5 and $8, which is the best cell in the table for each of them",
+    "trap": "one-of-two",
+    "why": "That one does pass the test, and it is the best cell in the table for both chains. It is not the only cell that passes: (Albany, Binghamton) does too, and a game can have more than one equilibrium."
+   },
+   {
+    "text": "Two, but they are (Albany, Albany) and (Binghamton, Binghamton) — the cells where the chains pick the same town",
+    "trap": "one-column-only",
+    "why": "Neither survives. From (Albany, Albany) the row chain moves to Binghamton and takes $5 instead of $2; from (Binghamton, Binghamton) it moves to Albany and takes $4 instead of $3."
+   }
+  ]
+ },
+ {
+  "id": "P8",
+  "area": "Finding the equilibria",
+  "biz": "Redfern and Shaw",
+  "intro": "Redfern picks a row and Shaw picks a column, each without knowing the other’s choice. The cells hold each firm’s payoff, Redfern’s first. Neither firm has a strategy that wins whatever the other does, so an equilibrium here — if there is one — has to be found by testing the cells one at a time.",
+  "prompt": "Which cell is the equilibrium of this game?",
+  "key": "There is none — from every cell, one of the two would move",
+  "keyWhy": "Walk all four. At (Up, Left) Shaw moves to Right, $3 against $1. At (Up, Right) Redfern moves to Down, $3 against $1. At (Down, Right) Shaw moves to Left, $3 against $1. At (Down, Left) Redfern moves to Up, $4 against $2. No cell survives, so no cell is an equilibrium. That is a real answer rather than a failure to find one: nothing guarantees a game has an equilibrium, and this one does not.",
+  "panel": {
+   "show": [
+    {
+     "title": "Redfern (rows) against Shaw (columns)",
+     "rows": [
+      "Up",
+      "Down"
+     ],
+     "cols": [
+      "Left",
+      "Right"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        4,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      [
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        1
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [],
+     "domRow": null,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "(Up, Left) at $4 and $1, where Redfern does best",
+    "trap": "one-column-only",
+    "why": "Redfern is content there, and the test needs BOTH of them to be. Shaw takes $1 and would take $3 by moving to Right, so Shaw moves and the cell comes apart."
+   },
+   {
+    "text": "(Down, Right) at $3 and $1, the steadiest-looking cell in the table",
+    "trap": "one-column-only",
+    "why": "How a cell looks is not the test. Shaw takes $1 there and would take $3 by moving to Left, so Shaw moves."
+   },
+   {
+    "text": "A game this small must have one, so it is (Down, Left) at $2 and $3",
+    "trap": "nash-must-exist",
+    "why": "Nothing says a game must have one. That cell fails like the rest: Redfern takes $2 and would take $4 by moving to Up."
+   }
+  ]
+ },
+ {
+  "id": "P9",
+  "area": "When a payoff changes",
+  "biz": "Two freight firms",
+  "intro": "Two freight firms each choose Rail or Truck. The cells hold each firm’s payoff, the row firm’s first. In the table marked Before, neither firm has a dominant strategy. Rail then becomes $20 more expensive FOR THE ROW FIRM ONLY, so the row firm’s payoffs fall by $20 in its Rail row and nowhere else; the column firm’s payoffs are untouched. The table marked After is the result.",
+  "prompt": "What are the equilibria before the cost rise, and what are they after it?",
+  "key": "Two before, (Rail, Rail) and (Truck, Truck); one after, (Truck, Truck) at $70 and $60",
+  "keyWhy": "With no dominant strategy on either side, two cells survive the test before the rise: (Rail, Rail) at $50 and $40 and (Truck, Truck) at $70 and $60. The rise then changes the row firm’s arithmetic. Truck now pays it $45 against Rail’s $30 if the column firm goes Rail, and $70 against $40 if the column firm goes Truck — Truck wins both columns, so the row firm now HAS a dominant strategy where it had none. That leaves one equilibrium, (Truck, Truck). The lesson is the habit: after a payoff moves, test for dominance again rather than carrying the old answer forward.",
+  "panel": {
+   "show": [
+    {
+     "title": "Before: rail at its old cost",
+     "rows": [
+      "Rail",
+      "Truck"
+     ],
+     "cols": [
+      "Rail",
+      "Truck"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        50,
+        40
+       ],
+       [
+        60,
+        30
+       ]
+      ],
+      [
+       [
+        45,
+        55
+       ],
+       [
+        70,
+        60
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": null,
+     "domCol": null,
+     "single": false
+    },
+    {
+     "title": "After: rail costs the row firm $20 more",
+     "rows": [
+      "Rail",
+      "Truck"
+     ],
+     "cols": [
+      "Rail",
+      "Truck"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        30,
+        40
+       ],
+       [
+        40,
+        30
+       ]
+      ],
+      [
+       [
+        45,
+        55
+       ],
+       [
+        70,
+        60
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": 1,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "Two before and the same two after — taking $20 off the row firm everywhere leaves every comparison where it was",
+    "trap": "stale-after-change",
+    "why": "The rise does not fall everywhere. It lands in the Rail row only, so it changes how the row firm ranks Rail against Truck. Truck now wins both columns, which leaves a single equilibrium."
+   },
+   {
+    "text": "Two before; one after, (Rail, Rail) at $30 and $40",
+    "trap": "stale-after-change",
+    "why": "The rise made Rail WORSE for the row firm, so it cannot be what survives. Truck now pays the row firm $45 against Rail’s $30 in that column."
+   },
+   {
+    "text": "One before, (Truck, Truck); one after, the same cell",
+    "trap": "one-of-two",
+    "why": "The after half is right. Before the rise there were two: (Rail, Rail) also survives, because the row firm takes $50 there and would take only $45 by switching, and the column firm takes $40 and would take only $30."
+   }
+  ]
+ },
+ {
+  "id": "P10",
+  "area": "Reading a matrix",
+  "biz": "Orrin Tools",
+  "intro": "Orrin Tools picks a row, Expand or Hold, and its rival picks a column. The cells hold each firm’s payoff, Orrin’s first. Expanding IS a dominant strategy for Orrin — that much is settled. The question is what makes it one.",
+  "prompt": "Which reasoning establishes that Expand is dominant for Orrin?",
+  "key": "Expand beats Hold in every one of Orrin’s columns: $8 against $5, and $11 against $9",
+  "keyWhy": "A dominant strategy is a comparison of Orrin’s own two rows, made separately inside each column. If the rival expands, Orrin takes $8 by expanding and $5 by holding. If the rival holds, Orrin takes $11 by expanding and $9 by holding. Expand is ahead in both, so it is the better choice whatever the rival does — which is what dominance means. The rival’s own payoffs play no part in the test at all.",
+  "panel": {
+   "show": [
+    {
+     "title": "Orrin Tools (rows) against its rival (columns)",
+     "rows": [
+      "Expand",
+      "Hold"
+     ],
+     "cols": [
+      "Expand",
+      "Hold"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        8,
+        4
+       ],
+       [
+        11,
+        2
+       ]
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       [
+        9,
+        6
+       ]
+      ]
+     ],
+     "showNash": false,
+     "showDom": true,
+     "nash": [],
+     "domRow": 0,
+     "domCol": 0,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "In both Expand cells Orrin earns more than the rival does: $8 against $4, and $11 against $2",
+    "trap": "cell-misread",
+    "why": "Both figures are right and they answer a different question — who does better in that outcome. Dominance compares Orrin with ITSELF, expanding against holding. A strategy can be dominant while the rival out-earns you in every cell."
+   },
+   {
+    "text": "$11 is the largest payoff anywhere in the table, and it sits in the Expand row",
+    "trap": "one-column-only",
+    "why": "The largest number in a table says nothing about dominance. Orrin only reaches that cell if the rival holds, and the test asks what is better in EACH column separately, not where the biggest number happens to be."
+   },
+   {
+    "text": "Expand is Orrin’s best answer to the rival’s own best move, which is Expand",
+    "trap": "one-column-only",
+    "why": "That checks one of the rival’s two moves. It would make Expand a best reply, not a dominant strategy: dominance has to hold against the rival’s other move as well."
+   }
+  ]
+ },
+ {
+  "id": "P11",
+  "area": "Finding the equilibria",
+  "biz": "Two suppliers choosing a standard",
+  "intro": "Two suppliers each adopt one of two standards, choosing without knowing what the other will adopt. The cells hold each supplier’s payoff, the row supplier’s first. Neither of them has a strategy that wins whatever the other does, so the equilibria here have to be found by testing the cells one at a time.",
+  "prompt": "Which cells are the equilibria of this game?",
+  "key": "Two: (Up, Left) at $6 and $6, and (Down, Right) at $4 and $4",
+  "keyWhy": "Both pass the test. At (Up, Left) neither supplier gains by moving alone, $6 against $5 for the row supplier and the same for the column supplier. At (Down, Right) the same holds, $4 against $3. Note what is different about this game: (Up, Left) pays BOTH of them more than (Down, Right) does, and it is still an equilibrium — so here the jointly better outcome is one they can hold. That is the opposite of the jail and advertising games, where the cell both players prefer is exactly the one neither will stay in. Both cells here are equilibria, and the table alone does not say which they reach.",
+  "panel": {
+   "show": [
+    {
+     "title": "Each supplier’s payoff, the row supplier’s first",
+     "rows": [
+      "Up",
+      "Down"
+     ],
+     "cols": [
+      "Left",
+      "Right"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        6,
+        6
+       ],
+       [
+        3,
+        5
+       ]
+      ],
+      [
+       [
+        5,
+        3
+       ],
+       [
+        4,
+        4
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "domRow": null,
+     "domCol": null,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "One: (Down, Right) at $4 and $4, the safer of the two",
+    "trap": "one-of-two",
+    "why": "That one passes, and so does (Up, Left). Being the cautious choice is not what the test asks: a cell is an equilibrium when neither player gains by moving alone, and both of these qualify."
+   },
+   {
+    "text": "One: (Up, Left) at $6 and $6 — the other pays both of them less, so it cannot be an equilibrium",
+    "trap": "one-of-two",
+    "why": "Paying less does not disqualify a cell. At (Down, Right) the row supplier would drop from $4 to $3 by moving and the column supplier from $4 to $3, so neither moves: it is an equilibrium even though both would rather be in the other one."
+   },
+   {
+    "text": "None — neither supplier has a dominant strategy",
+    "trap": "no-dominant-no-nash",
+    "why": "No dominant strategy and no equilibrium are separate findings. Each supplier only has to be content with what it chose GIVEN the other’s choice, and at both (Up, Left) and (Down, Right) they are."
+   }
+  ]
+ },
+ {
+  "id": "P12",
+  "area": "The group against the equilibrium",
+  "biz": "Two firms and an advertising budget",
+  "intro": "Two firms sell much the same thing and each decides whether to advertise. Advertising wins custom from the other firm, and costs money. The cells hold each firm’s profit, the row firm’s first.",
+  "prompt": "Which strategy is dominant, and where does this game settle?",
+  "key": "Advertising is dominant for both; it settles at (Advertise, Advertise), $20 each",
+  "keyWhy": "A column at a time. If the other firm advertises, advertising pays $20 against $10. If it does not, advertising pays $40 against $30. Advertising wins both columns for each firm, so both advertise and both take $20. Neither advertising would pay them $30 each — more for both — and it is not where the game goes, because from there either firm raises its own profit to $40 by advertising while the other holds off. That is the cartel problem from the oligopoly module in two by two form: what the pair would choose together is not what each of them chooses alone.",
+  "panel": {
+   "show": [
+    {
+     "title": "Profit, in millions",
+     "rows": [
+      "Advertise",
+      "Do not advertise"
+     ],
+     "cols": [
+      "Advertise",
+      "Do not advertise"
+     ],
+     "fmt": "money",
+     "minimize": false,
+     "cells": [
+      [
+       [
+        20,
+        20
+       ],
+       [
+        40,
+        10
+       ]
+      ],
+      [
+       [
+        10,
+        40
+       ],
+       [
+        30,
+        30
+       ]
+      ]
+     ],
+     "showNash": true,
+     "showDom": true,
+     "nash": [
+      [
+       0,
+       0
+      ]
+     ],
+     "domRow": 0,
+     "domCol": 0,
+     "single": false
+    }
+   ]
+  },
+  "wrong": [
+   {
+    "text": "It settles where neither advertises, $30 each, which is better for both of them",
+    "trap": "joint-best-is-nash",
+    "why": "Better for both is not the test. From that cell either firm takes $40 by advertising while the other does not, so neither can be relied on to hold off."
+   },
+   {
+    "text": "Neither firm has a dominant strategy, since holding off pays more when both hold off",
+    "trap": "one-column-only",
+    "why": "That compares across two different cells. The test holds the OTHER firm’s choice fixed and compares this firm’s two rows: $20 against $10 in one column, $40 against $30 in the other. Advertising wins both."
+   },
+   {
+    "text": "Advertising is dominant for both, but it settles where neither advertises, $30 each",
+    "trap": "joint-best-is-nash",
+    "why": "Those two halves contradict each other. If advertising is the better move whatever the other firm does — and it is — then both firms advertise, and the game settles at $20 each."
+   }
+  ]
+ }
+];
+
+const TRAPS = {
+ "cell-misread": "Read the wrong player’s payoff, or read the wrong cell",
+ "minimize-flip": "Treated a bigger number as better where the aim is to minimize",
+ "joint-best-is-nash": "Called the jointly better outcome the equilibrium",
+ "no-dominant-no-nash": "Took “no dominant strategy” to mean “no equilibrium”",
+ "one-of-two": "Stopped at one equilibrium where the game has two",
+ "merger-sum": "Added up cells, or reused the competitive answer, for a merged firm",
+ "tie-is-dominance": "Took an exact tie for strict dominance",
+ "one-column-only": "Tested one of the rival’s moves instead of every one",
+ "nash-must-exist": "Assumed every game must have an equilibrium",
+ "stale-after-change": "Did not look for a NEW dominant strategy after a payoff changed"
+};
+
+const AREAS = ["Reading a matrix", "Dominant strategies", "Finding the equilibria", "The group against the equilibrium", "When a payoff changes"];
+
+const BANDS = [
+ {
+  "min": 90,
+  "label": "Exam-ready",
+  "tone": "good",
+  "note": "You can read a cell, find a dominant strategy where there is one, and find every equilibrium a game has — including when it has two, or none."
+ },
+ {
+  "min": 75,
+  "label": "Solid",
+  "tone": "good",
+  "note": "The two tests are mostly apart. Look at the slip named below, then run the deck again at AP-style."
+ },
+ {
+  "min": 55,
+  "label": "Developing",
+  "tone": "mid",
+  "note": "Dominance and equilibrium are still running together somewhere, or the awkward cases are. The two tables below say which."
+ },
+ {
+  "min": 0,
+  "label": "Not yet",
+  "tone": "poor",
+  "note": "Go back to the two tests — better in every column, and a cell neither player would leave — and work them one cell at a time before drilling again."
+ }
+];
+
+/* ================= STATE =================
+   mode 1 = Helpful Review: the reading convention and the two tests stay on
+   screen above the deck.
+   mode 2 = AP-style: those supports come off and the wording is all you get.
+   One answer per card, scored on the first click, as in the other quiz-card
+   trainers in this series. */
+let mode = 1;
+let order = [], idx = 0, optionOrder = [], answered = false;
+let score = { correct: 0, total: 0 };
+let trapCounts = {};
+let perArea = {};
+
+const MODE_NOTE = {
+  1: 'The reading convention and the two tests stay on screen. Switching restarts the deck.',
+  2: 'The supports are off the page \u2014 they have to come from you. Switching restarts the deck.',
+};
+
+function shuffledIndices(n){
+  const a = [...Array(n).keys()];
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function currentCard(){ return CARDS[order[idx]]; }
+
+function money(v){
+  v = Number(v);
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US');
+}
+function years(v){ return Number(v) + (Math.abs(Number(v)) === 1 ? ' year' : ' years'); }
+function fmtOf(m){ return m.minimize ? years : money; }
+
+/* ================= THE MATRIX =================
+   Each game is a real table: the row player's strategies label the rows, the
+   column player's label the columns, and every cell carries BOTH payoffs, the
+   row player's in ink and the column player's in the series teal.
+
+   What the card is asking about is never marked before it is answered. The
+   equilibrium outline, the dominant-strategy shading and the "no equilibrium"
+   line are all drawn from the same `showAfter` flag the feedback is. */
+function drawMatrices(showAfter){
+  const card = currentCard();
+  const stack = document.getElementById('matrixStack');
+  stack.innerHTML = '';
+  const panels = card.panel.show.concat(showAfter ? (card.panel.after || []) : []);
+  panels.forEach(m => stack.appendChild(matrixBlock(m, showAfter)));
+
+  const conv = document.getElementById('conventionStrip');
+  /* the card that shows one player's payoffs has one number per cell, so the
+     two-payoff convention would be describing a table that is not there */
+  const oneSided = card.panel.show.every(m => m.single);
+  conv.innerHTML = oneSided
+    ? 'Each cell here holds <span class="pay1">one number</span>: what the row player earns. '
+      + 'The rival\u2019s choice picks the column.'
+    : 'Each cell reads <span class="pay1">row player</span>, '
+      + '<span class="pay2">column player</span>. The row player picks a row; the column '
+      + 'player picks a column.';
+  document.getElementById('panelTitle').textContent = card.biz;
+}
+
+function matrixBlock(m, showAfter){
+  const wrap = document.createElement('div');
+  wrap.className = 'matrix-block';
+  const title = document.createElement('div');
+  title.className = 'matrix-title';
+  title.textContent = m.title;
+  wrap.appendChild(title);
+
+  const scroll = document.createElement('div');
+  scroll.className = 'matrix-scroll';
+  const tbl = document.createElement('table');
+  tbl.className = 'payoff';
+  const head = document.createElement('thead');
+  const body = document.createElement('tbody');
+  tbl.appendChild(head); tbl.appendChild(body);
+  const fmt = fmtOf(m);
+  const nash = showAfter && m.showNash ? (m.nash || []) : [];
+  const domRow = showAfter && m.showDom ? m.domRow : null;
+  const domCol = showAfter && m.showDom ? m.domCol : null;
+
+  const corner = n => { const th = document.createElement('th'); th.className = 'corner';
+                        th.colSpan = n; th.textContent = ''; return th; };
+  const r0 = document.createElement('tr');
+  r0.appendChild(corner(2));
+  const cg = document.createElement('th');
+  cg.className = 'colgroup'; cg.colSpan = m.cols.length;
+  cg.textContent = m.single ? 'The rival chooses' : 'Column player chooses';
+  r0.appendChild(cg);
+  head.appendChild(r0);
+
+  const r1 = document.createElement('tr');
+  r1.appendChild(corner(2));
+  m.cols.forEach((c, j) => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = c;
+    if(domCol === j) th.classList.add('domhead');
+    r1.appendChild(th);
+  });
+  head.appendChild(r1);
+
+  m.cells.forEach((cells, i) => {
+    const tr = document.createElement('tr');
+    if(i === 0){
+      const rg = document.createElement('th');
+      rg.className = 'rowgroup'; rg.rowSpan = m.cells.length;
+      rg.textContent = m.single ? 'It chooses' : 'Row player chooses';
+      tr.appendChild(rg);
+    }
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = m.rows[i];
+    if(domRow === i) th.classList.add('domhead');
+    tr.appendChild(th);
+    cells.forEach((pairVals, j) => {
+      const td = document.createElement('td');
+      td.className = 'cell';
+      if(m.single) td.classList.add('single');
+      if(domRow === i) td.classList.add('domrow');
+      const isNash = nash.some(n => n[0] === i && n[1] === j);
+      if(isNash) td.classList.add('nash');
+      const box = document.createElement('div');
+      box.className = 'pair';
+      const a = document.createElement('span');
+      a.className = 'pay1';
+      a.textContent = fmt(pairVals[0]);
+      box.appendChild(a);
+      if(pairVals[1] !== null && pairVals[1] !== undefined){
+        const comma = document.createElement('span');
+        comma.className = 'paycomma'; comma.textContent = ',';
+        const b = document.createElement('span');
+        b.className = 'pay2'; b.textContent = fmt(pairVals[1]);
+        box.appendChild(comma); box.appendChild(b);
+      }
+      td.appendChild(box);
+      if(isNash){
+        const tag = document.createElement('span');
+        tag.className = 'cell-tag';
+        tag.textContent = 'equilibrium';
+        td.appendChild(tag);
+      }
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  scroll.appendChild(tbl);
+  wrap.appendChild(scroll);
+
+  /* a game with no equilibrium says so once the card is answered, rather than
+     leaving a student to wonder whether the panel simply failed to mark one */
+  if(showAfter && m.showNash && !m.single && (m.nash || []).length === 0){
+    const none = document.createElement('div');
+    none.className = 'no-nash';
+    none.textContent = 'No cell here is one both players would stay in.';
+    wrap.appendChild(none);
+  }
+  if(m.note){
+    const note = document.createElement('div');
+    note.className = 'matrix-note';
+    note.textContent = m.note;
+    wrap.appendChild(note);
+  }
+  return wrap;
+}
+
+/* ================= THE CAPTION =================
+   What the panel is showing, in words. Before the answer it says what is on
+   screen; after it, it reports only what has actually been marked. */
+function panelNote(showAfter){
+  const card = currentCard();
+  const note = document.getElementById('graphNote');
+  if(!showAfter){
+    note.textContent = card.panel.show.length > 1
+      ? 'Both tables are given. Nothing is marked until you have answered.'
+      : 'The game is given. Nothing is marked until you have answered.';
+    note.classList.add('waiting');
+    return;
+  }
+  const bits = [];
+  const panels = card.panel.show.concat(card.panel.after || []);
+  panels.forEach(m => {
+    if(m.single){
+      if(m.showDom && m.domRow !== null && m.domRow !== undefined)
+        bits.push(m.rows[m.domRow] + ' now wins both columns');
+      return;
+    }
+    const fmt = fmtOf(m);
+    const lead = panels.length > 1 ? m.title.replace(/:.*$/, '') + ': ' : '';
+    if(m.showDom && m.domRow !== null && m.domRow !== undefined)
+      bits.push(lead + m.rows[m.domRow] + ' is dominant for the row player');
+    if(m.showDom && m.domCol !== null && m.domCol !== undefined)
+      bits.push(lead + m.cols[m.domCol] + ' is dominant for the column player');
+    if(!m.showNash) return;
+    if((m.nash || []).length)
+      bits.push(lead + (m.nash.length > 1 ? 'two cells outlined, ' : 'one cell outlined, ')
+        + m.nash.map(n => fmt(m.cells[n[0]][n[1]][0]) + ' and '
+                        + fmt(m.cells[n[0]][n[1]][1])).join('; '));
+    else
+      bits.push(lead + 'no cell outlined, because none is an equilibrium');
+  });
+  note.textContent = bits.join(' \u00b7 ') + '.';
+  note.classList.remove('waiting');
+}
+
+/* ================= THE RUN ================= */
+function init(){
+  order = shuffledIndices(CARDS.length);
+  idx = 0;
+  score = { correct: 0, total: 0 };
+  trapCounts = {};
+  perArea = {};
+  AREAS.forEach(a => perArea[a] = { correct: 0, total: 0 });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('mainArea').style.display = '';
+  document.getElementById('metaRow').style.display = '';
+  document.getElementById('resetRow').style.display = '';
+  loadCard();
+}
+
+function loadCard(){
+  answered = false;
+  const card = currentCard();
+  document.getElementById('areaTag').textContent = card.area;
+  document.getElementById('bizName').textContent = card.biz;
+  document.getElementById('scenarioText').textContent = card.intro;
+  document.getElementById('promptText').textContent = card.prompt;
+  document.getElementById('cardCount').textContent = `Card ${idx + 1} of ${CARDS.length}`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedbackVerdict').textContent = '';
+  document.getElementById('feedbackExplain').textContent = '';
+  document.getElementById('trapTag').textContent = '';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = idx === CARDS.length - 1 ? 'See your results' : 'Next card';
+  document.getElementById('reshuffleBtn').disabled = false;
+
+  /* the key is written first in the source, so the options MUST be shuffled */
+  optionOrder = shuffledIndices(4);
+  renderOptions();
+  drawMatrices(false);
+  panelNote(false);
+}
+
+function renderOptions(){
+  const card = currentCard();
+  const all = [card.key, ...card.wrong.map(w => w.text)];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  optionOrder.forEach(i => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.textContent = all[i];
+    btn.addEventListener('click', () => handleAnswer(i, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+/* Reshuffle reorders the option TEXT and nothing else: the key keeps index 0
+   in the data, so a reorder can never change which answer is right. */
+function reshuffle(){
+  if(answered) return;
+  const was = optionOrder.join();
+  let guard = 0;
+  do { optionOrder = shuffledIndices(4); } while(optionOrder.join() === was && ++guard < 20);
+  renderOptions();
+}
+
+function handleAnswer(i, btn){
+  if(answered) return;
+  answered = true;
+  const card = currentCard();
+  const right = i === 0;
+
+  score.total++;
+  perArea[card.area].total++;
+  if(right){ score.correct++; perArea[card.area].correct++; }
+  else {
+    const w = card.wrong[i - 1];
+    trapCounts[w.trap] = (trapCounts[w.trap] || 0) + 1;
+  }
+  document.getElementById('scoreBadge').textContent = `Score: ${score.correct} / ${score.total}`;
+
+  [...document.getElementById('optionsWrap').children].forEach((b, pos) => {
+    b.disabled = true;
+    if(optionOrder[pos] === 0) b.classList.add('correct');
+    else if(b === btn) b.classList.add('incorrect');
+  });
+  document.getElementById('reshuffleBtn').disabled = true;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  const v = document.getElementById('feedbackVerdict');
+  const tag = document.getElementById('trapTag');
+  if(right){
+    v.textContent = 'Correct.';
+    v.className = 'feedback-verdict correct';
+    tag.textContent = '';
+    document.getElementById('feedbackExplain').textContent = card.keyWhy;
+  } else {
+    const w = card.wrong[i - 1];
+    v.textContent = `Not quite — the answer is "${card.key}."`;
+    v.className = 'feedback-verdict incorrect';
+    tag.textContent = TRAPS[w.trap];
+    document.getElementById('feedbackExplain').textContent = w.why;
+  }
+
+  /* the marking waits for the answer, so the panel never answers its own card */
+  drawMatrices(true);
+  panelNote(true);
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(idx < CARDS.length - 1){ idx++; loadCard(); }
+  else showResults();
+});
+document.getElementById('reshuffleBtn').addEventListener('click', reshuffle);
+
+/* ================= RESULTS ================= */
+function showResults(){
+  document.getElementById('mainArea').style.display = 'none';
+  document.getElementById('metaRow').style.display = 'none';
+  document.getElementById('resetRow').style.display = 'none';
+
+  const pct = score.total ? Math.round(score.correct / score.total * 100) : 0;
+  const band = BANDS.find(b => pct >= b.min) || BANDS[BANDS.length - 1];
+  const bandEl = document.getElementById('resultsBand');
+  bandEl.textContent = band.label;
+  bandEl.className = 'results-band ' + band.tone;
+  document.getElementById('resultsScore').textContent =
+    `${score.correct} / ${score.total}  ·  ${pct}%`;
+  document.getElementById('resultsNote').textContent = band.note;
+
+  const entries = Object.entries(trapCounts).sort((a, b) => b[1] - a[1]);
+  const slip = document.getElementById('slipLine');
+  slip.innerHTML = entries.length
+    ? `Most common slip: <span>${TRAPS[entries[0][0]]}</span> — ${entries[0][1]} time`
+      + (entries[0][1] === 1 ? '.' : 's.')
+    : 'No wrong answers at all — there is no slip to name.';
+
+  const tb = document.getElementById('trapBody');
+  tb.innerHTML = '';
+  if(!entries.length){
+    tb.innerHTML = '<tr><td class="topic-cell">Nothing to report</td><td class="topic-score full">0</td></tr>';
+  } else {
+    entries.forEach(([k, n]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="topic-cell">${TRAPS[k]}</td><td class="topic-score low">${n}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  const ab = document.getElementById('areaBody');
+  ab.innerHTML = '';
+  AREAS.forEach(a => {
+    const t = perArea[a];
+    const cls = !t.total ? '' : (t.correct === t.total ? 'full' : (t.correct * 2 < t.total ? 'low' : ''));
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="topic-cell">${a}</td>`
+                 + `<td class="topic-score ${cls}">${t.correct} / ${t.total}</td>`;
+    ab.appendChild(tr);
+  });
+
+  document.getElementById('resultsPanel').classList.add('show');
+  if(typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+}
+
+/* ================= DIFFICULTY ================= */
+function applyMode(){
+  document.getElementById('identities').style.display = mode === 1 ? '' : 'none';
+  document.getElementById('difficultyNote').textContent = MODE_NOTE[mode];
+  [1, 2].forEach(n =>
+    document.getElementById('lvl' + n + 'Btn').classList.toggle('active', mode === n));
+}
+[1, 2].forEach(n => document.getElementById('lvl' + n + 'Btn').addEventListener('click', () => {
+  if(n === mode) return;
+  mode = n;
+  applyMode();
+  init();                /* a mode change restarts the deck, as the note says */
+}));
+document.getElementById('againBtn').addEventListener('click', init);
+document.getElementById('resetBtn').addEventListener('click', init);
+
+applyMode();
+init();
+</script>
+</body>
+</html>

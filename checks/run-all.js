@@ -25,6 +25,7 @@ const steps = [
     ['module    price discrimination', 'modules/check-pd.js', here],
     ['module    monopolistic competition', 'modules/check-mc.js', here],
     ['module    oligopoly and collusion', 'modules/check-olig.js', here],
+    ['module    payoff matrices', 'modules/check-pay.js', here],
   ]),
 ];
 
