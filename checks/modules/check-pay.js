@@ -295,7 +295,8 @@ function solve(m) {
   }
 
   /* ----------------------------------------------------------------- 10 */
-  sect(10, 'the dilemma opens the deck, the rest is shuffled, and the key moves slot');
+  sect(10, 'the reading card then the dilemma open the deck, the rest shuffles, '
+         + 'and the key moves slot');
   {
     const slots = await page.evaluate(() => {
       const counts = [0, 0, 0, 0];
@@ -307,21 +308,28 @@ function solve(m) {
     const decks = await page.evaluate(() => {
       const seen = [];
       for (let i = 0; i < 40; i++) { init(); seen.push(order.map(j => CARDS[j].id)); }
-      return { seen, first: FIRST };
+      return { seen, pinned: PINNED };
     });
     const runs = decks.seen;
+    const pinned = decks.pinned;
     if (new Set(runs.map(r => r.join())).size < 2)
       fail('the deck came out in the same order every time');
-    /* one card is pinned to the front; every other card has to move around */
-    const opens = new Set(runs.map(r => r[0]));
-    if (opens.size !== 1 || !opens.has(decks.first))
-      fail(`the deck opened with ${[...opens].join('/')}, not always ${decks.first}`);
-    const stuck = runs[0].slice(1).filter((id, k) => runs.every(r => r[k + 1] === id));
+    /* the opening cards are pinned IN ORDER; every card after them must move */
+    pinned.forEach((id, k) => {
+      const atK = new Set(runs.map(r => r[k]));
+      if (atK.size !== 1 || !atK.has(id))
+        fail(`card ${k + 1} was ${[...atK].join('/')}, not always ${id}`);
+    });
+    const tail = runs.map(r => r.slice(pinned.length));
+    const stuck = tail[0].filter((id, k) => tail.every(r => r[k] === id));
     if (stuck.length) fail(`${stuck.join(', ')} never moved across 40 deals`);
-    const everyCardDealt = runs.every(r => new Set(r).size === r.length);
-    if (!everyCardDealt) fail('a deal repeated or dropped a card');
-    okIfClean(`the key landed ${slots.join('/')} across the four slots; ${decks.first} opened `
-            + `all 40 deals and the other ${runs[0].length - 1} moved`);
+    if (new Set(tail.map(r => r.join())).size < 2)
+      fail('everything after the pinned cards came out in one fixed order');
+    if (!runs.every(r => new Set(r).size === r.length))
+      fail('a deal repeated or dropped a card');
+    if (!runs.every(r => r.length === 12)) fail('a deal was not 12 cards long');
+    okIfClean(`the key landed ${slots.join('/')} across the four slots; ${pinned.join(' then ')} `
+            + `opened all 40 deals and the other ${tail[0].length} moved`);
   }
 
   /* ----------------------------------------------------------------- 11 */

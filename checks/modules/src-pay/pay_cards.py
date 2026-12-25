@@ -530,10 +530,12 @@ OFF_COURSE = ['mixed strateg', 'mixed-strateg', 'randomi', 'randomly', 'probabil
               'coin flip', 'coin-flip', 'at random']
 AREAS = ['Reading a matrix', 'Dominant strategies', 'Finding the equilibria',
          'The group against the equilibrium', 'When a payoff changes']
-# The deck is shuffled, except that one card always opens it: the classic
-# dilemma is the example everything else in the module is set against, so it
-# should not be able to turn up tenth.
-FIRST = 'P2'
+# The deck is shuffled, except for the two cards that open it, in this order:
+# the reading card first, so nobody is asked anything strategic before they
+# have parsed a cell, and then the classic dilemma, which is the example every
+# other card in the module is set against. Neither should be able to turn up
+# tenth. Everything after them varies.
+PINNED = ['P1', 'P2']
 
 
 def solve_panel(m):
@@ -676,24 +678,49 @@ for cd in CARDS:
             '%s: only the jail card is a game of minimizing' % cd['id'])
 
 assert len(CARDS) == 12, '%d cards' % len(CARDS)
-# the pinned card has to be a real card, and it has to be the one it claims:
-# the only game in the deck where a smaller number is the better outcome
-first = [c for c in CARDS if c['id'] == FIRST]
-assert len(first) == 1, 'the deck opens with %s, which is not a card here' % FIRST
-assert first[0]['panel']['show'][0]['minimize'], (
-    '%s is pinned first as the classic dilemma but is not the minimizing game' % FIRST)
-_m = first[0]['panel']['show'][0]
+# Both pinned cards have to be real, distinct, and the cards they claim to be,
+# so that renaming or reordering cannot quietly pin the wrong one.
+assert len(set(PINNED)) == len(PINNED), 'a card is pinned twice: %s' % PINNED
+_by = {c['id']: c for c in CARDS}
+for _pid in PINNED:
+    assert _pid in _by, 'the deck opens with %s, which is not a card here' % _pid
+
+# first: the reading card. It is the one whose panel marks NOTHING even after
+# the answer, because the card is about parsing a cell rather than solving it.
+_read = _by[PINNED[0]]
+_rm = _read['panel']['show'][0]
+assert not _rm['showDom'] and not _rm['showNash'], (
+    '%s opens the deck as the reading card, but its panel marks a dominant strategy or an '
+    'equilibrium, so it is asking something strategic' % PINNED[0])
+assert _read['area'] == 'Reading a matrix', (
+    '%s opens the deck as the reading card but is filed under %s' % (PINNED[0], _read['area']))
+assert len({v for row in _rm['cells'] for c in row for v in c}) == 8, (
+    '%s opens the deck as the reading card, so each of its eight payoffs has to be different '
+    '\u2014 otherwise a number could have come from more than one place' % PINNED[0])
+assert sum(1 for c in CARDS
+           if not c['panel']['show'][0].get('single')
+           and not c['panel']['show'][0]['showDom']
+           and not c['panel']['show'][0]['showNash']) == 1, (
+    'more than one card marks nothing, so the reading card is no longer identifiable')
+
+# second: the classic dilemma. The only game here where a smaller number is
+# better, both sides hold a dominant strategy, and some cell beats the one the
+# game settles on for BOTH players.
+_dil = _by[PINNED[1]]
+_m = _dil['panel']['show'][0]
+assert _m['minimize'], (
+    '%s is pinned as the classic dilemma but is not the minimizing game' % PINNED[1])
 _dr, _dc, _ns = solve_panel(_m)
 assert _dr is not None and _dc is not None, (
-    '%s is pinned first as the classic dilemma but one side has no dominant strategy' % FIRST)
-assert len(_ns) == 1, '%s should settle on exactly one cell' % FIRST
+    '%s is pinned as the classic dilemma but one side has no dominant strategy' % PINNED[1])
+assert len(_ns) == 1, '%s should settle on exactly one cell' % PINNED[1]
 _i, _j = _ns[0]
 _better = [(a, b) for a in range(2) for b in range(2)
            if _m['cells'][a][b][0] < _m['cells'][_i][_j][0]
            and _m['cells'][a][b][1] < _m['cells'][_i][_j][1]]
 assert _better, (
-    '%s is pinned first as the classic dilemma, but no cell is better for BOTH players '
-    'than the one the game settles on' % FIRST)
+    '%s is pinned as the classic dilemma, but no cell is better for BOTH players '
+    'than the one the game settles on' % PINNED[1])
 missing = set(TRAPS) - seen_traps
 assert not missing, 'traps never used: %s' % sorted(missing)
 used_areas = set(c['area'] for c in CARDS)
@@ -720,7 +747,7 @@ assert abs(mean - 2.5) <= 0.45, 'the key length is a tell: mean midrank %.2f' % 
 
 if __name__ == '__main__':
     json.dump(dict(traps=TRAPS, cards=CARDS, areas=AREAS, convention=CONVENTION,
-                   first=FIRST),
+                   pinned=PINNED),
               io.open('pay_bank.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print('%d cards, %d options' % (len(CARDS), len(CARDS) * 4))
     print('%d traps, all reachable; %d dollar figures traced to the card\u2019s own table'

@@ -1524,7 +1524,7 @@ const TRAPS = {
 
 const AREAS = ["Reading a matrix", "Dominant strategies", "Finding the equilibria", "The group against the equilibrium", "When a payoff changes"];
 
-const FIRST = "P2";
+const PINNED = ["P1", "P2"];
 
 const BANDS = [
  {
@@ -1759,13 +1759,13 @@ function panelNote(showAfter){
 
 /* ================= THE RUN ================= */
 function init(){
-  /* The deck is shuffled, with one exception: the classic dilemma always
-     opens it. Every other card in the module is set against that example --
-     the cell both players would prefer is the one neither will stay in --
-     so meeting it tenth is meeting it too late. Everything after it varies. */
-  const pinned = CARDS.findIndex(c => c.id === FIRST);
-  const rest = shuffledIndices(CARDS.length).filter(i => i !== pinned);
-  order = pinned < 0 ? shuffledIndices(CARDS.length) : [pinned, ...rest];
+  /* The deck is shuffled, except for the two cards that open it, in order:
+     the reading card, so nobody is asked anything strategic before they have
+     parsed a cell, and then the classic dilemma, the example every other card
+     in the module is set against. Everything after those two varies. */
+  const head = PINNED.map(id => CARDS.findIndex(c => c.id === id)).filter(i => i >= 0);
+  const rest = shuffledIndices(CARDS.length).filter(i => !head.includes(i));
+  order = [...head, ...rest];
   idx = 0;
   score = { correct: 0, total: 0 };
   trapCounts = {};
