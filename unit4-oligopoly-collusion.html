@@ -567,6 +567,7 @@ const PROBLEMS = [
     "key": "85",
     "keyWhy": "30 + 20 + 20 + 15 = 85. CR4 is nothing more than that sum: it asks what share of the market the four biggest firms hold between them, and stops there. The remaining 15% is spread across the two smallest firms, which CR4 never looks at.",
     "reveal": "cr4",
+    "before": [],
     "wrong": [
      {
       "text": "100",
@@ -592,6 +593,7 @@ const PROBLEMS = [
     "key": "2,050",
     "keyWhy": "900 + 400 + 400 + 225 + 100 + 25 = 2,050. Every one of the six firms is in that sum, including the 5% firm that contributes only 25. Squaring is what makes the index sensitive to a large firm: the 30% firm alone supplies 900 of the total, more than the bottom three together.",
     "reveal": "hhi",
+    "before": [],
     "wrong": [
      {
       "text": "100",
@@ -617,6 +619,7 @@ const PROBLEMS = [
     "key": "It weighs a large firm far more heavily than a small one",
     "keyWhy": "A 30% firm contributes 900 to the index; a 5% firm contributes 25. One is thirty-six times the other, though the shares differ only sixfold. That is exactly the asymmetry CR4 cannot see, because adding treats a point of share the same wherever it sits. The squares are why HHI notices a dominant firm and CR4 does not.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "Nothing beyond convenience — the two measures rank markets the same way",
@@ -652,6 +655,7 @@ const PROBLEMS = [
     "key": "Market A is 100 and Market B is 100",
     "keyWhy": "In each market the four firms hold everything, so CR4 adds to 100% both times: 25 + 25 + 25 + 25 and 70 + 10 + 10 + 10. By this measure the two markets are indistinguishable, which is the trap the rest of this problem springs.",
     "reveal": "cr4both",
+    "before": [],
     "wrong": [
      {
       "text": "Market A is 100 and Market B is 70",
@@ -677,6 +681,7 @@ const PROBLEMS = [
     "key": "2,500",
     "keyWhy": "25² four times over: 625 + 625 + 625 + 625 = 2,500. An evenly split market is the least concentrated arrangement four firms can produce, and 2,500 is as low as a four-firm HHI goes.",
     "reveal": "hhiA",
+    "before": [],
     "wrong": [
      {
       "text": "100",
@@ -702,6 +707,7 @@ const PROBLEMS = [
     "key": "5,200",
     "keyWhy": "4,900 + 100 + 100 + 100 = 5,200. The dominant firm alone contributes 4,900 of that, and the three small firms together add only 300. Squaring has turned a difference in structure into a difference of 2,700 index points.",
     "reveal": "hhiB",
+    "before": [],
     "wrong": [
      {
       "text": "4,900",
@@ -727,6 +733,7 @@ const PROBLEMS = [
     "key": "CR4 cannot see a dominant firm; HHI can",
     "keyWhy": "Identical on one measure and more than twice apart on the other. CR4 asks how much the top four hold and gets the same answer both times. HHI asks how that share is distributed among them, and a single firm at 70% is a different market from four at 25% however the totals come out. This is why antitrust authorities work in HHI.",
     "reveal": "contrast",
+    "before": [],
     "wrong": [
      {
       "text": "The two markets are equally concentrated, since CR4 is the standard measure",
@@ -762,6 +769,7 @@ const PROBLEMS = [
     "key": "600",
     "keyWhy": "2 × 20 × 15 = 600. The formula is not arbitrary: before the merger the two firms contribute a² + b² to the index, and afterwards the single firm contributes (a + b)². The change is the difference between those two: 1,225 − 625 = 600, which is 2ab.",
     "reveal": "delta",
+    "before": [],
     "wrong": [
      {
       "text": "625",
@@ -787,6 +795,7 @@ const PROBLEMS = [
     "key": "2,650",
     "keyWhy": "2,050 + 600 = 2,650. Check it the long way if you like: the shares are now 35%, 30%, 20%, 10%, 5%, and squaring and adding those gives the same 2,650. The market has one fewer firm and a new second place at 35%.",
     "reveal": "newhhi",
+    "before": [],
     "wrong": [
      {
       "text": "2,675",
@@ -812,6 +821,7 @@ const PROBLEMS = [
     "key": "Expanding (a + b)² produces a² + 2ab + b², and the a² + b² was already there",
     "keyWhy": "Before the merger the index carries a² and b² separately. Afterwards it carries (a + b)², which is a² + 2ab + b². Subtract what was already there and the cross term 2ab is exactly what remains. It appears twice because multiplying out (a + b)(a + b) produces ab from two different pairings.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "Because two firms merged, so whatever changes is doubled",
@@ -847,6 +857,7 @@ const PROBLEMS = [
     "key": "Q = 6 at P = $12",
     "keyWhy": "24 − 4Q = 0 gives Q = 6, and demand puts the price at 24 − 2(6) = $12. This is the smallest output of the three arrangements in this module and the highest price: a cartel that holds together behaves exactly as one monopolist would.",
     "reveal": "collude",
+    "before": [],
     "wrong": [
      {
       "text": "Q = 12 at P = $0",
@@ -872,6 +883,7 @@ const PROBLEMS = [
     "key": "$72 between them, $36 each",
     "keyWhy": "With marginal cost at $0 every dollar of revenue is profit: $12 × 6 = $72, split evenly into $36 apiece. No arrangement in this module earns the pair more than $72, which is what makes the agreement worth having — and, as the later problems show, worth breaking.",
     "reveal": "colludeProfit",
+    "before": [],
     "wrong": [
      {
       "text": "$144",
@@ -892,11 +904,12 @@ const PROBLEMS = [
    },
    {
     "id": "4.3",
-    "review": "Set this against the other two arrangements this module covers. Where does the collusive outcome sit?",
-    "ap": "State where the collusive outcome sits among the three.",
-    "key": "Smallest output and highest price of the three",
-    "keyWhy": "Three arrangements, three total outputs: 6 when they collude, 8 when each chooses for itself, 12 when price is competed down to marginal cost. The prices run the other way, $12 then $8 then $0. Restricting output is the whole mechanism by which a cartel raises the price, and it is why collusion is the least competitive of the three.",
+    "review": "Two other things these firms could do instead: fight a price war, undercutting each other until price has fallen to marginal cost, or make no agreement at all and each pick its own output. Set the agreement against those two. Where does it sit?",
+    "ap": "State where the collusive outcome sits against a price war and against each firm picking its own output.",
+    "key": "The smallest output and the highest price of the three",
+    "keyWhy": "An agreement makes the two firms behave as one, and a single seller holds output back in order to lift the price. That is what the 6 units and the $12 are: the smallest total and the highest price available to this pair. Two firms picking separately would put more on the market than that, and undercutting each other on price would put more still, so the prices run the other way round. Restricting output is the whole mechanism by which a cartel raises the price, and it is why collusion is the least competitive of the three.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "The largest output, since two firms together produce more than one would",
@@ -904,14 +917,14 @@ const PROBLEMS = [
       "why": "They do not behave as two firms here — the point of the agreement is to behave as one. Two firms competing would produce more, not less."
      },
      {
-      "text": "Between the other two outcomes",
+      "text": "Between a price war and each firm picking its own output",
       "trap": "which-outcome",
-      "why": "That describes the outcome when each firm chooses for itself, at 8 units. Collusion sits at the restrictive end, 6."
+      "why": "That describes the outcome when each firm picks for itself, which lands between the other two. Collusion sits at the restrictive end, the smallest output of the three."
      },
      {
-      "text": "The same as the outcome when each firm chooses for itself",
+      "text": "The same as each firm picking its own output, since both avoid a price war",
       "trap": "which-outcome",
-      "why": "Those differ: 6 units at $12 under the agreement, 8 at $8 without it. The gap between them is what each firm is tempted by."
+      "why": "Avoiding a price war is all they have in common. An agreement holds the total down further than two firms picking separately ever would, which is the gap each of them is later tempted by."
      }
     ]
    }
@@ -932,6 +945,7 @@ const PROBLEMS = [
     "key": "Q = 12 at P = $0",
     "keyWhy": "24 − 2Q = $0 gives Q = 12. Whenever price sits above marginal cost either firm can take the whole market by shaving a penny off, so the only place the undercutting stops is at cost itself. This is the most competitive of the three outcomes, and the largest output.",
     "reveal": "war",
+    "before": [],
     "wrong": [
      {
       "text": "Q = 6 at P = $12",
@@ -957,6 +971,7 @@ const PROBLEMS = [
     "key": "$0",
     "keyWhy": "Price has been driven to marginal cost, so there is no margin left on any unit: $0. They sell twice what they would have sold under the agreement and earn nothing for it. That is the outcome each firm is trying to avoid, and the reason an agreement is tempting in the first place.",
     "reveal": "warProfit",
+    "before": [],
     "wrong": [
      {
       "text": "$288",
@@ -992,6 +1007,7 @@ const PROBLEMS = [
     "key": "Q = 8 at P = $8",
     "keyWhy": "4 + 4 = 8, and demand puts the price at 24 − 2(8) = $8. This sits between the two extremes: more than the 6 they would agree to, less than the 12 a price war would force. Nobody planned it — it is simply where two self-interested choices land.",
     "reveal": "nash",
+    "before": [],
     "wrong": [
      {
       "text": "Q = 6 at P = $12",
@@ -1017,6 +1033,7 @@ const PROBLEMS = [
     "key": "$32",
     "keyWhy": "$8 × 4 = $32 each, $64 between them. Compare that with the $36 each they would have had by agreeing: both firms are worse off than under the cartel, and neither can fix it alone. That is the whole difficulty this module is about.",
     "reveal": "nashProfit",
+    "before": [],
     "wrong": [
      {
       "text": "$64",
@@ -1037,11 +1054,14 @@ const PROBLEMS = [
    },
    {
     "id": "6.3",
-    "review": "The matrix now on the panel shows both firms’ profits in every cell, Harrow’s first and Kelso’s second. The cell where Harrow makes 3 and Kelso makes 4 reads “30, 40”. What does that mean?",
+    "review": "The matrix is now on the panel. It gives both firms’ profits in every cell, Harrow’s first and Kelso’s second. The cell where Harrow makes 3 and Kelso makes 4 reads “30, 40”. What does that mean?",
     "ap": "State what that cell of the matrix reports.",
     "key": "Harrow earns $30 and Kelso earns $40",
     "keyWhy": "Each cell is one pair of choices and the two profits that follow from it. Here the combined output is 3 + 4 = 7, so the price is $10, and each firm earns that price on its own units: $10 × 3 = $30 for Harrow and $10 × 4 = $40 for Kelso. The order never changes — row player first, column player second.",
-    "reveal": "matrix",
+    "reveal": null,
+    "before": [
+     "matrix"
+    ],
     "wrong": [
      {
       "text": "Both firms earn somewhere between $30 and $40",
@@ -1067,6 +1087,7 @@ const PROBLEMS = [
     "key": "Both produce 4: neither gains by dropping to 3 alone",
     "keyWhy": "Test it by deviation, one firm at a time. If Kelso stays at 4, Harrow earns $32 by staying at 4 and $30 by dropping to 3 — so it stays. The same holds for Kelso, since the two are identical. No other cell survives that test: from (3, 3) either firm gains by moving to 4, taking $40 instead of $36.",
     "reveal": "nashCell",
+    "before": [],
     "wrong": [
      {
       "text": "Both produce 3, because $36 each is the best the pair can do",
@@ -1089,14 +1110,15 @@ const PROBLEMS = [
     "id": "6.5",
     "review": "Both firms earn $36 at (3, 3) and only $32 at (4, 4). Why does the worse cell turn out to be the equilibrium?",
     "ap": "Explain why the more profitable cell is not the equilibrium.",
-    "key": "Either firm can leave (3, 3) alone and take $40",
+    "key": "Either firm would improve its outcome by changing to produce 4",
     "keyWhy": "Because the test is individual, not collective. At (3, 3) a firm that moves to 4 while the other holds at 3 earns $40 rather than $36 — a gain of $4. Both firms see it, both take it, and the pair ends at (4, 4) with $32 each instead of $36. Producing 4 is in fact better for each firm WHATEVER the other does, which is what makes the outcome so hard to escape.",
     "reveal": "deviate",
+    "before": [],
     "wrong": [
      {
-      "text": "It is the equilibrium — $36 beats $32, so both firms will stay there",
+      "text": "It is NOT the equilibrium — $36 beats $32, so both firms will stay there",
       "trap": "profitable-means-stable",
-      "why": "Paying more does not make a cell stable. Neither firm can hold the other to 3, and each gains $4 by moving, so (3, 3) comes apart the moment either one acts."
+      "why": "Paying more does not make a cell stable, and (4, 4) is the equilibrium however little it pays. Neither firm can hold the other to 3, and each gains $4 by moving to 4, so (3, 3) comes apart the moment either one acts."
      },
      {
       "text": "Because an agreement to produce 3 each would be illegal",
@@ -1127,6 +1149,7 @@ const PROBLEMS = [
     "key": "2 each, 6 in total, at $12",
     "keyWhy": "The group’s problem is the same one a single monopolist faces, so the answer is the same total: MR = 24 − 4Q against MC = $0 gives Q = 6, and the price is $12. Split three ways that is 2 apiece. How many firms share the cartel does not change what the cartel as a whole should produce.",
     "reveal": "cartel3",
+    "before": [],
     "wrong": [
      {
       "text": "3 each, 9 in total, at $6",
@@ -1152,6 +1175,7 @@ const PROBLEMS = [
     "key": "$24",
     "keyWhy": "$12 × 2 = $24 each. The group still takes $72 between them — the same total the two firms earned — but it is now divided three ways rather than two, so each member takes $24 where a duopolist took $36.",
     "reveal": "cartel3Profit",
+    "before": [],
     "wrong": [
      {
       "text": "$72",
@@ -1177,6 +1201,7 @@ const PROBLEMS = [
     "key": "The cartel is solving the monopolist’s problem, which has one answer",
     "keyWhy": "A cartel picks the total that maximizes the GROUP’s profit, and that calculation uses only demand and marginal cost: MR = MC gives Q = 6 whether one firm, two or ten are standing behind it. The membership decides how the $72 is sliced, not how big it is. What more members do change is the temptation to cheat, since each slice is thinner.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "A coincidence of these particular numbers",
@@ -1212,6 +1237,7 @@ const PROBLEMS = [
     "key": "Q = 7 at P = $10",
     "keyWhy": "3 + 2 + 2 = 7, and demand puts the price at 24 − 2(7) = $10. One extra unit on the market has cost every firm $2 a unit, which is why cheating hurts the others: the price is common to all of them.",
     "reveal": "cheat",
+    "before": [],
     "wrong": [
      {
       "text": "Q = 6 at P = $12",
@@ -1237,6 +1263,7 @@ const PROBLEMS = [
     "key": "$30, against the $24 it would have had",
     "keyWhy": "$10 × 3 = $30. Keeping to the agreement would have earned it $24, so breaking it is worth $6. The extra unit does drag the price down, but only by $2 — and that fall is borne by all three firms while the extra unit is sold by one. That asymmetry is the entire reason cartels come apart.",
     "reveal": "cheatProfit",
+    "before": [],
     "wrong": [
      {
       "text": "$24, the same as before",
@@ -1262,6 +1289,7 @@ const PROBLEMS = [
     "key": "$20 each, $4 less than before",
     "keyWhy": "$10 × 2 = $20. They did nothing differently and are $4 worse off, because the price they sell at is the price the market sets and somebody else put an extra unit on it. The group as a whole now takes $70 rather than $72: cheating shrinks the pie as well as reslicing it.",
     "reveal": "cheatOthers",
+    "before": [],
     "wrong": [
      {
       "text": "$24 each, unchanged",
@@ -1287,6 +1315,7 @@ const PROBLEMS = [
     "key": "No — good for the group and unstable for each member",
     "keyWhy": "Those are separate questions, and the numbers answer them differently. The group does best at $72 between them. But each member does best by cheating while the others hold: $30 against $24. Every member faces that arithmetic, so every member has a reason to break it, and a cartel nobody has a reason to keep is not stable however profitable it would be if kept.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "Yes — every member earns more than a price war would leave them",
@@ -1322,6 +1351,7 @@ const PROBLEMS = [
     "key": "$180",
     "keyWhy": "$36 × 5 = $180. This is the best the pair can do together over the five rounds, and in a single round it is not available to them — the matrix sends them to $32 each instead. What repetition adds is the possibility of sustaining it, because a firm that cheats now can be answered in every round that follows.",
     "reveal": "rounds",
+    "before": [],
     "wrong": [
      {
       "text": "$160",
@@ -1334,9 +1364,9 @@ const PROBLEMS = [
       "why": "That is $40 a round, which a firm earns only while the other cooperates. Both cooperating pays each of them $36."
      },
      {
-      "text": "$36, one round at a time",
+      "text": "$36",
       "trap": "figure-swap",
-      "why": "That is what cooperating pays in a single round. The question asks what a firm takes away across all 5 of them, which is $36 × 5."
+      "why": "That is what cooperating pays in a SINGLE round. The question asks what a firm takes away across all 5 of them, which is $36 × 5."
      }
     ]
    },
@@ -1347,6 +1377,7 @@ const PROBLEMS = [
     "key": "$168",
     "keyWhy": "$40 in round 1, then $32 in each of the remaining 4: $40 + $128 = $168. The single round of $40 is bought at the cost of four rounds at $32 instead of $36, and that trade is a bad one — $168 against the $180 cooperating would have paid.",
     "reveal": "early",
+    "before": [],
     "wrong": [
      {
       "text": "$200",
@@ -1372,6 +1403,7 @@ const PROBLEMS = [
     "key": "$184",
     "keyWhy": "$36 × 4 = $144 from the first four rounds, plus $40 in the last: $184. It beats cooperating throughout, $180, and comfortably beats defecting early, $168. The reason is structural rather than clever: there is no round after the fifth in which the other firm can answer it.",
     "reveal": "late",
+    "before": [],
     "wrong": [
      {
       "text": "$180",
@@ -1397,6 +1429,7 @@ const PROBLEMS = [
     "key": "Defecting in the final round wins, because no round is left in which to answer it",
     "keyWhy": "Cooperation is worth sustaining, $180 against the $168 that defecting early collapses it to — the threat of future rounds is what holds it together. But that threat needs a future, and in the last round there is none, so $184 beats $180. Work that logic backwards and it unravels the whole thing, which is a famous result and firmly outside what the AP exam asks of you.",
     "reveal": null,
+    "before": [],
     "wrong": [
      {
       "text": "Cooperating throughout always wins, since $180 is the safest total",
@@ -2306,7 +2339,13 @@ function loadStep(){
   revealed = {};
   (p.given || []).forEach(k => revealWith(k));
   p.steps.forEach((s2, i) => {
-    if(i > sIdx || !seen[stepKey(p, s2)]) return;
+    if(i > sIdx) return;
+    /* `before` goes up as the step OPENS -- a question that asks about the
+       matrix has to be asked with the matrix on screen. `reveal` waits until
+       the step has been answered. Stepping back undoes both, because this
+       rebuilds the panel from scratch every time. */
+    (s2.before || []).forEach(k => revealWith(k));
+    if(!seen[stepKey(p, s2)]) return;
     if(s2.reveal) revealWith(s2.reveal);
   });
   document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;

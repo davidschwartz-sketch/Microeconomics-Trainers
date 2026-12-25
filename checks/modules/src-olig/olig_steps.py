@@ -39,8 +39,12 @@ def prob(pid, title, scenario, setup, steps, extension=False):
     PROBLEMS.append(dict(id=pid, title=title, scenario=scenario, setup=setup,
                          extension=extension, steps=steps))
 
-def step(sid, review, ap, key, keyWhy, wrong, reveal=None):
+def step(sid, review, ap, key, keyWhy, wrong, reveal=None, before=None):
+    """`reveal` is drawn once the step has been answered. `before` is drawn as
+    the step OPENS, for a question that asks about something the student has to
+    be looking at while they answer it."""
     return dict(id=sid, review=review, ap=ap, key=key, keyWhy=keyWhy, reveal=reveal,
+                before=list(before or []),
                 wrong=[dict(text=t, trap=tr, why=w) for t, tr, w in wrong])
 
 TRAPS = {
@@ -406,26 +410,32 @@ prob('O4', 'If the two of them agree', DUO +
          reveal='colludeProfit'),
 
     step('4.3',
-         'Set this against the other two arrangements this module covers. Where does the '
-         'collusive outcome sit?',
-         'State where the collusive outcome sits among the three.',
-         'Smallest output and highest price of the three',
-         'Three arrangements, three total outputs: %s when they collude, %s when each chooses '
-         'for itself, %s when price is competed down to marginal cost. The prices run the other '
-         'way, %s then %s then %s. Restricting output is the whole mechanism by which a cartel '
-         'raises the price, and it is why collusion is the least competitive of the three.'
-         % (n(QC), n(QN), n(QW), d(PCOL), d(PNASH), d(price(QW))),
+         'Two other things these firms could do instead: fight a price war, undercutting each '
+         'other until price has fallen to marginal cost, or make no agreement at all and each '
+         'pick its own output. Set the agreement against those two. Where does it sit?',
+         'State where the collusive outcome sits against a price war and against each firm '
+         'picking its own output.',
+         'The smallest output and the highest price of the three',
+         'An agreement makes the two firms behave as one, and a single seller holds output back '
+         'in order to lift the price. That is what the %s units and the %s are: the smallest '
+         'total and the highest price available to this pair. Two firms picking separately would '
+         'put more on the market than that, and undercutting each other on price would put more '
+         'still, so the prices run the other way round. Restricting output is the whole mechanism '
+         'by which a cartel raises the price, and it is why collusion is the least competitive '
+         'of the three.' % (n(QC), d(PCOL)),
          [('The largest output, since two firms together produce more than one would',
            'which-outcome',
            'They do not behave as two firms here \u2014 the point of the agreement is to behave as '
            'one. Two firms competing would produce more, not less.'),
-          ('Between the other two outcomes', 'which-outcome',
-           'That describes the outcome when each firm chooses for itself, at %s units. Collusion '
-           'sits at the restrictive end, %s.' % (n(QN), n(QC))),
-          ('The same as the outcome when each firm chooses for itself', 'which-outcome',
-           'Those differ: %s units at %s under the agreement, %s at %s without it. The gap '
-           'between them is what each firm is tempted by.'
-           % (n(QC), d(PCOL), n(QN), d(PNASH)))],
+          ('Between a price war and each firm picking its own output', 'which-outcome',
+           'That describes the outcome when each firm picks for itself, which lands between the '
+           'other two. Collusion sits at the restrictive end, the smallest output of the '
+           'three.'),
+          ('The same as each firm picking its own output, since both avoid a price war',
+           'which-outcome',
+           'Avoiding a price war is all they have in common. An agreement holds the total down '
+           'further than two firms picking separately ever would, which is the gap each of them '
+           'is later tempted by.')],
          reveal=None)])
 
 # ===================================================================== O5
@@ -521,8 +531,8 @@ prob('O6', 'What each firm does when it chooses alone', DUO +
          reveal='nashProfit'),
 
     step('6.3',
-         'The matrix now on the panel shows both firms\u2019 profits in every cell, Harrow\u2019s first '
-         'and Kelso\u2019s second. The cell where Harrow makes 3 and Kelso makes 4 reads '
+         'The matrix is now on the panel. It gives both firms\u2019 profits in every cell, '
+         'Harrow\u2019s first and Kelso\u2019s second. The cell where Harrow makes 3 and Kelso makes 4 reads '
          '\u201c%s, %s\u201d. What does that mean?' % (n(CELLS[(3, 4)][0]), n(CELLS[(3, 4)][1])),
          'State what that cell of the matrix reports.',
          'Harrow earns %s and Kelso earns %s' % (d(CELLS[(3, 4)][0]), d(CELLS[(3, 4)][1])),
@@ -544,7 +554,7 @@ prob('O6', 'What each firm does when it chooses alone', DUO +
            % (d(CELLS[(3, 4)][0]), d(CELLS[(3, 4)][1])), 'figure-swap',
            'Neither figure is a market total. They are the two firms\u2019 own profits, which here '
            'come to %s between them.' % d(sum(CELLS[(3, 4)])))],
-         reveal='matrix'),
+         before=['matrix']),
 
     step('6.4',
          'Which cell is the equilibrium \u2014 the one where neither firm can do better by changing '
@@ -576,19 +586,18 @@ prob('O6', 'What each firm does when it chooses alone', DUO +
          'Both firms earn %s at (3, 3) and only %s at (4, 4). Why does the worse cell turn out '
          'to be the equilibrium?' % (d(COOP), d(NASHPAY)),
          'Explain why the more profitable cell is not the equilibrium.',
-         'Either firm can leave (3, 3) alone and take %s' % d(DEFECT),
+         'Either firm would improve its outcome by changing to produce 4',
          'Because the test is individual, not collective. At (3, 3) a firm that moves to 4 while '
          'the other holds at 3 earns %s rather than %s \u2014 a gain of %s. Both firms see it, both '
          'take it, and the pair ends at (4, 4) with %s each instead of %s. Producing 4 is in '
          'fact better for each firm WHATEVER the other does, which is what makes the outcome so '
          'hard to escape.'
          % (d(DEFECT), d(COOP), d(DEFECT - COOP), d(NASHPAY), d(COOP)),
-         [('It is the equilibrium \u2014 %s beats %s, so both firms will stay there' % (d(COOP),
-                                                                                  d(NASHPAY)),
-           'profitable-means-stable',
-           'Paying more does not make a cell stable. Neither firm can hold the other to 3, and '
-           'each gains %s by moving, so (3, 3) comes apart the moment either one acts.'
-           % d(DEFECT - COOP)),
+         [('It is NOT the equilibrium \u2014 %s beats %s, so both firms will stay there'
+           % (d(COOP), d(NASHPAY)), 'profitable-means-stable',
+           'Paying more does not make a cell stable, and (4, 4) is the equilibrium however '
+           'little it pays. Neither firm can hold the other to 3, and each gains %s by moving '
+           'to 4, so (3, 3) comes apart the moment either one acts.' % d(DEFECT - COOP)),
           ('Because an agreement to produce 3 each would be illegal', 'profitable-means-stable',
            'Legality is a separate matter. Even a perfectly lawful understanding falls apart '
            'here, because each firm gains by breaking it whatever the law says.'),
@@ -793,8 +802,8 @@ prob('O9', 'Playing the same game five times over',
           (d(DEFECT * ROUNDS), 'figure-swap',
            'That is %s a round, which a firm earns only while the other cooperates. Both '
            'cooperating pays each of them %s.' % (d(DEFECT), d(COOP))),
-          ('%s, one round at a time' % d(COOP), 'figure-swap',
-           'That is what cooperating pays in a single round. The question asks what a firm takes '
+          (d(COOP), 'figure-swap',
+           'That is what cooperating pays in a SINGLE round. The question asks what a firm takes '
            'away across all %s of them, which is %s × %s.' % (n(ROUNDS), d(COOP), n(ROUNDS)))],
          reveal='rounds'),
 
@@ -949,10 +958,13 @@ for pr in PROBLEMS:
         nsteps += 1
         tag = '%s %s' % (pr['id'], st['id'])
         assert st['id'].startswith(pr['id'][1:] + '.'), '%s: step id out of its problem' % tag
-        assert st['reveal'] is None or st['reveal'] in DRAWABLE, (
-            '%s reveals %r, which nothing draws' % (tag, st['reveal']))
-        assert st['reveal'] is None or st['reveal'] in PANEL_KEYS[PANEL[pr['id']]], (
-            '%s reveals %r, which its own panel does not draw' % (tag, st['reveal']))
+        for k in ([st['reveal']] if st['reveal'] else []) + st['before']:
+            assert k in DRAWABLE, '%s draws %r, which nothing knows how to draw' % (tag, k)
+            assert k in PANEL_KEYS[PANEL[pr['id']]], (
+                '%s draws %r, which its own panel does not draw' % (tag, k))
+        # a key cannot be both put up as the step opens and revealed by answering it
+        assert st['reveal'] not in st['before'], (
+            '%s both opens with %r and reveals it' % (tag, st['reveal']))
         opts = [st['key']] + [w['text'] for w in st['wrong']]
         assert len(opts) == 4, '%s: %d options' % (tag, len(opts))
         assert len(set(opts)) == 4, '%s: a repeated option' % tag
@@ -1006,7 +1018,12 @@ assert 'NOT ON THE AP EXAM' in PROBLEMS[-1]['scenario'], 'the extension is not l
 assert 'Beyond the AP exam' in PROBLEMS[-1]['setup'], 'the setup strip does not label it'
 # every reveal the panels know how to draw is actually used by some step
 used = set(st['reveal'] for pr in PROBLEMS for st in pr['steps']) - set([None])
+used |= set(k for pr in PROBLEMS for st in pr['steps'] for k in st['before'])
+used |= set(k for ks in GIVEN.values() for k in ks)
 assert used == DRAWABLE, 'reveals declared but never asked for: %s' % sorted(DRAWABLE - used)
+# a question that asks about something on the panel must actually have it up
+assert any(st['before'] == ['matrix'] for pr in PROBLEMS if pr['id'] == 'O6'
+           for st in pr['steps']), 'the matrix question does not open with the matrix on screen'
 
 for pid, keys in GIVEN.items():
     assert pid in PANEL, 'a given panel for %s, which is not a problem here' % pid

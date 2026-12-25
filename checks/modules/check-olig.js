@@ -386,6 +386,42 @@ process.on('unhandledRejection', e => {
     okIfClean(`every row adds to its total and comes from the matrix, arriving ${c.join('/')}`);
   }
 
+  /* ---------------------------------------------------------------- 11b */
+  sect('11b', 'a question about the panel is asked with that thing on the panel');
+  {
+    const r = await page.evaluate(() => {
+      const bad = [];
+      let checked = 0;
+      PROBLEMS.forEach((pr, i) => {
+        pr.steps.forEach((st, sx) => {
+          if (!st.before || !st.before.length) return;
+          checked++;
+          problemOrder = [i]; pIdx = 0; loadProblem();
+          /* the step before it must NOT have the piece up ... */
+          if (sx > 0) {
+            sIdx = sx - 1; loadStep();
+            st.before.forEach(k => {
+              if (revealed[k])
+                bad.push(`${pr.id}: ${k} is on the panel a step early`);
+            });
+          }
+          /* ... and this step must, with nothing answered */
+          sIdx = sx; loadStep();
+          st.before.forEach(k => {
+            if (!revealed[k])
+              bad.push(`${pr.id} ${st.id} asks about ${k} and it is not on the panel yet`);
+          });
+          const answeredYet = document.getElementById('feedback').classList.contains('show');
+          if (answeredYet) bad.push(`${pr.id} ${st.id}: the step opens already answered`);
+        });
+      });
+      return { bad, checked };
+    });
+    r.bad.forEach(fail);
+    if (!r.checked) fail('no step opens with a piece on the panel, so nothing was checked');
+    okIfClean(`${r.checked} step(s) open with what they ask about already on the panel`);
+  }
+
   /* ----------------------------------------------------------------- 12 */
   sect(12, 'a staged reveal actually changes the panel');
   {
@@ -398,6 +434,8 @@ process.on('unhandledRejection', e => {
           sIdx = s; loadStep();
           const before = document.getElementById('graphPanel').innerHTML;
           revealWith(st.reveal); drawPanel();
+          /* loadStep has already put up this step's `before` pieces, so what
+             is measured here is the answer's own contribution */
           const after = document.getElementById('graphPanel').innerHTML;
           if (before === after)
             bad.push(`${pr.id} ${st.id} reveals "${st.reveal}" and the panel does not change`);
@@ -541,7 +579,10 @@ process.on('unhandledRejection', e => {
         problemOrder = [i]; pIdx = 0; loadProblem();
         pr.steps.forEach((st, s) => {
           sIdx = s; loadStep();
-          for (let k = 0; k <= s; k++) if (pr.steps[k].reveal) revealWith(pr.steps[k].reveal);
+          for (let k = 0; k <= s; k++) {
+            (pr.steps[k].before || []).forEach(b => revealWith(b));
+            if (pr.steps[k].reveal) revealWith(pr.steps[k].reveal);
+          }
           drawPanel();
           const svg = document.getElementById('graph');
           if (document.getElementById('graphWrap').style.display === 'none') return;

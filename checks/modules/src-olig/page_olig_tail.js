@@ -475,7 +475,13 @@ function loadStep(){
   revealed = {};
   (p.given || []).forEach(k => revealWith(k));
   p.steps.forEach((s2, i) => {
-    if(i > sIdx || !seen[stepKey(p, s2)]) return;
+    if(i > sIdx) return;
+    /* `before` goes up as the step OPENS -- a question that asks about the
+       matrix has to be asked with the matrix on screen. `reveal` waits until
+       the step has been answered. Stepping back undoes both, because this
+       rebuilds the panel from scratch every time. */
+    (s2.before || []).forEach(k => revealWith(k));
+    if(!seen[stepKey(p, s2)]) return;
     if(s2.reveal) revealWith(s2.reveal);
   });
   document.getElementById('stepCount').textContent = `Step ${sIdx + 1} of ${p.steps.length}`;

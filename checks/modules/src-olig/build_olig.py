@@ -188,12 +188,14 @@ for pr in bank['problems']:
     if g['panel'] == 'matrix':
         drawable |= {'matrix', 'nashCell', 'deviate'}
         drawable |= {r['key'] for r in g.get('ledger', [])}
-    asked = {st['reveal'] for st in pr['steps'] if st['reveal']} | set(pr['given'])
-    for st in pr['steps'] + [dict(reveal=k, id='given') for k in pr['given']]:
-        if st['reveal'] is None:
-            continue
-        assert st['reveal'] in drawable, (
-            '%s %s reveals %r, which this panel does not draw' % (pid, st['id'], st['reveal']))
+    asked = ({st['reveal'] for st in pr['steps'] if st['reveal']} | set(pr['given'])
+             | {k for st in pr['steps'] for k in st.get('before', [])})
+    for st in pr['steps']:
+        for k in ([st['reveal']] if st['reveal'] else []) + st.get('before', []):
+            assert k in drawable, (
+                '%s %s draws %r, which this panel does not draw' % (pid, st['id'], k))
+    for k in pr['given']:
+        assert k in drawable, '%s is given %r, which this panel does not draw' % (pid, k)
     # and the other way: a mark no step ever asks for would never be drawn, so
     # it is dead data dressed up as a diagram
     for m in g.get('marks', []):
