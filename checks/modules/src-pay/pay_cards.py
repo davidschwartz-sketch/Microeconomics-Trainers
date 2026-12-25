@@ -287,10 +287,12 @@ card('P6', 'Dominant strategies', 'Northgate and Pellow',
      'end. Northgate will play Up because it is dominant, and Pellow\u2019s best reply to Up is '
      'Left, so the game settles at %s.'
      % (d(6), d(3), d(4), d(2), d(3), d(2), d(1), d(4), cell(g, *ns)),
-     [('Both do: Up for Northgate and Right for Pellow', 'one-column-only',
-       'Pellow compares its two columns inside each row, and Right wins only one of those rows '
-       '\u2014 it pays %s against Left\u2019s %s when Northgate plays Down, but only %s against %s when '
-       'Northgate plays Up. Winning one row is not dominance.' % (d(4), d(1), d(2), d(3))),
+     [('Both do: Up for Northgate and Left for Pellow', 'one-column-only',
+       'Left is what Pellow ends up playing, and that is a different claim. Pellow compares its '
+       'two columns inside each row, and Left wins only one of them: it pays %s against Right\u2019s '
+       '%s when Northgate plays Up, but only %s against %s when Northgate plays Down. Being the '
+       'best reply to what the other firm actually does is not dominance.'
+       % (d(3), d(2), d(1), d(4))),
       ('Northgate does, Up; Pellow has none, so this game has no equilibrium',
        'no-dominant-no-nash',
        'A player without a dominant strategy still has a best reply to whatever the other does. '

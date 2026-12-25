@@ -258,6 +258,16 @@ def main():
     o = G['one']
     assert o.rows[o.dominant(ROW)] == 'Up' and o.dominant(COL) is None
     assert o.nash() == [(0, 0)] and o.cells[(0, 0)] == (6, 3)
+    # the card's sharpest wrong answer says LEFT is dominant for the column
+    # player. It has to be tempting and false: the move the column player
+    # really makes, and still not dominant.
+    up = o.rows.index('Up')
+    assert o.best_replies(COL, up) == [0], (
+        'card 6: Left has to be the column player\'s reply to the row player\'s own best move')
+    assert o.cols[o.nash()[0][1]] == 'Left', 'card 6: the equilibrium has to sit in Left'
+    down = 1 - up
+    assert o.best_replies(COL, down) == [1], (
+        'card 6: Left has to LOSE the other row, or it would be dominant after all')
 
     # ---- card 7: no dominant strategy anywhere, and TWO equilibria
     c = G['chain']
